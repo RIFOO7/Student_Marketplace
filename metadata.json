@@ -1,0 +1,6 @@
+{
+  "name": "NIRVOR — SEU Student Task Marketplace",
+  "description": "Your Work. Someone You Can Trust. A student-only task marketplace built for Southeast University (SEU), Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,669 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email.lower() == '2025100000266@seu.edu.bd' ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true)
+      );
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // ---- Startup Connectivity Probe ----
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // ---- Platform Settings ----
+    match /platform_settings/global {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && incoming().minBudget is number && incoming().minBudget >= 10 && incoming().minBudget <= 10000
+        && incoming().postingFeePercent is number && incoming().postingFeePercent >= 0 && incoming().postingFeePercent <= 50
+        && incoming().applicationFeePercent is number && incoming().applicationFeePercent >= 0 && incoming().applicationFeePercent <= 50
+        && incoming().welcomeTokens is number && incoming().welcomeTokens >= 0 && incoming().welcomeTokens <= 5
+        && incoming().completionRewardPercent is number && incoming().completionRewardPercent >= 0 && incoming().completionRewardPercent <= 100
+        && incoming().tokenExpiryDays is number && incoming().tokenExpiryDays >= 30 && incoming().tokenExpiryDays <= 3650
+        && incoming().autoRefundUnselected is bool
+        && incoming().maintenanceMode is bool
+        && (!('announcementText' in incoming()) || isStr(incoming().announcementText, 0, 200))
+        && (!('announcementActive' in incoming()) || incoming().announcementActive is bool);
+      allow delete: if false;
+    }
+
+    // ---- Admin Role Registry ----
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'adminRole', 'active'])
+        && isStr(data.uid, 1, 128)
+        && isStr(data.email, 3, 160)
+        && data.adminRole in ['super_admin', 'moderator', 'support_admin', 'finance_admin']
+        && data.active is bool;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(adminId) && isAdmin() && isValidAdminRecord(incoming());
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // ---- Public User Profiles (No PII) ----
+    function isValidUsername(val) {
+      return val is string && val.matches('^[a-z0-9_]{3,30}$');
+    }
+
+    function isValidPhotoURL(val) {
+      return val is string
+        && val.size() <= 24000
+        && (
+          val == '' ||
+          val.matches('^https://.*') ||
+          val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'department', 'semester', 'isUniversityVerified', 'isIdVerified', 'isSuspended', 'onboardingCompleted'])
+        && data.uid == uid
+        && isStr(data.displayName, 1, 100)
+        && isStr(data.department, 1, 120)
+        && isStr(data.semester, 1, 40)
+        && data.isUniversityVerified is bool
+        && data.isIdVerified is bool
+        && data.isSuspended is bool
+        && data.onboardingCompleted is bool
+        && (!('username' in data) || data.username == '' || isValidUsername(data.username))
+        && (!('hideRealName' in data) || data.hideRealName is bool)
+        && (!('bio' in data) || isStr(data.bio, 0, 600))
+        && (!('experience' in data) || isStr(data.experience, 0, 1000))
+        && (!('photoURL' in data) || isValidPhotoURL(data.photoURL))
+        && (!('skills' in data) || isBoundedList(data.skills, 20))
+        && (!('portfolio' in data) || isBoundedList(data.portfolio, 10));
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().isIdVerified == false
+        && incoming().isSuspended == false;
+      allow update: if isValidId(userId) && isValidUserProfile(incoming(), userId) && (
+        isAdmin() ||
+        (
+          isOwner(userId)
+          && incoming().uid == existing().uid
+          && incoming().isIdVerified == existing().isIdVerified
+          && incoming().isSuspended == existing().isSuspended
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'username', 'hideRealName', 'photoURL', 'department', 'semester', 'bio',
+            'skills', 'experience', 'portfolio', 'onboardingCompleted',
+            'postedTasksCount', 'completedTasksCount', 'updatedAt'
+          ])
+        ) ||
+        (
+          isVerified()
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ratingAvg', 'ratingCount', 'completedTasksCount', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Private user block list
+      match /blocked_users/{blockedUid} {
+        allow get: if isValidId(userId) && isValidId(blockedUid) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(blockedUid)
+          && isOwner(userId)
+          && blockedUid != request.auth.uid
+          && incoming().keys().hasAll(['blockedUid'])
+          && incoming().keys().hasOnly(['blockedUid', 'blockedName', 'createdAt'])
+          && incoming().blockedUid == blockedUid
+          && (!('blockedName' in incoming()) || isStr(incoming().blockedName, 0, 100));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(blockedUid) && isOwner(userId);
+      }
+    }
+
+    // ---- Unique Username Reservations ----
+    match /usernames/{handle} {
+      allow get: if isValidUsername(handle);
+      allow list: if false;
+      allow create: if isValidUsername(handle)
+        && isVerified()
+        && incoming().keys().hasAll(['uid'])
+        && incoming().keys().hasOnly(['uid', 'updatedAt'])
+        && incoming().uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/usernames/$(handle));
+      allow update: if false;
+      allow delete: if isValidUsername(handle) && (isAdmin() || (isVerified() && existing().uid == request.auth.uid));
+    }
+
+    // ---- Private User PII (Email, Real Name, Phone, Student ID) ----
+    function isValidUserPrivate(data, uid) {
+      return data.keys().hasAll(['uid', 'email'])
+        && data.uid == uid
+        && isStr(data.email, 3, 160)
+        && (!('fullName' in data) || isStr(data.fullName, 0, 100))
+        && (!('phone' in data) || isStr(data.phone, 0, 32))
+        && (!('studentIdNumber' in data) || isStr(data.studentIdNumber, 0, 40));
+    }
+
+    match /users_private/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserPrivate(incoming(), userId);
+      allow update: if isValidId(userId) && (isOwner(userId) || isAdmin()) && isValidUserPrivate(incoming(), userId) && incoming().uid == existing().uid;
+      allow delete: if false;
+    }
+
+    // ---- Categories & Suggestions ----
+    function isValidCategory(data) {
+      return data.keys().hasAll(['slug', 'nameEn', 'nameBn', 'active'])
+        && isStr(data.slug, 1, 64)
+        && isStr(data.nameEn, 1, 80)
+        && isStr(data.nameBn, 1, 80)
+        && data.active is bool;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create, update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming());
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    function isValidSuggestion(data) {
+      return data.keys().hasAll(['name', 'reason', 'suggestedBy', 'status'])
+        && isStr(data.name, 2, 80)
+        && isStr(data.reason, 0, 400)
+        && isStr(data.suggestedBy, 1, 128)
+        && data.status in ['pending', 'approved', 'rejected'];
+    }
+
+    match /category_suggestions/{suggestionId} {
+      allow get: if isValidId(suggestionId) && (isAdmin() || (isVerified() && existing().suggestedBy == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && existing().suggestedBy == request.auth.uid);
+      allow create: if isValidId(suggestionId) && isVerified() && isValidSuggestion(incoming())
+        && incoming().suggestedBy == request.auth.uid
+        && incoming().status == 'pending';
+      allow update: if isValidId(suggestionId) && isAdmin() && isValidSuggestion(incoming());
+      allow delete: if isValidId(suggestionId) && isAdmin();
+    }
+
+    // ---- Tasks ----
+    function isValidTaskImage(val) {
+      return val is string
+        && val.size() <= 65000
+        && (
+          val == '' ||
+          val.matches('^https://.*') ||
+          val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['title', 'description', 'categoryId', 'department', 'budget', 'deadline', 'customerId', 'status'])
+        && isStr(data.title, 4, 140)
+        && isStr(data.description, 10, 3000)
+        && isStr(data.categoryId, 1, 64)
+        && isStr(data.department, 1, 120)
+        && data.budget is number && data.budget >= 30
+        && isStr(data.deadline, 4, 20)
+        && isStr(data.customerId, 1, 128)
+        && data.status in ['draft', 'open', 'in_review', 'assigned', 'in_progress', 'submitted', 'completed', 'expired', 'cancelled', 'disputed']
+        && (!('location' in data) || isStr(data.location, 0, 140))
+        && (!('attachments' in data) || isBoundedList(data.attachments, 5))
+        && (!('submissionNote' in data) || isStr(data.submissionNote, 0, 2000))
+        && (!('submissionUrl' in data) || isStr(data.submissionUrl, 0, 500))
+        && (!('submissionImage' in data) || isValidTaskImage(data.submissionImage));
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isValidId(taskId);
+      allow list: if true;
+      allow create: if isValidId(taskId)
+        && isVerified()
+        && isValidTask(incoming())
+        && incoming().customerId == request.auth.uid
+        && incoming().status in ['draft', 'open']
+        && incoming().applicantCount == 0;
+      allow update: if isValidId(taskId) && isVerified() && isValidTask(incoming()) && (
+        isAdmin() ||
+        (
+          existing().customerId == request.auth.uid
+          && incoming().customerId == existing().customerId
+          && existing().status in ['draft', 'open', 'in_review', 'submitted', 'assigned', 'in_progress']
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'categoryId', 'categoryName', 'budget', 'deadline',
+            'location', 'attachments', 'status', 'assignedWorkerId', 'assignedWorkerName',
+            'applicantCount', 'postingFee', 'applicationFee', 'completedAt', 'updatedAt'
+          ])
+        ) ||
+        (
+          existing().assignedWorkerId == request.auth.uid
+          && existing().status in ['assigned', 'in_progress', 'submitted']
+          && incoming().customerId == existing().customerId
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'submissionNote', 'submissionUrl', 'submissionImage', 'submittedAt', 'updatedAt'
+          ])
+        ) ||
+        (
+          existing().status in ['open', 'in_review']
+          && incoming().customerId == existing().customerId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['applicantCount', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(taskId) && (
+        isAdmin() ||
+        (
+          isVerified()
+          && existing().customerId == request.auth.uid
+          && existing().status in ['draft', 'open', 'cancelled']
+          && existing().applicantCount == 0
+          && (!('assignedWorkerId' in existing()) || existing().assignedWorkerId == '')
+        )
+      );
+
+      // Public comments on tasks
+      match /comments/{commentId} {
+        allow get: if isValidId(taskId) && isValidId(commentId);
+        allow list: if isValidId(taskId);
+        allow create: if isValidId(taskId) && isValidId(commentId) && isVerified()
+          && incoming().keys().hasAll(['taskId', 'authorId', 'authorName', 'content'])
+          && incoming().taskId == taskId
+          && incoming().authorId == request.auth.uid
+          && isStr(incoming().content, 1, 800);
+        allow update: if false;
+        allow delete: if isValidId(taskId) && isValidId(commentId) && (isAdmin() || existing().authorId == request.auth.uid);
+      }
+    }
+
+    // ---- Applications (Never expose applicant wallet balance) ----
+    function isValidApplication(data) {
+      return data.keys().hasAll(['taskId', 'customerId', 'workerId', 'message', 'applicationFee', 'status'])
+        && isStr(data.taskId, 1, 128)
+        && isStr(data.customerId, 1, 128)
+        && isStr(data.workerId, 1, 128)
+        && isStr(data.message, 5, 1000)
+        && data.applicationFee is number && data.applicationFee >= 0
+        && data.status in ['pending', 'accepted', 'rejected', 'withdrawn', 'refunded'];
+    }
+
+    match /applications/{appId} {
+      allow get: if isValidId(appId) && (
+        isAdmin() ||
+        (isVerified() && (existing().workerId == request.auth.uid || existing().customerId == request.auth.uid))
+      );
+      allow list: if isAdmin() || (
+        isVerified() && (existing().workerId == request.auth.uid || existing().customerId == request.auth.uid)
+      );
+      allow create: if isValidId(appId)
+        && isVerified()
+        && isValidApplication(incoming())
+        && incoming().workerId == request.auth.uid
+        && incoming().customerId != request.auth.uid
+        && incoming().status == 'pending'
+        && exists(/databases/$(database)/documents/tasks/$(incoming().taskId));
+      allow update: if isValidId(appId) && isVerified() && isValidApplication(incoming()) && (
+        isAdmin() ||
+        (
+          existing().customerId == request.auth.uid
+          && incoming().workerId == existing().workerId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        ) ||
+        (
+          existing().workerId == request.auth.uid
+          && existing().status == 'pending'
+          && incoming().status == 'withdrawn'
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(appId) && isAdmin();
+    }
+
+    // ---- Saved Tasks ----
+    match /saved_tasks/{saveId} {
+      allow get: if isValidId(saveId) && isVerified() && existing().userId == request.auth.uid;
+      allow list: if isVerified() && existing().userId == request.auth.uid;
+      allow create: if isValidId(saveId) && isVerified()
+        && incoming().keys().hasAll(['userId', 'taskId'])
+        && incoming().userId == request.auth.uid
+        && isStr(incoming().taskId, 1, 128);
+      allow update: if false;
+      allow delete: if isValidId(saveId) && isVerified() && existing().userId == request.auth.uid;
+    }
+
+    // ---- Private Token Wallets ----
+    function isUniversityEmail(email) {
+      return email is string && email.lower().matches('.*@([a-z0-9\\-]+\\.)*(edu|ac)(\\.[a-z]{2,})?$');
+    }
+
+    function isValidWallet(data, uid) {
+      return data.keys().hasAll(['userId', 'balance', 'welcomeGranted'])
+        && data.userId == uid
+        && data.balance is number && data.balance >= 0
+        && data.welcomeGranted is bool;
+    }
+
+    match /wallets/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) && isValidWallet(incoming(), userId)
+        && (
+          (isUniversityEmail(request.auth.token.email) && incoming().balance <= 5) ||
+          (!isUniversityEmail(request.auth.token.email) && incoming().balance == 0)
+        );
+      allow update: if isValidId(userId) && isValidWallet(incoming(), userId) && incoming().userId == existing().userId && (
+        isAdmin() ||
+        (
+          isOwner(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalEarned', 'totalSpent', 'updatedAt'])
+        ) ||
+        (
+          isVerified()
+          && incoming().balance >= existing().balance
+          && incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalEarned', 'updatedAt'])
+        )
+      );
+      allow delete: if false;
+    }
+
+    // ---- Immutable Token Transaction Ledger ----
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['userId', 'type', 'amount', 'balanceAfter', 'description'])
+        && isStr(data.userId, 1, 128)
+        && data.type in ['welcome', 'post_fee', 'apply_fee', 'refund', 'reward', 'purchase', 'admin_adjustment']
+        && data.amount is number
+        && data.balanceAfter is number && data.balanceAfter >= 0
+        && isStr(data.description, 1, 240);
+    }
+
+    match /token_transactions/{txId} {
+      allow get: if isValidId(txId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && existing().userId == request.auth.uid);
+      allow create: if isValidId(txId) && isVerified() && isValidTransaction(incoming()) && (
+        isAdmin() ||
+        incoming().userId == request.auth.uid ||
+        incoming().type in ['refund', 'reward']
+      );
+      allow update, delete: if false;
+    }
+
+    // ---- Payment Records (Manual bKash / Nagad verification) ----
+    function isValidPaymentRecord(data) {
+      return data.keys().hasAll(['userId', 'method', 'amountBdt', 'tokensRequested', 'trxId', 'senderPhone', 'status'])
+        && isStr(data.userId, 1, 128)
+        && data.method in ['bkash', 'nagad']
+        && data.amountBdt is number && data.amountBdt >= 10 && data.amountBdt <= 50000
+        && data.tokensRequested is number && data.tokensRequested >= 10
+        && isStr(data.trxId, 4, 64)
+        && isStr(data.senderPhone, 8, 24)
+        && data.status in ['pending', 'verified', 'rejected'];
+    }
+
+    match /payment_records/{recordId} {
+      allow get: if isValidId(recordId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && existing().userId == request.auth.uid);
+      allow create: if isValidId(recordId) && isVerified() && isValidPaymentRecord(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending';
+      allow update: if isValidId(recordId) && isAdmin() && isValidPaymentRecord(incoming());
+      allow delete: if false;
+    }
+
+    // ---- Private Messaging ----
+    function isValidConversation(data) {
+      return data.keys().hasAll(['taskId', 'participantIds', 'customerId', 'workerId'])
+        && isStr(data.taskId, 1, 128)
+        && data.participantIds is list && data.participantIds.size() == 2
+        && isStr(data.customerId, 1, 128)
+        && isStr(data.workerId, 1, 128)
+        && (!('lastMessage' in data) || isStr(data.lastMessage, 0, 500));
+    }
+
+    match /conversations/{convId} {
+      allow get: if isValidId(convId) && (isAdmin() || (isVerified() && (resource == null || request.auth.uid in existing().participantIds)));
+      allow list: if isAdmin() || (isVerified() && request.auth.uid in existing().participantIds);
+      allow create: if isValidId(convId) && isVerified() && isValidConversation(incoming())
+        && request.auth.uid in incoming().participantIds
+        && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.assignedWorkerId == incoming().workerId
+        && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.customerId == incoming().customerId;
+      allow update: if isValidId(convId) && isVerified() && isValidConversation(incoming())
+        && (isAdmin() || request.auth.uid in existing().participantIds)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt']);
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow get: if isValidId(convId) && isValidId(msgId) && (
+          isAdmin() ||
+          (isVerified() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds)
+        );
+        allow list: if isValidId(convId) && (
+          isAdmin() ||
+          (isVerified() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds)
+        );
+        allow create: if isValidId(convId) && isValidId(msgId) && isVerified()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds
+          && incoming().keys().hasAll(['conversationId', 'senderId', 'senderName', 'text'])
+          && incoming().conversationId == convId
+          && incoming().senderId == request.auth.uid
+          && isStr(incoming().text, 1, 2000)
+          && (!('sharedPhone' in incoming()) || isStr(incoming().sharedPhone, 0, 32));
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- Notifications ----
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && existing().userId == request.auth.uid);
+      allow create: if isValidId(notifId) && isVerified()
+        && incoming().keys().hasAll(['userId', 'type', 'title', 'body', 'read'])
+        && isStr(incoming().userId, 1, 128)
+        && isStr(incoming().title, 1, 140)
+        && isStr(incoming().body, 1, 400)
+        && incoming().read == false;
+      allow update: if isValidId(notifId) && isVerified()
+        && (existing().userId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isValidId(notifId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+    }
+
+    // ---- Reviews (Two-Way) ----
+    function isValidReview(data) {
+      return data.keys().hasAll(['taskId', 'reviewerId', 'reviewerName', 'revieweeId', 'role', 'rating'])
+        && isStr(data.taskId, 1, 128)
+        && isStr(data.reviewerId, 1, 128)
+        && isStr(data.revieweeId, 1, 128)
+        && data.role in ['customer', 'worker']
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && (!('comment' in data) || isStr(data.comment, 0, 800));
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isValidId(reviewId) && isVerified() && isValidReview(incoming())
+        && incoming().reviewerId == request.auth.uid
+        && incoming().revieweeId != request.auth.uid;
+      allow update, delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    // ---- Reports & Moderation ----
+    function isValidReport(data) {
+      return data.keys().hasAll(['reporterId', 'targetType', 'targetId', 'reason', 'status'])
+        && isStr(data.reporterId, 1, 128)
+        && data.targetType in ['task', 'user', 'message', 'payment']
+        && isStr(data.targetId, 1, 128)
+        && isStr(data.reason, 3, 160)
+        && data.status in ['pending', 'investigating', 'resolved', 'rejected'];
+    }
+
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && (isAdmin() || (isVerified() && existing().reporterId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && existing().reporterId == request.auth.uid);
+      allow create: if isValidId(reportId) && isVerified() && isValidReport(incoming())
+        && incoming().reporterId == request.auth.uid
+        && incoming().status == 'pending';
+      allow update: if isValidId(reportId) && isAdmin() && isValidReport(incoming());
+      allow delete: if false;
+    }
+
+    // ---- Disputes ----
+    function isValidDispute(data) {
+      return data.keys().hasAll(['taskId', 'openedBy', 'customerId', 'workerId', 'reason', 'status'])
+        && isStr(data.taskId, 1, 128)
+        && isStr(data.openedBy, 1, 128)
+        && isStr(data.customerId, 1, 128)
+        && isStr(data.workerId, 1, 128)
+        && isStr(data.reason, 5, 1000)
+        && data.status in ['open', 'investigating', 'resolved_worker', 'resolved_customer', 'dismissed'];
+    }
+
+    match /disputes/{disputeId} {
+      allow get: if isValidId(disputeId) && (
+        isAdmin() ||
+        (isVerified() && (existing().customerId == request.auth.uid || existing().workerId == request.auth.uid))
+      );
+      allow list: if isAdmin() || (
+        isVerified() && (existing().customerId == request.auth.uid || existing().workerId == request.auth.uid)
+      );
+      allow create: if isValidId(disputeId) && isVerified() && isValidDispute(incoming())
+        && incoming().openedBy == request.auth.uid
+        && incoming().status == 'open'
+        && (incoming().customerId == request.auth.uid || incoming().workerId == request.auth.uid);
+      allow update: if isValidId(disputeId) && isAdmin() && isValidDispute(incoming());
+      allow delete: if false;
+    }
+
+    // ---- Student ID Verifications ----
+    function isValidVerification(data) {
+      return data.keys().hasAll(['userId', 'studentIdNumber', 'department', 'semester', 'status'])
+        && isStr(data.userId, 1, 128)
+        && isStr(data.studentIdNumber, 4, 40)
+        && isStr(data.department, 1, 120)
+        && isStr(data.semester, 1, 40)
+        && data.status in ['pending', 'approved', 'rejected'];
+    }
+
+    match /student_verifications/{verifId} {
+      allow get: if isValidId(verifId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && existing().userId == request.auth.uid);
+      allow create: if isValidId(verifId) && isVerified() && isValidVerification(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending';
+      allow update: if isValidId(verifId) && isAdmin() && isValidVerification(incoming());
+      allow delete: if false;
+    }
+
+    // ---- Live Delivery Location Tracking (Private to Task Participants & Admins) ----
+    function isValidCoords(lat, lng) {
+      return lat is number && lat >= -90 && lat <= 90
+        && lng is number && lng >= -180 && lng <= 180;
+    }
+
+    function isValidDeliveryTracking(data, taskId) {
+      return data.keys().hasAll(['taskId', 'customerId', 'workerId', 'status', 'isSharing', 'lat', 'lng'])
+        && data.taskId == taskId
+        && isStr(data.customerId, 1, 128)
+        && isStr(data.workerId, 1, 128)
+        && data.status in ['preparing', 'picked_up', 'on_the_way', 'arrived', 'delivered']
+        && data.isSharing is bool
+        && isValidCoords(data.lat, data.lng)
+        && (!('taskTitle' in data) || isStr(data.taskTitle, 0, 140))
+        && (!('customerName' in data) || isStr(data.customerName, 0, 100))
+        && (!('workerName' in data) || isStr(data.workerName, 0, 100))
+        && (!('accuracy' in data) || (data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 50000))
+        && (!('dropoffLat' in data) || !('dropoffLng' in data) || isValidCoords(data.dropoffLat, data.dropoffLng))
+        && (!('dropoffLabel' in data) || isStr(data.dropoffLabel, 0, 140))
+        && (!('note' in data) || isStr(data.note, 0, 240));
+    }
+
+    match /delivery_tracking/{taskId} {
+      allow get: if isValidId(taskId) && (
+        isAdmin() ||
+        (isVerified() && (existing().customerId == request.auth.uid || existing().workerId == request.auth.uid))
+      );
+      allow list: if isAdmin() || (
+        isVerified() && (existing().customerId == request.auth.uid || existing().workerId == request.auth.uid)
+      );
+      allow create: if isValidId(taskId) && isVerified()
+        && isValidDeliveryTracking(incoming(), taskId)
+        && (incoming().customerId == request.auth.uid || incoming().workerId == request.auth.uid);
+      allow update: if isValidId(taskId) && isVerified()
+        && isValidDeliveryTracking(incoming(), taskId)
+        && incoming().customerId == existing().customerId
+        && incoming().workerId == existing().workerId
+        && (
+          isAdmin() ||
+          (
+            existing().workerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'isSharing', 'lat', 'lng', 'accuracy', 'note', 'updatedAt'
+            ])
+          ) ||
+          (
+            existing().customerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'dropoffLat', 'dropoffLng', 'dropoffLabel', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(taskId) && isAdmin();
+    }
+
+    // ---- Immutable Admin Audit Logs ----
+    match /admin_audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin()
+        && incoming().keys().hasAll(['adminUid', 'adminEmail', 'action', 'targetType', 'targetId', 'reason'])
+        && incoming().adminUid == request.auth.uid
+        && isStr(incoming().action, 2, 120)
+        && isStr(incoming().reason, 2, 500);
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-emerald-trust: #087F5B;
+  --color-emerald-deep: #064E3B;
+  --color-emerald-accent: #10B981;
+  --color-emerald-soft: #D1FAE5;
+  --color-emerald-mint: #34D399;
+
+  --color-canvas-light: #F8FAF8;
+  --color-surface-light: #FFFFFF;
+  --color-ink-light: #1F2937;
+  --color-muted-light: #64748B;
+  --color-line-light: #E2E8E5;
+
+  --color-canvas-dark: #111C19;
+  --color-surface-dark: #1C2C26;
+  --color-ink-dark: #ECFDF5;
+  --color-muted-dark: #A7B9B0;
+  --color-line-dark: #344A40;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Scrollbar refinement */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(167, 185, 176, 0.24);
+}

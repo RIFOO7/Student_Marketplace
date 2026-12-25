@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public student profile displayed across the marketplace (no private email/phone).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 30, "pattern": "^[a-z0-9_]{3,30}$" },
+        "hideRealName": { "type": "boolean" },
+        "photoURL": { "type": "string", "maxLength": 24000 },
+        "department": { "type": "string", "maxLength": 120 },
+        "semester": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "skills": { "type": "array" },
+        "experience": { "type": "string", "maxLength": 1000 },
+        "portfolio": { "type": "array" },
+        "completedTasksCount": { "type": "number" },
+        "postedTasksCount": { "type": "number" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "isUniversityVerified": { "type": "boolean" },
+        "isIdVerified": { "type": "boolean" },
+        "isSuspended": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "displayName", "department", "semester", "isUniversityVerified", "isIdVerified", "isSuspended", "onboardingCompleted"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII isolated to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "studentIdNumber": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username reservation mapped to owner uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator account and granular role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "adminRole": { "type": "string", "enum": ["super_admin", "moderator", "support_admin", "finance_admin"] },
+        "permissions": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "adminRole", "active"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Marketplace task category.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 64 },
+        "nameEn": { "type": "string", "maxLength": 80 },
+        "nameBn": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["slug", "nameEn", "nameBn", "active"]
+    },
+    "CategorySuggestion": {
+      "title": "CategorySuggestion",
+      "description": "User-submitted category proposal awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "suggestedBy": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["name", "suggestedBy", "status"]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "Student marketplace task listing and lifecycle state.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 120 },
+        "budget": { "type": "number" },
+        "deadline": { "type": "string", "maxLength": 20 },
+        "location": { "type": "string", "maxLength": 140 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["draft", "open", "in_review", "assigned", "in_progress", "submitted", "completed", "expired", "cancelled", "disputed"] },
+        "assignedWorkerId": { "type": "string", "maxLength": 128 },
+        "applicantCount": { "type": "number" },
+        "postingFee": { "type": "number" },
+        "applicationFee": { "type": "number" },
+        "submissionImage": { "type": "string", "maxLength": 65000 }
+      },
+      "required": ["title", "description", "categoryId", "department", "budget", "deadline", "customerId", "status"]
+    },
+    "ApplicationItem": {
+      "title": "ApplicationItem",
+      "description": "Worker application to a task (never stores token balance).",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "workerId": { "type": "string", "maxLength": 128 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "applicationFee": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "withdrawn", "refunded"] }
+      },
+      "required": ["taskId", "customerId", "workerId", "message", "applicationFee", "status"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "Private internal token wallet (1 token = ৳1).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "balance": { "type": "number" },
+        "totalEarned": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "welcomeGranted": { "type": "boolean" }
+      },
+      "required": ["userId", "balance", "welcomeGranted"]
+    },
+    "TokenTransaction": {
+      "title": "TokenTransaction",
+      "description": "Immutable token ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["welcome", "post_fee", "apply_fee", "refund", "reward", "purchase", "admin_adjustment"] },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "description": { "type": "string", "maxLength": 240 }
+      },
+      "required": ["userId", "type", "amount", "balanceAfter"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Manual bKash/Nagad token purchase verification request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "method": { "type": "string", "enum": ["bkash", "nagad"] },
+        "amountBdt": { "type": "number" },
+        "trxId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] }
+      },
+      "required": ["userId", "method", "amountBdt", "trxId", "status"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private chat thread scoped to two participants and a task.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "workerId": { "type": "string", "maxLength": 128 },
+        "lastMessage": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["taskId", "participantIds", "customerId", "workerId"]
+    },
+    "ReportItem": {
+      "title": "ReportItem",
+      "description": "Safety/fraud report submitted by a user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["task", "user", "message", "payment"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "investigating", "resolved", "rejected"] }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status"]
+    },
+    "DisputeItem": {
+      "title": "DisputeItem",
+      "description": "Formal task dispute escalated for admin review.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "maxLength": 128 },
+        "openedBy": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "workerId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved_worker", "resolved_customer", "dismissed"] }
+      },
+      "required": ["taskId", "openedBy", "customerId", "workerId", "status"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Private block entry owned by the blocking user.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string", "maxLength": 128 },
+        "blockedName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["blockedUid"]
+    },
+    "DeliveryTracking": {
+      "title": "DeliveryTracking",
+      "description": "Private live GPS delivery tracking session visible only to the task requester, assigned solver, and admins.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "maxLength": 128 },
+        "taskTitle": { "type": "string", "maxLength": 140 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "workerId": { "type": "string", "maxLength": 128 },
+        "workerName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["preparing", "picked_up", "on_the_way", "arrived", "delivered"] },
+        "isSharing": { "type": "boolean" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "dropoffLat": { "type": "number" },
+        "dropoffLng": { "type": "number" },
+        "dropoffLabel": { "type": "string", "maxLength": 140 },
+        "note": { "type": "string", "maxLength": 240 }
+      },
+      "required": ["taskId", "customerId", "workerId", "status", "isSharing", "lat", "lng"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Public student profiles" },
+    "/users/{userId}/blocked_users/{blockedUid}": { "schema": { "$ref": "#/entities/BlockedUser" }, "description": "Private user block list" },
+    "/users_private/{userId}": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Private PII (email, fullName, phone, student ID)" },
+    "/usernames/{handle}": { "schema": { "$ref": "#/entities/UsernameReservation" }, "description": "Unique username reservations" },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Authorized admin role records" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Task categories" },
+    "/category_suggestions/{suggestionId}": { "schema": { "$ref": "#/entities/CategorySuggestion" }, "description": "User category suggestions" },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/TaskItem" }, "description": "Marketplace tasks" },
+    "/applications/{appId}": { "schema": { "$ref": "#/entities/ApplicationItem" }, "description": "Worker task applications" },
+    "/wallets/{userId}": { "schema": { "$ref": "#/entities/Wallet" }, "description": "Private user token wallets" },
+    "/token_transactions/{txId}": { "schema": { "$ref": "#/entities/TokenTransaction" }, "description": "Immutable token transaction ledger" },
+    "/payment_records/{recordId}": { "schema": { "$ref": "#/entities/PaymentRecord" }, "description": "bKash/Nagad top-up verification records" },
+    "/conversations/{convId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Private task conversations" },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/ReportItem" }, "description": "User reports inbox" },
+    "/disputes/{disputeId}": { "schema": { "$ref": "#/entities/DisputeItem" }, "description": "Task disputes queue" },
+    "/delivery_tracking/{taskId}": { "schema": { "$ref": "#/entities/DeliveryTracking" }, "description": "Private live delivery GPS sessions" }
+  }
+}
