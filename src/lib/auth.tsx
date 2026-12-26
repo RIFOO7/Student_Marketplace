@@ -41,6 +41,7 @@ interface AuthContextValue {
   settings: PlatformSettings;
   isAdmin: boolean;
   authReady: boolean;
+  profileLoaded: boolean;
   unreadNotifications: number;
   isGuest: boolean;
   signInModalOpen: boolean;
@@ -74,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<PlatformSettings>(DEFAULT_SETTINGS);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [authReady, setAuthReady] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [isGuest, setIsGuest] = useState<boolean>(() => {
     try {
       return window.sessionStorage.getItem('nirvor-guest') === '1';
@@ -107,12 +109,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const [profSnap, privSnap, admSnap] = await Promise.all([
         getDoc(doc(db, 'users', user.uid)),
-        getDoc(doc(db, 'users_private', user.uid)),
+        getDoc(doc(db, 'users_private', user.uid)).catch(() => null),
         getDoc(doc(db, 'admins', user.uid)).catch(() => null),
       ]);
 
       setProfile(profSnap.exists() ? (profSnap.data() as UserProfile) : null);
-      setPrivateInfo(privSnap.exists() ? (privSnap.data() as UserPrivateInfo) : null);
+      setPrivateInfo(privSnap && privSnap.exists() ? (privSnap.data() as UserPrivateInfo) : null);
       if (admSnap && admSnap.exists() && admSnap.data().active) {
         setAdminRecord(admSnap.data() as AdminRecord);
       } else if (
@@ -131,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setAdminRecord(null);
       }
+      setProfileLoaded(true);
     } catch (error) {
       console.error('Failed to load user records:', error);
     }
@@ -138,11 +141,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
-      setFirebaseUser(user);
       if (user) {
+        setProfileLoaded(false);
+        setFirebaseUser(user);
         await loadUserRecords(user);
       } else {
+        setFirebaseUser(null);
         setProfile(null);
+        setProfileLoaded(false);
         setPrivateInfo(null);
         setWallet(null);
         setAdminRecord(null);
@@ -458,6 +464,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         settings,
         isAdmin,
         authReady,
+        profileLoaded,
         unreadNotifications,
         isGuest: isGuest && !firebaseUser,
         signInModalOpen,

@@ -505,7 +505,7 @@ export function AppFooter() {
 }
 
 export function OnboardingModal() {
-  const { firebaseUser, profile, completeOnboarding, settings, logOutUser } = useAuth();
+  const { firebaseUser, profile, authReady, profileLoaded, completeOnboarding, settings, logOutUser } = useAuth();
   const { t } = usePreferences();
   const [displayName, setDisplayName] = useState(firebaseUser?.displayName || '');
   const [username, setUsername] = useState('');
@@ -517,7 +517,18 @@ export function OnboardingModal() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const shouldOpen = Boolean(firebaseUser && (!profile || !profile.onboardingCompleted));
+  useEffect(() => {
+    if (firebaseUser?.displayName) {
+      setDisplayName((prev) => prev || firebaseUser.displayName || '');
+    }
+  }, [firebaseUser?.uid, firebaseUser?.displayName]);
+
+  const shouldOpen = Boolean(
+    authReady &&
+      profileLoaded &&
+      firebaseUser &&
+      (!profile || !profile.onboardingCompleted),
+  );
   if (!shouldOpen) return null;
 
   const isUniEmail = isUniversityEmail(firebaseUser?.email);
