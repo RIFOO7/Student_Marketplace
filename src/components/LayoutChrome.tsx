@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Bell, Briefcase, Compass, Eye, EyeOff, Home, LogOut, Megaphone, MessageSquare, Plus, User, X } from 'lucide-react';
+import { ArrowRight, Bell, Briefcase, Compass, Eye, Home, LogOut, Megaphone, MessageSquare, Plus, User, X } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   formatShortDate,
   isUniversityEmail,
-  isUsernameAuthEmail,
   isValidUsernameHandle,
   normalizeUsername,
   SEU_DEPARTMENTS,
@@ -18,37 +17,13 @@ import { Button, Field, Input, Modal, Select, Textarea } from './ui';
 import { NirvorLogo } from './NirvorLogo';
 
 export function RoleSignInModal() {
-  const {
-    signInModalOpen,
-    signInModalRedirect,
-    closeSignInModal,
-    enterGuestMode,
-    signInGoogle,
-    signInWithUsername,
-    signUpWithUsername,
-  } = useAuth();
+  const { signInModalOpen, signInModalRedirect, closeSignInModal, enterGuestMode, signInGoogle } = useAuth();
   const { setActiveRole, t } = usePreferences();
   const navigate = useNavigate();
-
-  const [authTab, setAuthTab] = useState<'username' | 'google'>('username');
-  const [usernameMode, setUsernameMode] = useState<'login' | 'signup'>('login');
   const [busyRole, setBusyRole] = useState<ActiveRole | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
 
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [hideRealName, setHideRealName] = useState(false);
-  const [department, setDepartment] = useState<string>(SEU_DEPARTMENTS[0]);
-  const [semester, setSemester] = useState<string>(SEU_SEMESTERS[0]);
-  const [phone, setPhone] = useState('');
-
-  const resetFormError = () => setAuthError('');
-
-  const formatAuthError = (err: unknown, context: 'google' | 'username' = 'google'): string => {
+  const formatAuthError = (err: unknown): string => {
     const code = (err as { code?: string } | null)?.code || '';
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
       return '';
@@ -61,29 +36,15 @@ export function RoleSignInModal() {
       return 'Your browser blocked the Google sign-in popup. Allow popups for this site and try again.';
     }
     if (code === 'auth/operation-not-allowed') {
-      return context === 'username'
-        ? 'Username sign-in is not enabled yet. Turn on Email/Password under Firebase Console → Authentication → Sign-in method.'
-        : 'Google Sign-In is disabled in Firebase Console. Enable Google under Authentication → Sign-in method.';
-    }
-    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-      return 'Incorrect username or password. Double-check your details or create a new account.';
-    }
-    if (code === 'auth/email-already-in-use') {
-      return 'That username is already registered. Switch to Log in or choose a different username.';
-    }
-    if (code === 'auth/weak-password') {
-      return 'Password is too weak. Use at least 6 characters.';
-    }
-    if (code === 'auth/too-many-requests') {
-      return 'Too many attempts. Please wait a few minutes and try again.';
+      return 'Google Sign-In is disabled in Firebase Console. Enable Google under Authentication → Sign-in method.';
     }
     if (code === 'auth/network-request-failed') {
-      return 'Network error while contacting authentication. Check your connection and try again.';
+      return 'Network error while contacting Google Sign-In. Check your connection and try again.';
     }
     return err instanceof Error ? err.message : 'Sign-in failed. Please try again.';
   };
 
-  const handleChooseGoogle = async (role: ActiveRole) => {
+  const handleChoose = async (role: ActiveRole) => {
     setActiveRole(role);
     setBusyRole(role);
     setAuthError('');
@@ -92,64 +53,10 @@ export function RoleSignInModal() {
       closeSignInModal();
       navigate(signInModalRedirect || (role === 'requester' ? '/post-task' : '/explore'));
     } catch (err) {
-      const message = formatAuthError(err, 'google');
+      const message = formatAuthError(err);
       if (message) setAuthError(message);
     } finally {
       setBusyRole(null);
-    }
-  };
-
-  const handleUsernameSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    const cleanHandle = normalizeUsername(username);
-    if (!isValidUsernameHandle(cleanHandle)) {
-      setAuthError('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
-      return;
-    }
-    if (!password) {
-      setAuthError('Please enter your password.');
-      return;
-    }
-    if (usernameMode === 'signup') {
-      if (password.length < 6) {
-        setAuthError('Password must be at least 6 characters.');
-        return;
-      }
-      if (password !== confirmPassword) {
-        setAuthError('Passwords do not match.');
-        return;
-      }
-      if (!hideRealName && !fullName.trim()) {
-        setAuthError('Please enter your full name or choose to hide your real name.');
-        return;
-      }
-    }
-
-    setSubmitting(true);
-    setAuthError('');
-    try {
-      if (usernameMode === 'login') {
-        await signInWithUsername(cleanHandle, password);
-      } else {
-        await signUpWithUsername({
-          username: cleanHandle,
-          password,
-          fullName: fullName.trim(),
-          hideRealName,
-          department,
-          semester,
-          phone: phone.trim(),
-        });
-      }
-      setPassword('');
-      setConfirmPassword('');
-      closeSignInModal();
-      navigate(signInModalRedirect || '/explore');
-    } catch (err) {
-      const message = formatAuthError(err, 'username');
-      if (message) setAuthError(message);
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -160,250 +67,46 @@ export function RoleSignInModal() {
     else navigate('/explore');
   };
 
-  const isBusy = busyRole !== null || submitting;
-
   return (
     <Modal open={signInModalOpen} title={t.signIn} onClose={closeSignInModal}>
       <div className="space-y-4">
-        <div
-          className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFF3F0] dark:bg-[#16241F]"
-          role="tablist"
-          aria-label="Sign-in method"
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
-            role="tab"
-            aria-selected={authTab === 'username'}
-            onClick={() => {
-              setAuthTab('username');
-              resetFormError();
-            }}
-            className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
-              authTab === 'username'
-                ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white shadow-xs'
-                : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#1F2937] dark:hover:text-[#ECFDF5]'
-            }`}
+            disabled={busyRole !== null}
+            onClick={() => void handleChoose('requester')}
+            className="group text-left rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#10B981] hover:bg-white dark:hover:bg-[#1C2C26] p-4 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col gap-3"
           >
-            Username
+            <span className="w-10 h-10 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+              <Briefcase className="w-5 h-5" />
+            </span>
+            <div className="space-y-0.5">
+              <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+                <span>{t.loginAsRequester}</span>
+                <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </div>
+              <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{t.requesterDesc}</p>
+            </div>
           </button>
+
           <button
             type="button"
-            role="tab"
-            aria-selected={authTab === 'google'}
-            onClick={() => {
-              setAuthTab('google');
-              resetFormError();
-            }}
-            className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
-              authTab === 'google'
-                ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white shadow-xs'
-                : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#1F2937] dark:hover:text-[#ECFDF5]'
-            }`}
+            disabled={busyRole !== null}
+            onClick={() => void handleChoose('solver')}
+            className="group text-left rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#10B981] hover:bg-white dark:hover:bg-[#1C2C26] p-4 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col gap-3"
           >
-            Google
+            <span className="w-10 h-10 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+              <Compass className="w-5 h-5" />
+            </span>
+            <div className="space-y-0.5">
+              <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+                <span>{t.loginAsSolver}</span>
+                <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </div>
+              <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{t.solverDesc}</p>
+            </div>
           </button>
         </div>
-
-        {authTab === 'username' ? (
-          <form onSubmit={handleUsernameSubmit} className="space-y-3.5">
-            <div className="flex items-center justify-between gap-2 pb-1 border-b border-[#E2E8E5] dark:border-[#344A40]">
-              <button
-                type="button"
-                onClick={() => {
-                  setUsernameMode('login');
-                  resetFormError();
-                }}
-                className={`text-sm font-semibold pb-2 -mb-[5px] border-b-2 transition-colors cursor-pointer ${
-                  usernameMode === 'login'
-                    ? 'border-[#087F5B] text-[#064E3B] dark:border-[#34D399] dark:text-[#ECFDF5]'
-                    : 'border-transparent text-[#64748B] dark:text-[#A7B9B0]'
-                }`}
-              >
-                Log in
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setUsernameMode('signup');
-                  resetFormError();
-                }}
-                className={`text-sm font-semibold pb-2 -mb-[5px] border-b-2 transition-colors cursor-pointer ${
-                  usernameMode === 'signup'
-                    ? 'border-[#087F5B] text-[#064E3B] dark:border-[#34D399] dark:text-[#ECFDF5]'
-                    : 'border-transparent text-[#64748B] dark:text-[#A7B9B0]'
-                }`}
-              >
-                Create account
-              </button>
-            </div>
-
-            <Field
-              label="Username"
-              hint={usernameMode === 'signup' ? 'Lowercase letters, numbers, or underscores (3–30 chars).' : undefined}
-            >
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#64748B] dark:text-[#A7B9B0] select-none">
-                  @
-                </span>
-                <Input
-                  value={username}
-                  onChange={(e) => setUsername(normalizeUsername(e.target.value))}
-                  placeholder="e.g., tanvir_cse"
-                  autoComplete="username"
-                  maxLength={30}
-                  className="pl-8"
-                  required
-                />
-              </div>
-            </Field>
-
-            <Field label="Password">
-              <div className="relative">
-                <Input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={usernameMode === 'signup' ? 'At least 6 characters' : 'Enter your password'}
-                  autoComplete={usernameMode === 'signup' ? 'new-password' : 'current-password'}
-                  minLength={usernameMode === 'signup' ? 6 : undefined}
-                  className="pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#1F2937] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </Field>
-
-            {usernameMode === 'signup' && (
-              <div className="space-y-3.5">
-                <Field label="Confirm password">
-                  <Input
-                    type={showPassword ? 'text' : 'password'}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter your password"
-                    autoComplete="new-password"
-                    minLength={6}
-                    required
-                  />
-                </Field>
-
-                <Field label={hideRealName ? 'Full name (optional)' : 'Full name'}>
-                  <Input
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g., Tanvir Ahmed"
-                    maxLength={100}
-                    required={!hideRealName}
-                  />
-                </Field>
-
-                <label className="flex items-start gap-2.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] p-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={hideRealName}
-                    onChange={(e) => setHideRealName(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-[#087F5B] rounded"
-                  />
-                  <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                    <span className="block text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
-                      Hide my real name publicly
-                    </span>
-                    {username ? `Show @${username} across NIRVOR.` : 'Show @username instead of your real name.'}
-                  </span>
-                </label>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <Field label="Department">
-                    <Select value={department} onChange={(e) => setDepartment(e.target.value)}>
-                      {SEU_DEPARTMENTS.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                  <Field label="Semester">
-                    <Select value={semester} onChange={(e) => setSemester(e.target.value)}>
-                      {SEU_SEMESTERS.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                </div>
-
-                <Field label="Phone (optional, private)">
-                  <Input
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="01XXXXXXXXX"
-                    maxLength={32}
-                  />
-                </Field>
-
-                <p className="rounded-lg bg-[#ECFDF5] dark:bg-[#13261F] px-3 py-2 text-xs text-[#064E3B] dark:text-[#D1FAE5]">
-                  Username accounts start with 0 tokens and can apply to solve tasks for free. Free welcome tokens and university badges require verified Google university sign-in.
-                </p>
-              </div>
-            )}
-
-            <Button type="submit" disabled={isBusy} className="w-full">
-              {submitting
-                ? usernameMode === 'login'
-                  ? 'Logging in...'
-                  : 'Creating account...'
-                : usernameMode === 'login'
-                ? 'Log in'
-                : 'Create account'}
-            </Button>
-          </form>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => void handleChooseGoogle('requester')}
-              className="group text-left rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#10B981] hover:bg-white dark:hover:bg-[#1C2C26] p-4 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col gap-3"
-            >
-              <span className="w-10 h-10 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
-                <Briefcase className="w-5 h-5" />
-              </span>
-              <div className="space-y-0.5">
-                <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                  <span>{t.loginAsRequester}</span>
-                  <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </div>
-                <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{t.requesterDesc}</p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => void handleChooseGoogle('solver')}
-              className="group text-left rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#10B981] hover:bg-white dark:hover:bg-[#1C2C26] p-4 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col gap-3"
-            >
-              <span className="w-10 h-10 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
-                <Compass className="w-5 h-5" />
-              </span>
-              <div className="space-y-0.5">
-                <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                  <span>{t.loginAsSolver}</span>
-                  <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </div>
-                <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{t.solverDesc}</p>
-              </div>
-            </button>
-          </div>
-        )}
 
         {authError && (
           <div className="rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300 leading-relaxed">
@@ -817,11 +520,7 @@ export function OnboardingModal() {
   const shouldOpen = Boolean(firebaseUser && (!profile || !profile.onboardingCompleted));
   if (!shouldOpen) return null;
 
-  const isPasswordAccount = isUsernameAuthEmail(firebaseUser?.email);
-  const displayAccountLabel = isPasswordAccount
-    ? `@${(firebaseUser?.email || '').split('@')[0]}`
-    : firebaseUser?.email || '';
-  const isUniEmail = !isPasswordAccount && Boolean(firebaseUser?.emailVerified) && isUniversityEmail(firebaseUser?.email);
+  const isUniEmail = isUniversityEmail(firebaseUser?.email);
   const welcomeGrant = Math.min(5, Math.max(0, Number(settings.welcomeTokens ?? 5)));
 
   const handleSubmit = async (e: FormEvent) => {
@@ -871,7 +570,7 @@ export function OnboardingModal() {
     <Modal open={shouldOpen} title="Complete your profile" onClose={() => {}}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="rounded-lg bg-[#D1FAE5]/50 dark:bg-[#064E3B]/40 p-3.5 text-sm text-[#064E3B] dark:text-[#D1FAE5]">
-          Signed in as <span className="font-medium">{displayAccountLabel}</span>.{' '}
+          Signed in as <span className="font-medium">{firebaseUser?.email}</span>.{' '}
           {isUniEmail
             ? `University email verified — you'll get ${welcomeGrant} free welcome tokens.`
             : `Anyone can join. The ${welcomeGrant} free welcome tokens are only for university emails (.edu, .edu.bd, .ac.bd).`}

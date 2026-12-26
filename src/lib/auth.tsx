@@ -1,8 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
-  createUserWithEmailAndPassword,
   onAuthStateChanged,
-  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   type User,
@@ -23,10 +21,8 @@ import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   DEFAULT_SETTINGS,
   isUniversityEmail,
-  isUsernameAuthEmail,
   isValidUsernameHandle,
   normalizeUsername,
-  usernameToAuthEmail,
 } from './constants';
 import type {
   AdminRecord,
@@ -54,17 +50,6 @@ interface AuthContextValue {
   enterGuestMode: () => void;
   exitGuestMode: () => void;
   signInGoogle: () => Promise<void>;
-  signInWithUsername: (username: string, password: string) => Promise<void>;
-  signUpWithUsername: (payload: {
-    username: string;
-    password: string;
-    fullName: string;
-    hideRealName?: boolean;
-    department: string;
-    semester: string;
-    phone?: string;
-    bio?: string;
-  }) => Promise<void>;
   logOutUser: () => Promise<void>;
   completeOnboarding: (payload: {
     displayName: string;
@@ -271,10 +256,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         bio?: string;
       },
     ) => {
-      const isPasswordAccount =
-        isUsernameAuthEmail(targetUser.email) ||
-        targetUser.providerData.some((p) => p.providerId === 'password');
-      if (!isPasswordAccount && !targetUser.emailVerified) {
+      if (!targetUser.emailVerified) {
         throw new Error('Please verify your email address before activating your account.');
       }
       const uid = targetUser.uid;
@@ -294,7 +276,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const publicDisplayName = (hideRealName ? `@${nextHandle}` : safeFullName || `@${nextHandle}`).slice(0, 100);
 
-      const isUniEmail = !isPasswordAccount && targetUser.emailVerified && isUniversityEmail(email);
+      const isUniEmail = targetUser.emailVerified && isUniversityEmail(email);
       // Cap welcome tokens at 5 to match Firestore security rules even if platform_settings is higher.
       const maxUniWelcome = Math.min(5, Math.max(0, Number(settings.welcomeTokens ?? 5)));
       const welcomeAmount = isUniEmail ? maxUniWelcome : 0;
@@ -458,67 +440,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [firebaseUser, runOnboardingForUser],
   );
 
-  const signInWithUsername = useCallback(async (username: string, password: string) => {
-    const handle = normalizeUsername(username);
-    if (!isValidUsernameHandle(handle)) {
-      throw new Error('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
-    }
-    if (!password) {
-      throw new Error('Please enter your password.');
-    }
-    await signInWithEmailAndPassword(auth, usernameToAuthEmail(handle), password);
-    setIsGuest(false);
-    try {
-      window.sessionStorage.removeItem('nirvor-guest');
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  const signUpWithUsername = useCallback(
-    async (payload: {
-      username: string;
-      password: string;
-      fullName: string;
-      hideRealName?: boolean;
-      department: string;
-      semester: string;
-      phone?: string;
-      bio?: string;
-    }) => {
-      const handle = normalizeUsername(payload.username);
-      if (!isValidUsernameHandle(handle)) {
-        throw new Error('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
-      }
-      if (payload.password.length < 6) {
-        throw new Error('Password must be at least 6 characters.');
-      }
-      const hideRealName = Boolean(payload.hideRealName);
-      const displayName = payload.fullName.trim() || (hideRealName ? `@${handle}` : handle);
-      const resSnap = await getDoc(doc(db, 'usernames', handle));
-      if (resSnap.exists()) {
-        throw new Error(`Username @${handle} is already taken. Try logging in or pick another one.`);
-      }
-      const cred = await createUserWithEmailAndPassword(auth, usernameToAuthEmail(handle), payload.password);
-      setIsGuest(false);
-      try {
-        window.sessionStorage.removeItem('nirvor-guest');
-      } catch {
-        // ignore storage errors
-      }
-      await runOnboardingForUser(cred.user, {
-        displayName,
-        username: handle,
-        hideRealName,
-        department: payload.department,
-        semester: payload.semester,
-        phone: payload.phone,
-        bio: payload.bio,
-      });
-    },
-    [runOnboardingForUser],
-  );
-
 
   const isAdmin = Boolean(
     adminRecord?.active ||
@@ -546,8 +467,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         enterGuestMode,
         exitGuestMode,
         signInGoogle,
-        signInWithUsername,
-        signUpWithUsername,
         logOutUser,
         completeOnboarding,
         refreshProfile,
