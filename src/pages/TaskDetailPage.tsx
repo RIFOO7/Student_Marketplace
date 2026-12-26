@@ -206,8 +206,21 @@ export function TaskDetailPage() {
     setActiveRole('solver');
     try {
       await signInGoogle();
-    } catch {
-      // ignore cancelled popup
+    } catch (err) {
+      const code = (err as { code?: string } | null)?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setToast({
+          message: `Sign-in blocked for "${host}". Add it to Firebase Authentication Authorized domains.`,
+          type: 'error',
+        });
+        return;
+      }
+      setToast({
+        message: err instanceof Error ? err.message : 'Google Sign-In failed.',
+        type: 'error',
+      });
     }
   };
 

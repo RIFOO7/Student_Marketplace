@@ -1,5 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   doc,
   getDoc,
@@ -16,8 +23,10 @@ import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   DEFAULT_SETTINGS,
   isUniversityEmail,
+  isUsernameAuthEmail,
   isValidUsernameHandle,
   normalizeUsername,
+  usernameToAuthEmail,
 } from './constants';
 import type {
   AdminRecord,
@@ -45,6 +54,17 @@ interface AuthContextValue {
   enterGuestMode: () => void;
   exitGuestMode: () => void;
   signInGoogle: () => Promise<void>;
+  signInWithUsername: (username: string, password: string) => Promise<void>;
+  signUpWithUsername: (payload: {
+    username: string;
+    password: string;
+    fullName: string;
+    hideRealName?: boolean;
+    department: string;
+    semester: string;
+    phone?: string;
+    bio?: string;
+  }) => Promise<void>;
   logOutUser: () => Promise<void>;
   completeOnboarding: (payload: {
     displayName: string;
@@ -238,22 +258,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [firebaseUser, loadUserRecords]);
 
-  const completeOnboarding = useCallback(
-    async (payload: {
-      displayName: string;
-      username?: string;
-      hideRealName?: boolean;
-      department: string;
-      semester: string;
-      phone?: string;
-      bio?: string;
-    }) => {
-      if (!firebaseUser) throw new Error('Must be signed in');
-      if (!firebaseUser.emailVerified) {
+  const runOnboardingForUser = useCallback(
+    async (
+      targetUser: User,
+      payload: {
+        displayName: string;
+        username?: string;
+        hideRealName?: boolean;
+        department: string;
+        semester: string;
+        phone?: string;
+        bio?: string;
+      },
+    ) => {
+      const isPasswordAccount =
+        isUsernameAuthEmail(targetUser.email) ||
+        targetUser.providerData.some((p) => p.providerId === 'password');
+      if (!isPasswordAccount && !targetUser.emailVerified) {
         throw new Error('Please verify your email address before activating your account.');
       }
-      const uid = firebaseUser.uid;
-      const email = (firebaseUser.email || '').trim().slice(0, 160);
+      const uid = targetUser.uid;
+      const email = (targetUser.email || '').trim().slice(0, 160);
       if (email.length < 3) {
         throw new Error('A valid email address is required to complete signup.');
       }
@@ -267,9 +292,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (payload.hideRealName && !nextHandle) {
         throw new Error('Choose a username if you want to hide your real name.');
       }
-      const publicDisplayName = (hideRealName ? `@${nextHandle}` : safeFullName).slice(0, 100);
+      const publicDisplayName = (hideRealName ? `@${nextHandle}` : safeFullName || `@${nextHandle}`).slice(0, 100);
 
-      const isUniEmail = isUniversityEmail(email);
+      const isUniEmail = !isPasswordAccount && targetUser.emailVerified && isUniversityEmail(email);
       // Cap welcome tokens at 5 to match Firestore security rules even if platform_settings is higher.
       const maxUniWelcome = Math.min(5, Math.max(0, Number(settings.welcomeTokens ?? 5)));
       const welcomeAmount = isUniEmail ? maxUniWelcome : 0;
@@ -277,7 +302,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const expiryDate = new Date();
       expiryDate.setDate(expiryDate.getDate() + (settings.tokenExpiryDays || 365));
 
-      const safePhotoURL = (firebaseUser.photoURL || '').trim().slice(0, 500);
+      const safePhotoURL = (targetUser.photoURL || '').trim().slice(0, 500);
       const safeDepartment = payload.department.trim().slice(0, 120);
       const safeSemester = payload.semester.trim().slice(0, 40);
       const safeBio = (payload.bio || '').trim().slice(0, 600);
@@ -342,7 +367,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             postedTasksCount: 0,
             ratingAvg: 0,
             ratingCount: 0,
-            isUniversityVerified: Boolean(firebaseUser.emailVerified && isUniEmail),
+            isUniversityVerified: Boolean(targetUser.emailVerified && isUniEmail),
             isIdVerified: false,
             isSuspended: false,
             onboardingCompleted: true,
@@ -401,7 +426,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             body:
               welcomeAmount > 0
                 ? `You received ${welcomeAmount} free welcome tokens (1 token = ৳1) for your university email.`
-                : 'Your account is active. Top up tokens via bKash/Nagad or complete tasks to earn tokens.',
+                : 'Your account is active. Complete tasks for free or top up tokens via bKash/Nagad to post tasks.',
             link: '/wallet',
             read: false,
             createdAt: now,
@@ -409,13 +434,91 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         await batch.commit();
-        await loadUserRecords(firebaseUser);
+        await loadUserRecords(targetUser);
       } catch (error) {
         handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
       }
     },
-    [firebaseUser, settings, loadUserRecords],
+    [settings, loadUserRecords],
   );
+
+  const completeOnboarding = useCallback(
+    async (payload: {
+      displayName: string;
+      username?: string;
+      hideRealName?: boolean;
+      department: string;
+      semester: string;
+      phone?: string;
+      bio?: string;
+    }) => {
+      if (!firebaseUser) throw new Error('Must be signed in');
+      await runOnboardingForUser(firebaseUser, payload);
+    },
+    [firebaseUser, runOnboardingForUser],
+  );
+
+  const signInWithUsername = useCallback(async (username: string, password: string) => {
+    const handle = normalizeUsername(username);
+    if (!isValidUsernameHandle(handle)) {
+      throw new Error('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
+    }
+    if (!password) {
+      throw new Error('Please enter your password.');
+    }
+    await signInWithEmailAndPassword(auth, usernameToAuthEmail(handle), password);
+    setIsGuest(false);
+    try {
+      window.sessionStorage.removeItem('nirvor-guest');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const signUpWithUsername = useCallback(
+    async (payload: {
+      username: string;
+      password: string;
+      fullName: string;
+      hideRealName?: boolean;
+      department: string;
+      semester: string;
+      phone?: string;
+      bio?: string;
+    }) => {
+      const handle = normalizeUsername(payload.username);
+      if (!isValidUsernameHandle(handle)) {
+        throw new Error('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
+      }
+      if (payload.password.length < 6) {
+        throw new Error('Password must be at least 6 characters.');
+      }
+      const hideRealName = Boolean(payload.hideRealName);
+      const displayName = payload.fullName.trim() || (hideRealName ? `@${handle}` : handle);
+      const resSnap = await getDoc(doc(db, 'usernames', handle));
+      if (resSnap.exists()) {
+        throw new Error(`Username @${handle} is already taken. Try logging in or pick another one.`);
+      }
+      const cred = await createUserWithEmailAndPassword(auth, usernameToAuthEmail(handle), payload.password);
+      setIsGuest(false);
+      try {
+        window.sessionStorage.removeItem('nirvor-guest');
+      } catch {
+        // ignore storage errors
+      }
+      await runOnboardingForUser(cred.user, {
+        displayName,
+        username: handle,
+        hideRealName,
+        department: payload.department,
+        semester: payload.semester,
+        phone: payload.phone,
+        bio: payload.bio,
+      });
+    },
+    [runOnboardingForUser],
+  );
+
 
   const isAdmin = Boolean(
     adminRecord?.active ||
@@ -443,6 +546,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         enterGuestMode,
         exitGuestMode,
         signInGoogle,
+        signInWithUsername,
+        signUpWithUsername,
         logOutUser,
         completeOnboarding,
         refreshProfile,

@@ -24,8 +24,15 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerified() {
+    function isEmailVerified() {
       return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerified() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'password'
+      );
     }
 
     function isOwner(uid) {
@@ -33,7 +40,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isVerified() && (
+      return isEmailVerified() && (
         request.auth.token.email.lower() == '2025100000266@seu.edu.bd' ||
         (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
           get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true)
@@ -129,7 +136,8 @@ service cloud.firestore {
         && isOwner(userId)
         && isValidUserProfile(incoming(), userId)
         && incoming().isIdVerified == false
-        && incoming().isSuspended == false;
+        && incoming().isSuspended == false
+        && (incoming().isUniversityVerified == false || (isEmailVerified() && isUniversityEmail(request.auth.token.email)));
       allow update: if isValidId(userId) && isValidUserProfile(incoming(), userId) && (
         isAdmin() ||
         (
@@ -392,8 +400,8 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isValidId(userId) && isOwner(userId) && isValidWallet(incoming(), userId)
         && (
-          (isUniversityEmail(request.auth.token.email) && incoming().balance <= 5) ||
-          (!isUniversityEmail(request.auth.token.email) && incoming().balance == 0)
+          (isEmailVerified() && isUniversityEmail(request.auth.token.email) && incoming().balance <= 5) ||
+          ((!isEmailVerified() || !isUniversityEmail(request.auth.token.email)) && incoming().balance == 0)
         );
       allow update: if isValidId(userId) && isValidWallet(incoming(), userId) && incoming().userId == existing().userId && (
         isAdmin() ||

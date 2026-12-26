@@ -24,6 +24,17 @@ export function isValidUsernameHandle(raw: string): boolean {
   return USERNAME_REGEX.test(raw);
 }
 
+export const USERNAME_AUTH_DOMAIN = 'users.nirvor.app';
+
+export function usernameToAuthEmail(handle: string): string {
+  return `${normalizeUsername(handle)}@${USERNAME_AUTH_DOMAIN}`;
+}
+
+export function isUsernameAuthEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase().endsWith(`@${USERNAME_AUTH_DOMAIN}`);
+}
+
 export const MEDIA_ASSETS = {
   hero: '/src/assets/images/hero_campus_students_1798109855675.jpg',
 } as const;
