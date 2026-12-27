@@ -109,9 +109,9 @@ function getInitials(name: string): string {
 }
 
 const AVATAR_TONES = [
-  'bg-[#D9EFE3] text-[#123C32] dark:bg-[#1C3B31] dark:text-[#7AD5B2]',
-  'bg-[#E1ECE8] text-[#1C7657] dark:bg-[#18332B] dark:text-[#5EC29B]',
-  'bg-[#DCE7E4] text-[#13251F] dark:bg-[#223B35] dark:text-[#B9E2D2]',
+  'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#7AD5B2]',
+  'bg-[#E1ECE8] text-[#087F5B] dark:bg-[#18332B] dark:text-[#34D399]',
+  'bg-[#DCE7E4] text-[#1F2937] dark:bg-[#223B35] dark:text-[#B9E2D2]',
   'bg-[#E7F0EA] text-[#1E5643] dark:bg-[#1A352C] dark:text-[#8CD9B9]',
 ];
 
@@ -140,7 +140,7 @@ function UserAvatar({
         : 'w-9 h-9 text-xs';
   return (
     <span
-      className={`${sizeClass} ${getAvatarTone(seed || name)} rounded-full inline-flex items-center justify-center font-bold tracking-tight shrink-0 select-none ring-1 ring-[#123C32]/10 dark:ring-white/10`}
+      className={`${sizeClass} ${getAvatarTone(seed || name)} rounded-full inline-flex items-center justify-center font-bold tracking-tight shrink-0 select-none ring-1 ring-[#064E3B]/10 dark:ring-white/10`}
       aria-hidden="true"
     >
       {getInitials(name)}
@@ -342,15 +342,15 @@ export function MessagesPage() {
     if (isGuest) {
       return (
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="rounded-3xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] p-8 sm:p-12 text-center space-y-5 shadow-xs">
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D9EFE3] dark:bg-[#1C3B31] text-[#123C32] dark:text-[#5EC29B] flex items-center justify-center">
+          <div className="rounded-3xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-8 sm:p-12 text-center space-y-5 shadow-xs">
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
               <MessageSquare className="w-6 h-6" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#123C32] dark:text-[#EBF5F0]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5]">
                 Private Messages
               </h1>
-              <p className="text-sm sm:text-base text-[#52675F] dark:text-[#9BB5AA] max-w-md mx-auto leading-relaxed">
+              <p className="text-sm sm:text-base text-[#64748B] dark:text-[#A7B9B0] max-w-md mx-auto leading-relaxed">
                 Dedicated chat rooms open automatically when a seeker selects a provider for a
                 request. Sign in to coordinate requirements and share contact details safely.
               </p>
@@ -366,14 +366,14 @@ export function MessagesPage() {
     }
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-5">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D9EFE3] dark:bg-[#1C3B31] text-[#123C32] dark:text-[#5EC29B] flex items-center justify-center">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
           <MessageSquare className="w-6 h-6" />
         </div>
         <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#123C32] dark:text-[#EBF5F0]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5]">
             Messages
           </h1>
-          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
             Sign in to chat privately with service seekers and providers and optionally share your
             phone number.
           </p>
@@ -515,15 +515,15 @@ export function MessagesPage() {
       )}
 
       {conversations.length === 0 ? (
-        <div className="rounded-3xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] p-10 sm:p-16 text-center space-y-5 shadow-xs">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D9EFE3] dark:bg-[#1C3B31] text-[#123C32] dark:text-[#5EC29B] flex items-center justify-center">
+        <div className="rounded-3xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-10 sm:p-16 text-center space-y-5 shadow-xs">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
             <MessageSquare className="w-6 h-6" />
           </div>
           <div className="space-y-1.5 max-w-md mx-auto">
-            <h1 className="text-2xl font-extrabold text-[#123C32] dark:text-[#EBF5F0]">
+            <h1 className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5]">
               No conversations yet
             </h1>
-            <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
               Once a provider applies and the seeker selects them, a private chat thread opens here
               automatically.
             </p>
@@ -541,46 +541,46 @@ export function MessagesPage() {
         </div>
       ) : (
         /* Unified Modern Split Messenger Workspace */
-        <div className="rounded-3xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] shadow-[0_8px_30px_rgba(18,60,50,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-8.5rem)] min-h-[560px] max-h-[820px]">
+        <div className="rounded-3xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] shadow-[0_8px_30px_rgba(18,60,50,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-8.5rem)] min-h-[560px] max-h-[820px]">
           {/* LEFT: MODERN INBOX SIDEBAR */}
           <aside
-            className={`lg:col-span-4 xl:col-span-4 flex flex-col border-r border-[#DCE5DF] dark:border-[#264138] bg-[#FCFDFC] dark:bg-[#10201C] min-h-0 ${
+            className={`lg:col-span-4 xl:col-span-4 flex flex-col border-r border-[#E2E8E5] dark:border-[#344A40] bg-[#FCFDFC] dark:bg-[#16241F] min-h-0 ${
               mobileShowChat ? 'hidden lg:flex' : 'flex'
             }`}
           >
             {/* Inbox Header + Search + Filters */}
-            <div className="p-4 sm:p-5 pb-3 border-b border-[#DCE5DF]/80 dark:border-[#264138] space-y-3.5 shrink-0">
+            <div className="p-4 sm:p-5 pb-3 border-b border-[#E2E8E5]/80 dark:border-[#344A40] space-y-3.5 shrink-0">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-baseline gap-2.5">
-                  <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#123C32] dark:text-[#EBF5F0]">
+                  <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#064E3B] dark:text-[#ECFDF5]">
                     Messages
                   </h1>
-                  <span className="text-xs font-mono font-semibold text-[#1C7657] dark:text-[#5EC29B] bg-[#D9EFE3]/70 dark:bg-[#1C3B31] px-2 py-0.5 rounded-md tabular-nums">
+                  <span className="text-xs font-mono font-semibold text-[#087F5B] dark:text-[#34D399] bg-[#D1FAE5]/70 dark:bg-[#064E3B] px-2 py-0.5 rounded-md tabular-nums">
                     {conversations.length}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-[#52675F] dark:text-[#9BB5AA] tabular-nums">
+                <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
                   {postGroups.length} {postGroups.length === 1 ? 'request' : 'requests'}
                 </span>
               </div>
 
               {/* Search Input */}
               <div className="relative">
-                <Search className="w-4 h-4 text-[#52675F] dark:text-[#9BB5AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={inboxSearch}
                   onChange={(e) => setInboxSearch(e.target.value)}
                   placeholder="Search people or requests..."
                   aria-label="Search conversations"
-                  className="w-full h-10 pl-9 pr-8 rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] text-sm text-[#13251F] dark:text-[#EBF5F0] placeholder:text-[#52675F]/70 dark:placeholder:text-[#9BB5AA]/60 focus:outline-none focus:border-[#1C7657] dark:focus:border-[#5EC29B] transition-colors"
+                  className="w-full h-10 pl-9 pr-8 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399] transition-colors"
                 />
                 {inboxSearch && (
                   <button
                     type="button"
                     onClick={() => setInboxSearch('')}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#52675F] hover:text-[#123C32] dark:text-[#9BB5AA] dark:hover:text-[#EBF5F0] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -604,8 +604,8 @@ export function MessagesPage() {
                       onClick={() => setInboxFilter(tab.id)}
                       className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
                         selected
-                          ? 'bg-white dark:bg-[#1F3A32] text-[#123C32] dark:text-[#EBF5F0] shadow-xs'
-                          : 'text-[#52675F] dark:text-[#9BB5AA] hover:text-[#123C32] dark:hover:text-[#EBF5F0]'
+                          ? 'bg-white dark:bg-[#1F3A32] text-[#064E3B] dark:text-[#ECFDF5] shadow-xs'
+                          : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
                       }`}
                     >
                       <span>{tab.label}</span>
@@ -620,10 +620,10 @@ export function MessagesPage() {
             <div className="flex-1 overflow-y-auto p-3 space-y-4">
               {postGroups.length === 0 ? (
                 <div className="py-12 px-4 text-center space-y-1.5">
-                  <p className="text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">
+                  <p className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                     No matching chats
                   </p>
-                  <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
                     Try clearing your search or switching filters.
                   </p>
                 </div>
@@ -633,13 +633,13 @@ export function MessagesPage() {
                     <div className="px-2 flex items-center justify-between gap-2">
                       <Link
                         to={`/tasks/${group.taskId}`}
-                        className="group/link inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#52675F] dark:text-[#9BB5AA] hover:text-[#1C7657] dark:hover:text-[#5EC29B] min-w-0"
+                        className="group/link inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#A7B9B0] hover:text-[#087F5B] dark:hover:text-[#34D399] min-w-0"
                         title={group.taskTitle}
                       >
                         <span className="truncate">{group.taskTitle}</span>
                         <ArrowUpRight className="w-3 h-3 shrink-0 opacity-60 group-hover/link:opacity-100" />
                       </Link>
-                      <span className="text-[10px] font-medium text-[#52675F]/80 dark:text-[#9BB5AA]/70 shrink-0">
+                      <span className="text-[10px] font-medium text-[#64748B]/80 dark:text-[#A7B9B0]/70 shrink-0">
                         {group.isRequesterPost ? 'Seeker' : 'Provider'}
                       </span>
                     </div>
@@ -658,14 +658,14 @@ export function MessagesPage() {
                             onClick={() => setSearchParams({ conv: conv.id })}
                             className={`relative w-full text-left px-3 py-2.5 rounded-2xl transition-all cursor-pointer flex items-center gap-3 ${
                               active
-                                ? 'bg-[#D9EFE3]/70 dark:bg-[#1C3B31]/85 shadow-[inset_0_0_0_1px_rgba(28,118,87,0.22)] dark:shadow-[inset_0_0_0_1px_rgba(94,194,155,0.25)]'
+                                ? 'bg-[#D1FAE5]/70 dark:bg-[#064E3B]/85 shadow-[inset_0_0_0_1px_rgba(28,118,87,0.22)] dark:shadow-[inset_0_0_0_1px_rgba(94,194,155,0.25)]'
                                 : 'hover:bg-[#F1F5F2] dark:hover:bg-[#172B25]'
                             }`}
                           >
                             {active && (
                               <span
                                 aria-hidden="true"
-                                className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[#1C7657] dark:bg-[#5EC29B]"
+                                className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[#087F5B] dark:bg-[#34D399]"
                               />
                             )}
                             <UserAvatar name={otherName} seed={otherId} size="md" />
@@ -674,8 +674,8 @@ export function MessagesPage() {
                                 <span
                                   className={`text-sm truncate flex items-center gap-1.5 ${
                                     active
-                                      ? 'font-bold text-[#123C32] dark:text-[#EBF5F0]'
-                                      : 'font-semibold text-[#13251F] dark:text-[#EBF5F0]'
+                                      ? 'font-bold text-[#064E3B] dark:text-[#ECFDF5]'
+                                      : 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]'
                                   }`}
                                 >
                                   <span className="truncate">{otherName}</span>
@@ -683,15 +683,15 @@ export function MessagesPage() {
                                     <Ban className="w-3 h-3 text-red-500 shrink-0" aria-label="Blocked" />
                                   )}
                                 </span>
-                                <span className="text-[11px] text-[#52675F] dark:text-[#9BB5AA] shrink-0 tabular-nums">
+                                <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0] shrink-0 tabular-nums">
                                   {formatListTime(conv.lastMessageAt)}
                                 </span>
                               </div>
                               <p
                                 className={`text-xs truncate mt-0.5 ${
                                   active
-                                    ? 'text-[#123C32]/80 dark:text-[#D9EFE3]/85 font-medium'
-                                    : 'text-[#52675F] dark:text-[#9BB5AA]'
+                                    ? 'text-[#064E3B]/80 dark:text-[#D1FAE5]/85 font-medium'
+                                    : 'text-[#64748B] dark:text-[#A7B9B0]'
                                 }`}
                               >
                                 {conv.lastMessage || 'No messages yet'}
@@ -709,36 +709,36 @@ export function MessagesPage() {
 
           {/* RIGHT: MODERN ACTIVE CHAT PANE */}
           <section
-            className={`lg:col-span-8 xl:col-span-8 flex flex-col bg-[#F7F9F7] dark:bg-[#0D1916] min-h-0 relative ${
+            className={`lg:col-span-8 xl:col-span-8 flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] min-h-0 relative ${
               mobileShowChat ? 'flex' : 'hidden lg:flex'
             }`}
           >
             {activeConv ? (
               <>
                 {/* Elevated Chat Header */}
-                <header className="px-4 sm:px-6 py-3.5 bg-white/95 dark:bg-[#142621]/95 backdrop-blur-sm border-b border-[#DCE5DF] dark:border-[#264138] flex items-center justify-between gap-3 shrink-0 z-10">
+                <header className="px-4 sm:px-6 py-3.5 bg-white/95 dark:bg-[#1C2C26]/95 backdrop-blur-sm border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between gap-3 shrink-0 z-10">
                   <div className="flex items-center gap-3 min-w-0">
                     <button
                       type="button"
                       onClick={() => setSearchParams({})}
                       aria-label="Back to conversations"
-                      className="lg:hidden w-9 h-9 -ml-1 rounded-xl inline-flex items-center justify-center text-[#123C32] dark:text-[#EBF5F0] hover:bg-[#EEF3EF] dark:hover:bg-[#1C352E] cursor-pointer shrink-0"
+                      className="lg:hidden w-9 h-9 -ml-1 rounded-xl inline-flex items-center justify-center text-[#064E3B] dark:text-[#ECFDF5] hover:bg-[#EEF3EF] dark:hover:bg-[#243831] cursor-pointer shrink-0"
                     >
                       <ArrowLeft className="w-4.5 h-4.5" />
                     </button>
                     <UserAvatar name={activeOtherName} seed={activeOtherId} size="md" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 min-w-0">
-                        <h2 className="text-sm sm:text-base font-bold text-[#123C32] dark:text-[#EBF5F0] truncate">
+                        <h2 className="text-sm sm:text-base font-bold text-[#064E3B] dark:text-[#ECFDF5] truncate">
                           {activeOtherName}
                         </h2>
-                        <span className="hidden sm:inline text-[11px] font-medium text-[#52675F] dark:text-[#9BB5AA]">
+                        <span className="hidden sm:inline text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0]">
                           · {activeIsRequester ? 'Provider' : 'Seeker'}
                         </span>
                       </div>
                       <Link
                         to={`/tasks/${activeConv.taskId}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#1C7657] dark:text-[#5EC29B] hover:underline max-w-full"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#087F5B] dark:text-[#34D399] hover:underline max-w-full"
                       >
                         <span className="truncate">{activeConv.taskTitle}</span>
                         <ArrowUpRight className="w-3 h-3 shrink-0" />
@@ -752,7 +752,7 @@ export function MessagesPage() {
                       onClick={() => void handleSharePhone()}
                       disabled={sending || activeOtherBlocked}
                       title="Share your phone number privately"
-                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-[#F7F9F7] dark:bg-[#10201C] text-xs font-semibold text-[#123C32] dark:text-[#D9EFE3] hover:border-[#1C7657] dark:hover:border-[#5EC29B] hover:text-[#1C7657] dark:hover:text-[#5EC29B] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] text-xs font-semibold text-[#064E3B] dark:text-[#D1FAE5] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:text-[#087F5B] dark:hover:text-[#34D399] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Share Phone</span>
@@ -764,8 +764,8 @@ export function MessagesPage() {
                         title={activeOtherBlocked ? 'Unblock user' : 'Block user'}
                         className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                           activeOtherBlocked
-                            ? 'border-[#1C7657] bg-[#D9EFE3]/60 text-[#123C32] dark:border-[#5EC29B] dark:bg-[#1C3B31] dark:text-[#EBF5F0]'
-                            : 'border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] text-[#52675F] dark:text-[#9BB5AA] hover:border-red-300 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400'
+                            ? 'border-[#087F5B] bg-[#D1FAE5]/60 text-[#064E3B] dark:border-[#34D399] dark:bg-[#064E3B] dark:text-[#ECFDF5]'
+                            : 'border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] hover:border-red-300 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400'
                         }`}
                       >
                         <Ban className="w-3.5 h-3.5" />
@@ -787,12 +787,12 @@ export function MessagesPage() {
                     <div className="h-full flex flex-col items-center justify-center text-center py-10 space-y-4">
                       <UserAvatar name={activeOtherName} seed={activeOtherId} size="lg" />
                       <div className="space-y-1 max-w-sm">
-                        <h3 className="text-base font-bold text-[#123C32] dark:text-[#EBF5F0]">
+                        <h3 className="text-base font-bold text-[#064E3B] dark:text-[#ECFDF5]">
                           Start chatting with {activeOtherName}
                         </h3>
-                        <p className="text-xs text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+                        <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
                           Discuss scope, timeline, and terms directly for{' '}
-                          <span className="font-medium text-[#123C32] dark:text-[#D9EFE3]">
+                          <span className="font-medium text-[#064E3B] dark:text-[#D1FAE5]">
                             {activeConv.taskTitle}
                           </span>
                           .
@@ -807,7 +807,7 @@ export function MessagesPage() {
                               setDraft(starter);
                               textareaRef.current?.focus();
                             }}
-                            className="px-3.5 py-2 rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] text-xs font-medium text-[#123C32] dark:text-[#D9EFE3] hover:border-[#1C7657] dark:hover:border-[#5EC29B] hover:bg-[#D9EFE3]/30 dark:hover:bg-[#1C3B31]/50 transition-colors cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-xs font-medium text-[#064E3B] dark:text-[#D1FAE5] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#D1FAE5]/30 dark:hover:bg-[#064E3B]/50 transition-colors cursor-pointer"
                           >
                             {starter}
                           </button>
@@ -852,7 +852,7 @@ export function MessagesPage() {
                         <div key={msg.id}>
                           {showDayDivider && (
                             <div className="flex items-center justify-center my-4">
-                              <span className="px-3 py-1 rounded-full bg-white/90 dark:bg-[#142621]/90 border border-[#DCE5DF] dark:border-[#264138] text-[11px] font-semibold text-[#52675F] dark:text-[#9BB5AA] shadow-2xs">
+                              <span className="px-3 py-1 rounded-full bg-white/90 dark:bg-[#1C2C26]/90 border border-[#E2E8E5] dark:border-[#344A40] text-[11px] font-semibold text-[#64748B] dark:text-[#A7B9B0] shadow-2xs">
                                 {formatDayLabel(msg.createdAt)}
                               </span>
                             </div>
@@ -884,16 +884,16 @@ export function MessagesPage() {
                                 <div
                                   className={`${bubbleShape} px-4 py-3 shadow-xs border ${
                                     mine
-                                      ? 'bg-[#123C32] text-white border-[#123C32] dark:bg-[#1C7657] dark:border-[#1C7657]'
-                                      : 'bg-white text-[#13251F] border-[#DCE5DF] dark:bg-[#142621] dark:text-[#EBF5F0] dark:border-[#264138]'
+                                      ? 'bg-[#064E3B] text-white border-[#064E3B] dark:bg-[#087F5B] dark:border-[#087F5B]'
+                                      : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
                                   }`}
                                 >
                                   <div className="flex items-center gap-3">
                                     <span
                                       className={`w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0 ${
                                         mine
-                                          ? 'bg-white/15 text-[#D9EFE3]'
-                                          : 'bg-[#D9EFE3] text-[#123C32] dark:bg-[#1C3B31] dark:text-[#5EC29B]'
+                                          ? 'bg-white/15 text-[#D1FAE5]'
+                                          : 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#34D399]'
                                       }`}
                                     >
                                       <PhoneCall className="w-4 h-4" />
@@ -901,7 +901,7 @@ export function MessagesPage() {
                                     <div className="min-w-0">
                                       <div
                                         className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${
-                                          mine ? 'text-[#D9EFE3]/85' : 'text-[#52675F] dark:text-[#9BB5AA]'
+                                          mine ? 'text-[#D1FAE5]/85' : 'text-[#64748B] dark:text-[#A7B9B0]'
                                         }`}
                                       >
                                         Shared contact
@@ -919,8 +919,8 @@ export function MessagesPage() {
                                       aria-label="Copy phone number"
                                       className={`ml-1 w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer ${
                                         mine
-                                          ? 'hover:bg-white/15 text-[#D9EFE3]'
-                                          : 'hover:bg-[#EEF3EF] dark:hover:bg-[#1C352E] text-[#52675F] dark:text-[#9BB5AA]'
+                                          ? 'hover:bg-white/15 text-[#D1FAE5]'
+                                          : 'hover:bg-[#EEF3EF] dark:hover:bg-[#243831] text-[#64748B] dark:text-[#A7B9B0]'
                                       }`}
                                     >
                                       {copiedPhoneId === msg.id ? (
@@ -935,8 +935,8 @@ export function MessagesPage() {
                                 <div
                                   className={`${bubbleShape} px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-2xs ${
                                     mine
-                                      ? 'bg-gradient-to-br from-[#123C32] to-[#1C7657] text-white'
-                                      : 'bg-white text-[#13251F] border border-[#DCE5DF]/80 dark:bg-[#142621] dark:text-[#EBF5F0] dark:border-[#264138]'
+                                      ? 'bg-gradient-to-br from-[#064E3B] to-[#087F5B] text-white'
+                                      : 'bg-white text-[#1F2937] border border-[#E2E8E5]/80 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
                                   }`}
                                 >
                                   {msg.text}
@@ -944,7 +944,7 @@ export function MessagesPage() {
                               )}
 
                               {!sameAsNext && (
-                                <span className="text-[10px] font-medium text-[#52675F]/85 dark:text-[#9BB5AA]/80 mt-1 px-1 tabular-nums">
+                                <span className="text-[10px] font-medium text-[#64748B]/85 dark:text-[#A7B9B0]/80 mt-1 px-1 tabular-nums">
                                   {formatBubbleTime(msg.createdAt)}
                                 </span>
                               )}
@@ -963,7 +963,7 @@ export function MessagesPage() {
                     type="button"
                     onClick={scrollToBottom}
                     aria-label="Scroll to latest message"
-                    className="absolute right-5 bottom-24 w-9 h-9 rounded-full bg-white dark:bg-[#1C352E] border border-[#DCE5DF] dark:border-[#264138] text-[#123C32] dark:text-[#EBF5F0] shadow-md hover:border-[#1C7657] dark:hover:border-[#5EC29B] flex items-center justify-center transition-all cursor-pointer z-10"
+                    className="absolute right-5 bottom-24 w-9 h-9 rounded-full bg-white dark:bg-[#243831] border border-[#E2E8E5] dark:border-[#344A40] text-[#064E3B] dark:text-[#ECFDF5] shadow-md hover:border-[#087F5B] dark:hover:border-[#34D399] flex items-center justify-center transition-all cursor-pointer z-10"
                   >
                     <ArrowDown className="w-4 h-4" />
                   </button>
@@ -971,7 +971,7 @@ export function MessagesPage() {
 
                 {/* Modern Composer Bar */}
                 {activeOtherBlocked ? (
-                  <div className="px-4 sm:px-6 py-4 border-t border-[#DCE5DF] dark:border-[#264138] bg-red-50/90 dark:bg-[#2E1A1A] flex items-center justify-between gap-3 shrink-0">
+                  <div className="px-4 sm:px-6 py-4 border-t border-[#E2E8E5] dark:border-[#344A40] bg-red-50/90 dark:bg-[#2E1A1A] flex items-center justify-between gap-3 shrink-0">
                     <div className="flex items-center gap-2.5 text-xs sm:text-sm text-red-700 dark:text-red-300">
                       <Ban className="w-4 h-4 shrink-0" />
                       <span>
@@ -991,16 +991,16 @@ export function MessagesPage() {
                 ) : (
                   <form
                     onSubmit={handleSend}
-                    className="p-3 sm:p-4 bg-white dark:bg-[#142621] border-t border-[#DCE5DF] dark:border-[#264138] shrink-0"
+                    className="p-3 sm:p-4 bg-white dark:bg-[#1C2C26] border-t border-[#E2E8E5] dark:border-[#344A40] shrink-0"
                   >
-                    <div className="flex items-end gap-2 rounded-2xl border border-[#DCE5DF] dark:border-[#264138] bg-[#F7F9F7] dark:bg-[#10201C] px-2.5 py-2 focus-within:border-[#1C7657] dark:focus-within:border-[#5EC29B] focus-within:bg-white dark:focus-within:bg-[#0D1916] focus-within:shadow-[0_0_0_3px_rgba(28,118,87,0.08)] transition-all">
+                    <div className="flex items-end gap-2 rounded-2xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] px-2.5 py-2 focus-within:border-[#087F5B] dark:focus-within:border-[#34D399] focus-within:bg-white dark:focus-within:bg-[#0F1A16] focus-within:shadow-[0_0_0_3px_rgba(28,118,87,0.08)] transition-all">
                       <button
                         type="button"
                         onClick={() => void handleSharePhone()}
                         disabled={sending}
                         title="Share phone number"
                         aria-label="Share phone number"
-                        className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#52675F] dark:text-[#9BB5AA] hover:text-[#1C7657] dark:hover:text-[#5EC29B] hover:bg-[#D9EFE3]/50 dark:hover:bg-[#1C3B31] disabled:opacity-40 transition-colors cursor-pointer shrink-0"
+                        className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#64748B] dark:text-[#A7B9B0] hover:text-[#087F5B] dark:hover:text-[#34D399] hover:bg-[#D1FAE5]/50 dark:hover:bg-[#064E3B] disabled:opacity-40 transition-colors cursor-pointer shrink-0"
                       >
                         <Phone className="w-4 h-4" />
                       </button>
@@ -1013,20 +1013,20 @@ export function MessagesPage() {
                         onKeyDown={handleComposerKeyDown}
                         placeholder={`Message ${activeOtherName}...`}
                         maxLength={2000}
-                        className="flex-1 min-w-0 max-h-32 resize-none bg-transparent py-2 px-1 text-sm text-[#13251F] dark:text-[#EBF5F0] placeholder:text-[#52675F]/70 dark:placeholder:text-[#9BB5AA]/60 focus:outline-none leading-relaxed"
+                        className="flex-1 min-w-0 max-h-32 resize-none bg-transparent py-2 px-1 text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none leading-relaxed"
                       />
 
                       <button
                         type="submit"
                         disabled={sending || !draft.trim()}
                         aria-label="Send message"
-                        className="w-9 h-9 rounded-xl inline-flex items-center justify-center bg-[#123C32] hover:bg-[#1C7657] dark:bg-[#22936B] dark:hover:bg-[#5EC29B] text-white dark:text-[#0D1916] disabled:opacity-35 disabled:hover:bg-[#123C32] dark:disabled:hover:bg-[#22936B] disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+                        className="w-9 h-9 rounded-xl inline-flex items-center justify-center bg-[#064E3B] hover:bg-[#087F5B] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#0F1A16] disabled:opacity-35 disabled:hover:bg-[#064E3B] dark:disabled:hover:bg-[#10B981] disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
                       >
                         <Send className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between px-2 pt-1.5 text-[10px] text-[#52675F]/75 dark:text-[#9BB5AA]/70">
+                    <div className="flex items-center justify-between px-2 pt-1.5 text-[10px] text-[#64748B]/75 dark:text-[#A7B9B0]/70">
                       <span>Enter to send · Shift + Enter for new line</span>
                       {draft.length > 1600 && (
                         <span className="tabular-nums font-medium">{draft.length}/2000</span>
@@ -1037,14 +1037,14 @@ export function MessagesPage() {
               </>
             ) : (
               <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-[#D9EFE3] dark:bg-[#1C3B31] text-[#123C32] dark:text-[#5EC29B] flex items-center justify-center">
+                <div className="w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
                   <MessageSquare className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#123C32] dark:text-[#EBF5F0]">
+                  <h3 className="text-base font-bold text-[#064E3B] dark:text-[#ECFDF5]">
                     Select a conversation
                   </h3>
-                  <p className="text-xs text-[#52675F] dark:text-[#9BB5AA] max-w-xs">
+                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] max-w-xs">
                     Pick any thread from the left to read messages, coordinate work, or share your
                     contact number.
                   </p>

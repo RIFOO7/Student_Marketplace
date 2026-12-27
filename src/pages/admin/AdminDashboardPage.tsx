@@ -171,7 +171,7 @@ export function AdminDashboardPage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F9F7] dark:bg-[#0D1916] text-sm text-[#52675F]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAF8] dark:bg-[#0F1A16] text-sm text-[#64748B]">
         Checking administrator permissions...
       </div>
     );
@@ -179,15 +179,15 @@ export function AdminDashboardPage() {
 
   if (!firebaseUser) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#F7F9F7] dark:bg-[#0D1916]">
-        <div className="max-w-md w-full bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-8 text-center space-y-4">
-          <Shield className="w-8 h-8 mx-auto text-[#1C7657] dark:text-[#5EC29B]" />
-          <h1 className="text-xl font-bold text-[#123C32] dark:text-[#EBF5F0]">NIRVOR Admin Console</h1>
-          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-[#F8FAF8] dark:bg-[#0F1A16]">
+        <div className="max-w-md w-full bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-8 text-center space-y-4">
+          <Shield className="w-8 h-8 mx-auto text-[#087F5B] dark:text-[#34D399]" />
+          <h1 className="text-xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">NIRVOR Admin Console</h1>
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
             Sign in with an authorized administrator account to manage users, services, categories, reviews, and moderation.
           </p>
           <Button className="w-full" onClick={() => void signInGoogle()}>Sign in with Google</Button>
-          <Link to="/" className="block text-xs text-[#52675F] hover:underline">Back to marketplace</Link>
+          <Link to="/" className="block text-xs text-[#64748B] hover:underline">Back to marketplace</Link>
         </div>
       </div>
     );
@@ -195,10 +195,10 @@ export function AdminDashboardPage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#F7F9F7] dark:bg-[#0D1916]">
-        <div className="max-w-md w-full bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-8 text-center space-y-4">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-[#F8FAF8] dark:bg-[#0F1A16]">
+        <div className="max-w-md w-full bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-8 text-center space-y-4">
           <h1 className="text-xl font-bold text-[#DC2626]">Access denied</h1>
-          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
             Your account ({firebaseUser.email}) does not have administrator permissions. All admin actions are enforced by Firestore security rules.
           </p>
           <Link to="/">
@@ -322,11 +322,11 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F7F9F7] dark:bg-[#0D1916] text-[#13251F] dark:text-[#EBF5F0]">
+    <div className="min-h-screen flex bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#1F2937] dark:text-[#ECFDF5]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#10201C]">
-        <div className="h-14 px-5 flex items-center justify-between border-b border-[#DCE5DF] dark:border-[#264138]">
-          <span className="font-bold text-[#123C32] dark:text-[#EBF5F0]" style={{ fontFamily: 'var(--font-display)' }}>
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#16241F]">
+        <div className="h-14 px-5 flex items-center justify-between border-b border-[#E2E8E5] dark:border-[#344A40]">
+          <span className="font-bold text-[#064E3B] dark:text-[#ECFDF5]" style={{ fontFamily: 'var(--font-display)' }}>
             NIRVOR Admin
           </span>
         </div>
@@ -341,8 +341,8 @@ export function AdminDashboardPage() {
                 onClick={() => setTab(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#D9EFE3] text-[#123C32] dark:bg-[#123C32] dark:text-[#D9EFE3]'
-                    : 'text-[#52675F] hover:text-[#123C32] hover:bg-[#F7F9F7] dark:text-[#9BB5AA] dark:hover:text-[#EBF5F0] dark:hover:bg-[#142621]'
+                    ? 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#D1FAE5]'
+                    : 'text-[#64748B] hover:text-[#064E3B] hover:bg-[#F8FAF8] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#1C2C26]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -351,12 +351,12 @@ export function AdminDashboardPage() {
             );
           })}
         </nav>
-        <div className="p-4 border-t border-[#DCE5DF] dark:border-[#264138] space-y-2 text-xs">
-          <div className="font-medium text-[#13251F] dark:text-[#EBF5F0] truncate">{adminEmail}</div>
-          <div className="text-[#52675F] dark:text-[#9BB5AA] capitalize">
+        <div className="p-4 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-2 text-xs">
+          <div className="font-medium text-[#1F2937] dark:text-[#ECFDF5] truncate">{adminEmail}</div>
+          <div className="text-[#64748B] dark:text-[#A7B9B0] capitalize">
             {(adminRecord?.adminRole || 'super_admin').replace(/_/g, ' ')}
           </div>
-          <Link to="/" className="inline-flex items-center gap-1.5 text-[#1C7657] dark:text-[#5EC29B] hover:underline pt-1">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-[#087F5B] dark:text-[#34D399] hover:underline pt-1">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to marketplace</span>
           </Link>
@@ -365,7 +365,7 @@ export function AdminDashboardPage() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 px-4 sm:px-6 border-b border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#10201C] flex items-center justify-between gap-4">
+        <header className="h-14 px-4 sm:px-6 border-b border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#16241F] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Select
               value={tab}
@@ -393,10 +393,10 @@ export function AdminDashboardPage() {
 
         <main className="flex-1 p-4 sm:p-6 overflow-x-hidden space-y-6">
           {loading ? (
-            <div className="text-sm text-[#52675F] dark:text-[#9BB5AA]">Loading console data...</div>
+            <div className="text-sm text-[#64748B] dark:text-[#A7B9B0]">Loading console data...</div>
           ) : tab === 'overview' ? (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#DCE5DF] dark:border-[#264138] rounded-xl bg-white dark:bg-[#142621] divide-y lg:divide-y-0 lg:divide-x divide-[#DCE5DF] dark:divide-[#264138]">
+              <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#E2E8E5] dark:border-[#344A40] rounded-xl bg-white dark:bg-[#1C2C26] divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8E5] dark:divide-[#344A40]">
                 {[
                   { label: 'Total users', value: users.length },
                   { label: 'Active providers', value: activeProvidersCount },
@@ -404,14 +404,14 @@ export function AdminDashboardPage() {
                   { label: 'Pending moderation', value: pendingReportsCount + openDisputesCount + pendingSugCount },
                 ].map((kpi) => (
                   <div key={kpi.label} className="p-5">
-                    <div className="text-xs text-[#52675F] dark:text-[#9BB5AA]">{kpi.label}</div>
-                    <div className="text-2xl font-bold tabular-nums mt-1 text-[#123C32] dark:text-[#EBF5F0]">{kpi.value}</div>
+                    <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{kpi.label}</div>
+                    <div className="text-2xl font-bold tabular-nums mt-1 text-[#064E3B] dark:text-[#ECFDF5]">{kpi.value}</div>
                   </div>
                 ))}
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-5">
+                <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5">
                   <h2 className="text-sm font-semibold mb-4">Members by focus area</h2>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -420,12 +420,12 @@ export function AdminDashboardPage() {
                         <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                         <Tooltip />
-                        <Bar dataKey="members" fill="#1C7657" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="members" fill="#087F5B" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
-                <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-5">
+                <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5">
                   <h2 className="text-sm font-semibold mb-4">Service requests by status</h2>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -434,7 +434,7 @@ export function AdminDashboardPage() {
                         <XAxis dataKey="status" tick={{ fontSize: 11 }} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                         <Tooltip />
-                        <Bar dataKey="count" fill="#5EC29B" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="count" fill="#34D399" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -457,9 +457,9 @@ export function AdminDashboardPage() {
                   Providers only ({activeProvidersCount})
                 </Button>
               </div>
-              <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl overflow-x-auto">
+              <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="border-b border-[#DCE5DF] dark:border-[#264138] text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                  <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
                     <tr>
                       <th className="py-3 px-4 font-medium">User</th>
                       <th className="py-3 px-4 font-medium">Focus / Background</th>
@@ -468,16 +468,16 @@ export function AdminDashboardPage() {
                       <th className="py-3 px-4 font-medium text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+                  <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                     {filteredUsers.map((u) => (
                       <tr key={u.uid}>
                         <td className="py-3 px-4">
-                          <Link to={`/users/${u.uid}`} className="font-medium hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                          <Link to={`/users/${u.uid}`} className="font-medium hover:text-[#087F5B] dark:hover:text-[#34D399]">
                             {u.displayName}
                           </Link>
-                          <div className="text-xs font-mono text-[#52675F] dark:text-[#9BB5AA]">{u.uid.slice(0, 14)}…</div>
+                          <div className="text-xs font-mono text-[#64748B] dark:text-[#A7B9B0]">{u.uid.slice(0, 14)}…</div>
                         </td>
-                        <td className="py-3 px-4 text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                        <td className="py-3 px-4 text-xs text-[#64748B] dark:text-[#A7B9B0]">
                           {u.department} · {u.semester}
                         </td>
                         <td className="py-3 px-4 text-xs tabular-nums">
@@ -512,9 +512,9 @@ export function AdminDashboardPage() {
                   ))}
                 </Select>
               </div>
-              <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl overflow-x-auto">
+              <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="border-b border-[#DCE5DF] dark:border-[#264138] text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                  <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
                     <tr>
                       <th className="py-3 px-4 font-medium">Title</th>
                       <th className="py-3 px-4 font-medium">Seeker</th>
@@ -523,15 +523,15 @@ export function AdminDashboardPage() {
                       <th className="py-3 px-4 font-medium text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+                  <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                     {filteredTasks.map((t) => (
                       <tr key={t.id}>
                         <td className="py-3 px-4 font-medium">{t.title}</td>
-                        <td className="py-3 px-4 text-xs text-[#52675F] dark:text-[#9BB5AA]">{t.customerName}</td>
+                        <td className="py-3 px-4 text-xs text-[#64748B] dark:text-[#A7B9B0]">{t.customerName}</td>
                         <td className="py-3 px-4 text-right tabular-nums">{formatBDT(t.budget)}</td>
                         <td className="py-3 px-4"><StatusText status={t.status} /></td>
                         <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
-                          <Link to={`/tasks/${t.id}`} className="text-xs text-[#1C7657] dark:text-[#5EC29B] hover:underline">View</Link>
+                          <Link to={`/tasks/${t.id}`} className="text-xs text-[#087F5B] dark:text-[#34D399] hover:underline">View</Link>
                           {t.status !== 'cancelled' && (
                             <Button
                               variant="secondary"
@@ -563,9 +563,9 @@ export function AdminDashboardPage() {
               </div>
             </div>
           ) : tab === 'applications' ? (
-            <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl overflow-x-auto">
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="border-b border-[#DCE5DF] dark:border-[#264138] text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
                   <tr>
                     <th className="py-3 px-4 font-medium">Request</th>
                     <th className="py-3 px-4 font-medium">Provider</th>
@@ -573,14 +573,14 @@ export function AdminDashboardPage() {
                     <th className="py-3 px-4 font-medium">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+                <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                   {applications.length === 0 ? (
-                    <tr><td colSpan={4} className="p-6 text-center text-[#52675F]">No applications recorded yet.</td></tr>
+                    <tr><td colSpan={4} className="p-6 text-center text-[#64748B]">No applications recorded yet.</td></tr>
                   ) : (
                     applications.map((app) => (
                       <tr key={app.id}>
                         <td className="py-3 px-4">
-                          <Link to={`/tasks/${app.taskId}`} className="font-medium hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                          <Link to={`/tasks/${app.taskId}`} className="font-medium hover:text-[#087F5B] dark:hover:text-[#34D399]">
                             {app.taskTitle}
                           </Link>
                         </td>
@@ -594,15 +594,15 @@ export function AdminDashboardPage() {
               </table>
             </div>
           ) : tab === 'reviews' ? (
-            <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {reviews.length === 0 ? (
-                <div className="p-6 text-sm text-[#52675F]">No reviews posted yet.</div>
+                <div className="p-6 text-sm text-[#64748B]">No reviews posted yet.</div>
               ) : (
                 reviews.map((rev) => (
                   <div key={rev.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#52675F] dark:text-[#9BB5AA]">
-                        <span className="font-medium text-[#13251F] dark:text-[#EBF5F0]">{rev.reviewerName}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                        <span className="font-medium text-[#1F2937] dark:text-[#ECFDF5]">{rev.reviewerName}</span>
                         <span>·</span>
                         <RatingInline avg={rev.rating} />
                         <span>·</span>
@@ -621,18 +621,18 @@ export function AdminDashboardPage() {
               )}
             </div>
           ) : tab === 'reports' ? (
-            <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {reports.length === 0 ? (
-                <div className="p-6 text-sm text-[#52675F]">No reports in inbox.</div>
+                <div className="p-6 text-sm text-[#64748B]">No reports in inbox.</div>
               ) : (
                 reports.map((r) => (
                   <div key={r.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-xs text-[#52675F]">
+                      <div className="flex items-center gap-2 text-xs text-[#64748B]">
                         <span className="capitalize">{r.targetType}</span> · <StatusText status={r.status} /> · {formatShortDate(r.createdAt)}
                       </div>
                       <div className="font-medium">{r.reason} — {r.targetLabel}</div>
-                      <div className="text-xs text-[#52675F]">{r.details}</div>
+                      <div className="text-xs text-[#64748B]">{r.details}</div>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <Button variant="secondary" size="sm" onClick={async () => { await adminUpdateReportStatus(r.id, 'investigating', 'Under review', adminUid, adminEmail); await loadData(); }}>
@@ -647,9 +647,9 @@ export function AdminDashboardPage() {
               )}
             </div>
           ) : tab === 'disputes' ? (
-            <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {disputes.length === 0 ? (
-                <div className="p-6 text-sm text-[#52675F]">No disputes open.</div>
+                <div className="p-6 text-sm text-[#64748B]">No disputes open.</div>
               ) : (
                 disputes.map((d) => (
                   <div key={d.id} className="p-5 space-y-3">
@@ -658,7 +658,7 @@ export function AdminDashboardPage() {
                       <StatusText status={d.status} />
                     </div>
                     <div className="text-sm">{d.reason}</div>
-                    <div className="text-xs text-[#52675F]">{d.evidenceNote}</div>
+                    <div className="text-xs text-[#64748B]">{d.evidenceNote}</div>
                     {['open', 'investigating'].includes(d.status) && (
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" onClick={async () => { await adminResolveDispute(d, 'resolved_worker', 'Work verified; completed for provider', adminUid, adminEmail); await loadData(); }}>
@@ -678,24 +678,24 @@ export function AdminDashboardPage() {
             </div>
           ) : tab === 'categories' ? (
             <div className="space-y-6">
-              <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="font-semibold">Active categories ({categories.length})</h2>
-                  <p className="text-xs text-[#52675F]">Initialize or sync the 8 default Nirvor service categories in Firestore.</p>
+                  <p className="text-xs text-[#64748B]">Initialize or sync the 8 default Nirvor service categories in Firestore.</p>
                 </div>
                 <Button variant="secondary" size="sm" onClick={async () => { await seedDefaultCategories(); setToast({ message: 'Default service categories synced.', type: 'success' }); await loadData(); }}>
                   Sync defaults
                 </Button>
               </div>
-              <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+              <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                 {suggestions.length === 0 ? (
-                  <div className="p-6 text-sm text-[#52675F]">No pending category suggestions.</div>
+                  <div className="p-6 text-sm text-[#64748B]">No pending category suggestions.</div>
                 ) : (
                   suggestions.map((s) => (
                     <div key={s.id} className="p-5 flex items-center justify-between gap-4">
                       <div>
                         <div className="font-medium">{s.name}</div>
-                        <div className="text-xs text-[#52675F]">{s.reason} · by {s.suggestedByName}</div>
+                        <div className="text-xs text-[#64748B]">{s.reason} · by {s.suggestedByName}</div>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusText status={s.status} />
@@ -716,15 +716,15 @@ export function AdminDashboardPage() {
               </div>
             </div>
           ) : tab === 'verification' ? (
-            <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {verifications.length === 0 ? (
-                <div className="p-6 text-sm text-[#52675F]">No identity verification submissions.</div>
+                <div className="p-6 text-sm text-[#64748B]">No identity verification submissions.</div>
               ) : (
                 verifications.map((v) => (
                   <div key={v.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="font-semibold">{v.userName} · ID {v.studentIdNumber}</div>
-                      <div className="text-xs text-[#52675F]">{v.department} · {v.semester} · <StatusText status={v.status} /></div>
+                      <div className="text-xs text-[#64748B]">{v.department} · {v.semester} · <StatusText status={v.status} /></div>
                       {v.note && <div className="text-xs">{v.note}</div>}
                     </div>
                     {v.status === 'pending' && (
@@ -743,7 +743,7 @@ export function AdminDashboardPage() {
             </div>
           ) : tab === 'admins' ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <form onSubmit={handleAddAdmin} className="lg:col-span-5 bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-5 space-y-4">
+              <form onSubmit={handleAddAdmin} className="lg:col-span-5 bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5 space-y-4">
                 <h2 className="font-semibold">Assign administrator role</h2>
                 <Field label="User Firebase UID">
                   <Input value={newAdminUid} onChange={(e) => setNewAdminUid(e.target.value)} required />
@@ -763,14 +763,14 @@ export function AdminDashboardPage() {
                 </Field>
                 <Button type="submit" className="w-full">Save admin role</Button>
               </form>
-              <div className="lg:col-span-7 bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+              <div className="lg:col-span-7 bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                 {admins.map((a) => (
                   <div key={a.uid} className="p-4 flex items-center justify-between">
                     <div>
                       <div className="font-medium">{a.displayName}</div>
-                      <div className="text-xs text-[#52675F]">{a.email}</div>
+                      <div className="text-xs text-[#64748B]">{a.email}</div>
                     </div>
-                    <span className="text-xs font-medium capitalize text-[#1C7657] dark:text-[#5EC29B]">
+                    <span className="text-xs font-medium capitalize text-[#087F5B] dark:text-[#34D399]">
                       {a.adminRole.replace(/_/g, ' ')}
                     </span>
                   </div>
@@ -778,9 +778,9 @@ export function AdminDashboardPage() {
               </div>
             </div>
           ) : tab === 'audit' ? (
-            <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl overflow-x-auto">
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="border-b border-[#DCE5DF] dark:border-[#264138] text-xs text-[#52675F]">
+                <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B]">
                   <tr>
                     <th className="py-3 px-4 font-medium">Action</th>
                     <th className="py-3 px-4 font-medium">Admin</th>
@@ -788,7 +788,7 @@ export function AdminDashboardPage() {
                     <th className="py-3 px-4 font-medium">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DCE5DF] dark:divide-[#264138]">
+                <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                   {auditLogs.map((l) => (
                     <tr key={l.id}>
                       <td className="py-3 px-4 font-mono text-xs">{l.action}</td>
@@ -801,7 +801,7 @@ export function AdminDashboardPage() {
               </table>
             </div>
           ) : (
-            <form onSubmit={handleSaveSettings} className="max-w-2xl bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-6 space-y-5">
+            <form onSubmit={handleSaveSettings} className="max-w-2xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-5">
               <h2 className="text-lg font-semibold">Platform settings</h2>
               <Field label="Minimum expected budget (৳)">
                 <Input
@@ -812,14 +812,14 @@ export function AdminDashboardPage() {
                 />
               </Field>
 
-              <div className="pt-4 border-t border-[#DCE5DF] dark:border-[#264138] space-y-3">
-                <h3 className="text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">Site announcement banner</h3>
+              <div className="pt-4 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-3">
+                <h3 className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Site announcement banner</h3>
                 <label className="flex items-center gap-2.5 text-sm cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(settingsDraft.announcementActive)}
                     onChange={(e) => setSettingsDraft({ ...settingsDraft, announcementActive: e.target.checked })}
-                    className="h-4 w-4 accent-[#1C7657] rounded"
+                    className="h-4 w-4 accent-[#087F5B] rounded"
                   />
                   <span>Show announcement banner at top of site</span>
                 </label>
@@ -844,7 +844,7 @@ export function AdminDashboardPage() {
       {/* Suspend modal */}
       <Modal open={Boolean(suspendTarget)} title={suspendTarget?.isSuspended ? 'Restore user' : 'Suspend user'} onClose={() => setSuspendTarget(null)}>
         <form onSubmit={handleConfirmSuspend} className="space-y-4">
-          <p className="text-sm text-[#52675F]">Target: <strong>{suspendTarget?.displayName}</strong></p>
+          <p className="text-sm text-[#64748B]">Target: <strong>{suspendTarget?.displayName}</strong></p>
           <Field label="Audit log reason">
             <Textarea rows={3} value={suspendReason} onChange={(e) => setSuspendReason(e.target.value)} required />
           </Field>
@@ -862,7 +862,7 @@ export function AdminDashboardPage() {
         onClose={() => !deletingTask && setDeleteTaskTarget(null)}
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
             This will permanently delete <strong>{deleteTaskTarget?.title}</strong> along with its comments, applications, and any tracking session, and record an audit log entry.
           </p>
           <div className="flex justify-end gap-2">

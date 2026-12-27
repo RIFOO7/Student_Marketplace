@@ -32,13 +32,13 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-12">
         <div className="space-y-4 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1C7657] dark:text-[#5EC29B]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#087F5B] dark:text-[#34D399]">
             Become a Service Provider
           </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#123C32] dark:text-[#EBF5F0] text-balance">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5] text-balance">
             Your Skills Deserve Opportunities.
           </h1>
-          <p className="text-base text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+          <p className="text-base text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
             Whether you are a student, freelancer, professional, or skilled worker, Nirvor lets you set up one free profile, showcase your skills and portfolio, and apply to open service requests.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
@@ -74,15 +74,15 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
             return (
               <div
                 key={item.title}
-                className="rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] p-6 space-y-3"
+                className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 space-y-3"
               >
-                <span className="inline-flex w-10 h-10 rounded-lg bg-[#D9EFE3] dark:bg-[#123C32] text-[#1C7657] dark:text-[#5EC29B] items-center justify-center">
+                <span className="inline-flex w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] items-center justify-center">
                   <Icon className="w-5 h-5" />
                 </span>
-                <h2 className="text-base font-semibold text-[#123C32] dark:text-[#EBF5F0]">
+                <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                   {item.title}
                 </h2>
-                <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+                <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -90,12 +90,12 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
           })}
         </div>
 
-        <div className="rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-[#D9EFE3]/45 dark:bg-[#123C32]/50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#D1FAE5]/45 dark:bg-[#064E3B]/50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-[#123C32] dark:text-[#EBF5F0]">
+            <h3 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
               Free during initial launch
             </h3>
-            <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
               There are no posting fees, application fees, or subscriptions to get started on Nirvor.
             </p>
           </div>
@@ -252,14 +252,14 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-10">
-      <div className="space-y-3 pb-6 border-b border-[#DCE5DF] dark:border-[#264138]">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1C7657] dark:text-[#5EC29B]">
+      <div className="space-y-3 pb-6 border-b border-[#E2E8E5] dark:border-[#344A40]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#087F5B] dark:text-[#34D399]">
           {doc.eyebrow}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#123C32] dark:text-[#EBF5F0]">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5]">
           {doc.title}
         </h1>
-        <p className="text-base text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+        <p className="text-base text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
           {doc.lead}
         </p>
       </div>
@@ -267,10 +267,10 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
       <div className="space-y-8">
         {doc.sections.map((section) => (
           <section key={section.heading} className="space-y-2">
-            <h2 className="text-lg font-bold text-[#123C32] dark:text-[#EBF5F0]">
+            <h2 className="text-lg font-bold text-[#064E3B] dark:text-[#ECFDF5]">
               {section.heading}
             </h2>
-            <p className="text-sm sm:text-base text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
               {section.body}
             </p>
           </section>
@@ -278,14 +278,14 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
       </div>
 
       {page === 'contact' && (
-        <div className="rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-lg bg-[#D9EFE3] dark:bg-[#123C32] text-[#1C7657] dark:text-[#5EC29B] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0">
               <Mail className="w-5 h-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">support@nirvor.app</p>
-              <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">Email us with questions or feedback.</p>
+              <p className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">support@nirvor.app</p>
+              <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">Email us with questions or feedback.</p>
             </div>
           </div>
           <a href="mailto:support@nirvor.app">
@@ -294,19 +294,19 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
         </div>
       )}
 
-      <div className="pt-6 border-t border-[#DCE5DF] dark:border-[#264138] flex flex-wrap items-center justify-between gap-4 text-xs text-[#52675F] dark:text-[#9BB5AA]">
+      <div className="pt-6 border-t border-[#E2E8E5] dark:border-[#344A40] flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B] dark:text-[#A7B9B0]">
         <div className="flex flex-wrap gap-4">
-          <Link to="/about" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B] inline-flex items-center gap-1">
+          <Link to="/about" className="hover:text-[#087F5B] dark:hover:text-[#34D399] inline-flex items-center gap-1">
             <Users className="w-3.5 h-3.5" /> About
           </Link>
-          <Link to="/faq" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B] inline-flex items-center gap-1">
+          <Link to="/faq" className="hover:text-[#087F5B] dark:hover:text-[#34D399] inline-flex items-center gap-1">
             <HelpCircle className="w-3.5 h-3.5" /> FAQs
           </Link>
-          <Link to="/guidelines" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B] inline-flex items-center gap-1">
+          <Link to="/guidelines" className="hover:text-[#087F5B] dark:hover:text-[#34D399] inline-flex items-center gap-1">
             <Shield className="w-3.5 h-3.5" /> Guidelines
           </Link>
         </div>
-        <Link to="/explore" className="font-semibold text-[#1C7657] dark:text-[#5EC29B] hover:underline">
+        <Link to="/explore" className="font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline">
           Explore Services →
         </Link>
       </div>

@@ -762,7 +762,7 @@ export function TaskDetailPage() {
                   <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                     {t.applyToSolve}
                   </h2>
-                  <p className="text-xs text-[#52675F] dark:text-[#9BB5AA] mt-0.5">
+                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
                     Free to apply · Private messaging unlocks once the seeker selects you
                   </p>
                 </div>
@@ -770,7 +770,7 @@ export function TaskDetailPage() {
 
               {!firebaseUser ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+                  <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
                     Sign in to apply for this service request.
                   </p>
                   <Button onClick={() => void handleSolverLogin()}>
@@ -789,7 +789,7 @@ export function TaskDetailPage() {
                     />
                   </Field>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <span className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                    <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
                       Free to apply — messaging opens after selection.
                     </span>
                     <Button type="submit" disabled={busy}>
@@ -862,7 +862,7 @@ export function TaskDetailPage() {
               )}
 
               {applications.length === 0 ? (
-                <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+                <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
                   No provider applications yet. Check back soon or share your request link.
                 </p>
               ) : sortedApplications.length === 0 ? (
@@ -1022,8 +1022,8 @@ export function TaskDetailPage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#52675F] dark:text-[#9BB5AA]">Platform fee</span>
-                <span className="font-medium text-[#1C7657] dark:text-[#5EC29B]">Free</span>
+                <span className="text-[#64748B] dark:text-[#A7B9B0]">Platform fee</span>
+                <span className="font-medium text-[#087F5B] dark:text-[#34D399]">Free</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#64748B] dark:text-[#A7B9B0]">Applicants</span>
@@ -1058,7 +1058,7 @@ export function TaskDetailPage() {
                 <Button className="w-full" disabled={busy} onClick={() => void handleApprove()}>
                   Approve &amp; mark completed
                 </Button>
-                <p className="text-xs text-[#52675F] dark:text-[#9BB5AA] text-center">
+                <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] text-center">
                   Confirm once you are satisfied with the completed work.
                 </p>
               </div>

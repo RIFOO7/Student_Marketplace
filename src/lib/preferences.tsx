@@ -95,7 +95,7 @@ const EN: Dictionary = {
   getStarted: 'Get Started',
   signOut: 'Log out',
   heroEyebrow: 'YOUR EVERYDAY SERVICE MARKETPLACE',
-  heroTitle: 'Find Help. Offer Skills. Get Things Done.',
+  heroTitle: 'Your Skills Deserve Opportunities.',
   heroLead:
     'Need a service or have a skill to offer? Nirvor connects people who need help with people who can provide it. From everyday tasks to professional services, find opportunities in one place.',
   heroSearchPlaceholder: 'Search services or requests...',
@@ -169,7 +169,7 @@ const BN: Dictionary = {
   getStarted: 'শুরু করুন',
   signOut: 'লগআউট',
   heroEyebrow: 'আপনার দৈনন্দিন সার্ভিস মার্কেটপ্লেস',
-  heroTitle: 'সহায়তা খুঁজুন। দক্ষতা দিন। কাজ সম্পন্ন করুন।',
+  heroTitle: 'আপনার দক্ষতার সুযোগ তৈরি হোক।',
   heroLead:
     'কোনো সেবা দরকার নাকি আপনার কোনো দক্ষতা আছে? নির্ভর সাহায্যপ্রার্থী ও সেবাদানকারীদের এক জায়গায় সংযুক্ত করে। দৈনন্দিন কাজ থেকে পেশাদার সেবা — সব সুযোগ এক প্ল্যাটফর্মে।',
   heroSearchPlaceholder: 'সেবা বা কাজের ধরন খুঁজুন...',

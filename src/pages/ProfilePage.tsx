@@ -890,7 +890,7 @@ export function ProfilePage() {
 
       <Modal open={verifOpen} title="Optional Identity Verification" onClose={() => setVerifOpen(false)}>
         <form onSubmit={handleSubmitVerification} className="space-y-4">
-          <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+          <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
             Optional verification records are reviewed privately by authorized administrators.
           </p>
           <Field label="ID or student ID number">

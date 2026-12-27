@@ -1,4 +1,9 @@
 import type { PlatformSettings } from '../types/domain';
+import heroCampusImg from '../assets/images/hero_campus_students_1798109855675.jpg';
+
+export const MEDIA_ASSETS = {
+  heroCampus: heroCampusImg,
+} as const;
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = '2025100000266@seu.edu.bd';
 export const SEU_EMAIL_DOMAIN = '@seu.edu.bd';

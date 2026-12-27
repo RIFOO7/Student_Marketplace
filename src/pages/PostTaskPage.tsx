@@ -52,10 +52,10 @@ export function PostTaskPage() {
   if (!firebaseUser && !isGuest) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-[#123C32] dark:text-[#EBF5F0]">
+        <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
           Sign in to post a request
         </h1>
-        <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
           Create a free account to describe what you need and connect with skilled service providers.
         </p>
         <Button onClick={() => void signInGoogle()}>Sign in with Google</Button>
@@ -176,8 +176,8 @@ export function PostTaskPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-[#123C32] dark:text-[#EBF5F0]">{t.postTask}</h1>
-        <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] mt-1">
+        <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.postTask}</h1>
+        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
           Describe what you need and preview how your service request appears to providers. Free to post.
         </p>
       </div>
@@ -186,7 +186,7 @@ export function PostTaskPage() {
         {/* Form */}
         <form
           onSubmit={handleOpenConfirm}
-          className="lg:col-span-7 bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-6 space-y-5"
+          className="lg:col-span-7 bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-5"
         >
           <Field label="Request title" hint="Keep it clear and specific (4–140 characters).">
             <Input
@@ -252,13 +252,13 @@ export function PostTaskPage() {
           </div>
 
           {/* Optional attachments */}
-          <div className="space-y-3 pt-2 border-t border-[#DCE5DF] dark:border-[#264138]">
+          <div className="space-y-3 pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-medium text-[#13251F] dark:text-[#EBF5F0]">
+                <h3 className="text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
                   Optional photos &amp; reference links (max 3 photos)
                 </h3>
-                <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
                   Upload JPG, PNG, or WebP photos directly, or add reference links.
                 </p>
               </div>
@@ -315,14 +315,14 @@ export function PostTaskPage() {
                 {attachments.map((att, idx) => (
                   <li
                     key={`${att.name}-${idx}`}
-                    className="flex items-center justify-between gap-2 text-xs text-[#13251F] dark:text-[#EBF5F0] py-1.5 border-b border-[#DCE5DF] dark:border-[#264138] last:border-b-0"
+                    className="flex items-center justify-between gap-2 text-xs text-[#1F2937] dark:text-[#ECFDF5] py-1.5 border-b border-[#E2E8E5] dark:border-[#344A40] last:border-b-0"
                   >
                     <span className="flex items-center gap-2 truncate">
                       {att.type === 'image' && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(att.url) ? (
                         <img
                           src={att.url}
                           alt={att.name}
-                          className="w-8 h-8 rounded object-cover shrink-0 border border-[#DCE5DF] dark:border-[#264138]"
+                          className="w-8 h-8 rounded object-cover shrink-0 border border-[#E2E8E5] dark:border-[#344A40]"
                         />
                       ) : att.type === 'image' ? (
                         <ImageIcon className="w-3.5 h-3.5 shrink-0" />
@@ -330,7 +330,7 @@ export function PostTaskPage() {
                         <FileText className="w-3.5 h-3.5 shrink-0" />
                       )}
                       <span className="truncate">{att.name}</span>
-                      <span className="text-[11px] text-[#52675F] dark:text-[#9BB5AA] shrink-0">({att.sizeLabel})</span>
+                      <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0] shrink-0">({att.sizeLabel})</span>
                     </span>
                     <button
                       type="button"
@@ -347,7 +347,7 @@ export function PostTaskPage() {
 
           {error && <p className="text-sm text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
 
-          <div className="rounded-lg bg-[#D9EFE3]/40 dark:bg-[#123C32]/50 border border-[#DCE5DF] dark:border-[#264138] p-4 text-xs text-[#123C32] dark:text-[#D9EFE3]">
+          <div className="rounded-lg bg-[#D1FAE5]/40 dark:bg-[#064E3B]/50 border border-[#E2E8E5] dark:border-[#344A40] p-4 text-xs text-[#064E3B] dark:text-[#D1FAE5]">
             Posting and applying on Nirvor are completely free during initial launch. You can agree on final terms and compensation directly with your chosen provider.
           </div>
 
@@ -363,12 +363,12 @@ export function PostTaskPage() {
 
         {/* Live Preview */}
         <aside className="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
-          <div className="text-xs font-medium text-[#52675F] dark:text-[#9BB5AA]">
+          <div className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">
             Live preview
           </div>
-          <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-6 space-y-4">
-            <div className="flex items-center gap-2 text-xs text-[#52675F] dark:text-[#9BB5AA]">
-              <span className="font-medium text-[#1C7657] dark:text-[#5EC29B]">
+          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
+            <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
+              <span className="font-medium text-[#087F5B] dark:text-[#34D399]">
                 {selectedCat ? (language === 'bn' ? selectedCat.nameBn : selectedCat.nameEn) : 'Category'}
               </span>
               <span aria-hidden="true">·</span>
@@ -376,13 +376,13 @@ export function PostTaskPage() {
               <span aria-hidden="true">·</span>
               <StatusText status="open" />
             </div>
-            <h2 className="text-xl font-semibold text-[#13251F] dark:text-[#EBF5F0] break-words">
+            <h2 className="text-xl font-semibold text-[#1F2937] dark:text-[#ECFDF5] break-words">
               {title.trim() || 'Your request title will appear here'}
             </h2>
-            <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] whitespace-pre-line leading-relaxed break-words">
+            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] whitespace-pre-line leading-relaxed break-words">
               {description.trim() || 'Describe what you need help with, expected outcome, and any helpful instructions.'}
             </p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#52675F] dark:text-[#9BB5AA] tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
               <span>Due {deadline || 'YYYY-MM-DD'}</span>
               {location && (
                 <>
@@ -392,22 +392,22 @@ export function PostTaskPage() {
               )}
             </div>
 
-            <div className="pt-4 border-t border-[#DCE5DF] dark:border-[#264138] flex items-center justify-between">
+            <div className="pt-4 border-t border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Avatar src={profile?.photoURL} name={profile?.displayName || 'You'} size="sm" />
                 <div>
-                  <div className="flex items-center gap-1.5 text-sm font-medium text-[#13251F] dark:text-[#EBF5F0]">
+                  <div className="flex items-center gap-1.5 text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
                     <span>{profile?.displayName || 'You'}</span>
                     {(profile?.isUniversityVerified || profile?.isIdVerified) && <VerifiedLabel compact />}
                   </div>
-                  <div className="text-xs text-[#52675F] dark:text-[#9BB5AA]">{profile?.semester}</div>
+                  <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{profile?.semester}</div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-xl font-bold text-[#1C7657] dark:text-[#5EC29B] tabular-nums">
+                <div className="text-xl font-bold text-[#087F5B] dark:text-[#34D399] tabular-nums">
                   {formatBDT(budgetNum || 0)}
                 </div>
-                <div className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
                   Expected budget
                 </div>
               </div>
@@ -415,11 +415,11 @@ export function PostTaskPage() {
           </div>
 
           {confirmOpen && (
-            <div className="bg-white dark:bg-[#142621] border border-[#1C7657] dark:border-[#5EC29B] rounded-xl p-5 space-y-3">
-              <h3 className="text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#087F5B] dark:border-[#34D399] rounded-xl p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                 Publish this service request?
               </h3>
-              <p className="text-xs text-[#52675F] dark:text-[#9BB5AA] leading-relaxed">
+              <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
                 Publishing is free. You can edit or delete this request before selecting a provider.
               </p>
               <div className="flex justify-end gap-2">

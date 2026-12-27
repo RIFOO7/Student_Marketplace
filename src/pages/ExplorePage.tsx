@@ -186,10 +186,10 @@ export function ExplorePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#123C32] dark:text-[#EBF5F0]">
+          <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
             {t.exploreTasks}
           </h1>
-          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] mt-1">
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
             Discover open service requests and connect with people who need your skills.
           </p>
         </div>
@@ -213,8 +213,8 @@ export function ExplorePage() {
           onClick={() => handleCategoryClick('all')}
           className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
             categoryFilter === 'all'
-              ? 'bg-[#1C7657] text-white dark:bg-[#22936B] dark:text-[#0D1916]'
-              : 'bg-white dark:bg-[#142621] text-[#52675F] dark:text-[#9BB5AA] border border-[#DCE5DF] dark:border-[#264138] hover:text-[#123C32] dark:hover:text-[#EBF5F0]'
+              ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#0F1A16]'
+              : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
           }`}
         >
           All Categories
@@ -226,8 +226,8 @@ export function ExplorePage() {
             onClick={() => handleCategoryClick(cat.id)}
             className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               categoryFilter === cat.id
-                ? 'bg-[#1C7657] text-white dark:bg-[#22936B] dark:text-[#0D1916]'
-                : 'bg-white dark:bg-[#142621] text-[#52675F] dark:text-[#9BB5AA] border border-[#DCE5DF] dark:border-[#264138] hover:text-[#123C32] dark:hover:text-[#EBF5F0]'
+                ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#0F1A16]'
+                : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
             }`}
           >
             {language === 'bn' ? cat.nameBn : cat.nameEn}
@@ -236,9 +236,9 @@ export function ExplorePage() {
       </div>
 
       {/* Search & Filters */}
-      <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div className="md:col-span-4 relative">
-          <Search className="w-4 h-4 text-[#52675F] dark:text-[#9BB5AA] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
@@ -304,11 +304,11 @@ export function ExplorePage() {
       {featuredProviders.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-[#123C32] dark:text-[#EBF5F0] flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#1C7657] dark:text-[#5EC29B]" />
+            <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5] flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#087F5B] dark:text-[#34D399]" />
               <span>Active Providers</span>
             </h2>
-            <span className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+            <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
               Based on completed requests &amp; ratings
             </span>
           </div>
@@ -317,17 +317,17 @@ export function ExplorePage() {
               <Link
                 key={provider.uid}
                 to={`/users/${provider.uid}`}
-                className="flex items-center gap-3 p-3.5 rounded-xl bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] hover:border-[#1C7657] dark:hover:border-[#5EC29B] transition-colors"
+                className="flex items-center gap-3 p-3.5 rounded-xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] hover:border-[#087F5B] dark:hover:border-[#34D399] transition-colors"
               >
                 <Avatar src={provider.photoURL} name={provider.displayName} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm font-semibold text-[#13251F] dark:text-[#EBF5F0] truncate">
+                    <span className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5] truncate">
                       {provider.displayName}
                     </span>
                     {(provider.isUniversityVerified || provider.isIdVerified) && <VerifiedLabel />}
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-[#52675F] dark:text-[#9BB5AA] mt-0.5 tabular-nums">
+                  <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5 tabular-nums">
                     <span className="truncate">{provider.department}</span>
                     <span>·</span>
                     <RatingInline avg={provider.ratingAvg} count={provider.ratingCount} />
@@ -389,7 +389,7 @@ export function ExplorePage() {
 
       <Modal open={suggestOpen} title="Suggest a service category" onClose={() => setSuggestOpen(false)}>
         <form onSubmit={handleSuggest} className="space-y-4">
-          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
             Admins review category suggestions before adding them to Nirvor.
           </p>
           <Field label="Category name">
