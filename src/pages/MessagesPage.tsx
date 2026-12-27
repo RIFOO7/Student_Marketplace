@@ -13,27 +13,37 @@ import {
   Ban,
   Check,
   CheckCheck,
+  Clock,
   Copy,
   MessageSquare,
   Phone,
+  Reply,
   Search,
   Send,
   ShieldAlert,
+  SmilePlus,
+  ThumbsUp,
   X,
 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import {
   blockUser,
   fetchBlockedUserIds,
+  markConversationDelivered,
   markConversationRead,
   markMessageNotificationsRead,
   sendChatMessage,
+  setTypingStatus,
+  toggleMessageReaction,
   unblockUser,
 } from '../lib/firestore-api';
 import { getPresenceInfo } from '../lib/presence';
 import { useAuth } from '../lib/auth';
-import type { ChatMessage, Conversation } from '../types/domain';
+import type { ChatMessage, Conversation, MessageReplyRef } from '../types/domain';
 import { Button, Toast } from '../components/ui';
+
+const TYPING_WINDOW_MS = 6500;
+const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '🙏'] as const;
 
 function toDateObj(value: unknown): Date | null {
   if (!value) return null;
@@ -133,6 +143,9 @@ export function MessagesPage() {
   const [loadError, setLoadError] = useState('');
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState('');
+  const [replyingTo, setReplyingTo] = useState<MessageReplyRef | null>(null);
+  const [reactionPickerMsgId, setReactionPickerMsgId] = useState('');
+  const [expandedTimeMsgId, setExpandedTimeMsgId] = useState('');
   const [presenceMap, setPresenceMap] = useState<
     Record<string, { isOnline?: boolean; lastActiveAt?: unknown }>
   >({});
@@ -145,17 +158,34 @@ export function MessagesPage() {
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastMarkedKeyRef = useRef<string>('');
+  const deliveredKeysRef = useRef<Set<string>>(new Set());
   const fetchedPresenceIdsRef = useRef<Set<string>>(new Set());
+  const lastTypingPingRef = useRef<number>(0);
+  const typingClearTimerRef = useRef<number | null>(null);
+  const typingConvRef = useRef<string>('');
 
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   );
 
-  // Refresh relative "Active Xm ago" text locally every 30s (zero Firestore reads)
+  const anyPartnerTyping = useMemo(() => {
+    if (!firebaseUser?.uid) return false;
+    return conversations.some((c) => {
+      const otherId = c.participantIds.find((id) => id !== firebaseUser.uid);
+      if (!otherId) return false;
+      const tDate = toDateObj(c.typingAt?.[otherId]);
+      return Boolean(tDate && nowTick - tDate.getTime() < TYPING_WINDOW_MS);
+    });
+  }, [conversations, firebaseUser?.uid, nowTick]);
+
+  // Refresh relative "Active Xm ago" (every 30s) or typing expiration (every 2s while someone types)
   useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
+    const id = window.setInterval(
+      () => setNowTick(Date.now()),
+      anyPartnerTyping ? 2_000 : 30_000,
+    );
     return () => window.clearInterval(id);
-  }, []);
+  }, [anyPartnerTyping]);
 
   useEffect(() => {
     const onResize = () => setIsDesktop(window.innerWidth >= 768);
@@ -343,6 +373,51 @@ export function MessagesPage() {
     return () => document.removeEventListener('visibilitychange', performMark);
   }, [activeConvForEffects, messages, firebaseUser?.uid]);
 
+  // Mark incoming conversations as Delivered when MessagesPage receives them
+  useEffect(() => {
+    if (!firebaseUser?.uid || conversations.length === 0) return;
+    for (const conv of conversations) {
+      if (!conv.lastSenderId || conv.lastSenderId === firebaseUser.uid) continue;
+      const lastMsgDate = toDateObj(conv.lastMessageAt);
+      const myDelivered = toDateObj(conv.lastDeliveredAt?.[firebaseUser.uid]);
+      if (!lastMsgDate) continue;
+      if (myDelivered && lastMsgDate.getTime() <= myDelivered.getTime()) continue;
+      const key = `${conv.id}:${lastMsgDate.getTime()}`;
+      if (deliveredKeysRef.current.has(key)) continue;
+      deliveredKeysRef.current.add(key);
+      void markConversationDelivered(conv.id, firebaseUser.uid);
+    }
+  }, [conversations, firebaseUser?.uid]);
+
+  // Clear typing status and reply/reaction popovers when switching conversations or unmounting
+  useEffect(() => {
+    setReplyingTo(null);
+    setReactionPickerMsgId('');
+    setExpandedTimeMsgId('');
+    const prevConvId = typingConvRef.current;
+    if (prevConvId && prevConvId !== activeConvId && firebaseUser?.uid) {
+      void setTypingStatus(prevConvId, firebaseUser.uid, false);
+    }
+    typingConvRef.current = activeConvId;
+    lastTypingPingRef.current = 0;
+    if (typingClearTimerRef.current) {
+      window.clearTimeout(typingClearTimerRef.current);
+      typingClearTimerRef.current = null;
+    }
+  }, [activeConvId, firebaseUser?.uid]);
+
+  useEffect(() => {
+    const uid = firebaseUser?.uid;
+    return () => {
+      if (typingClearTimerRef.current) {
+        window.clearTimeout(typingClearTimerRef.current);
+      }
+      if (typingConvRef.current && uid) {
+        void setTypingStatus(typingConvRef.current, uid, false);
+      }
+    };
+  }, [firebaseUser?.uid]);
+
   const filteredConversations = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return conversations;
@@ -395,9 +470,36 @@ export function MessagesPage() {
   const activeOtherLastRead = activeConv && activeOtherId
     ? toDateObj(activeConv.lastReadAt?.[activeOtherId])
     : null;
+  const activeOtherLastDelivered = activeConv && activeOtherId
+    ? toDateObj(activeConv.lastDeliveredAt?.[activeOtherId])
+    : null;
+  const activeOtherTypingDate = activeConv && activeOtherId
+    ? toDateObj(activeConv.typingAt?.[activeOtherId])
+    : null;
+  const activeOtherTyping = Boolean(
+    activeOtherTypingDate && nowTick - activeOtherTypingDate.getTime() < TYPING_WINDOW_MS,
+  );
   const activeOtherPresence = activeOtherId
     ? getPresenceInfo(presenceMap[activeOtherId], nowTick)
     : null;
+
+  const lastMyMessageId = useMemo(() => {
+    const mineMsgs = messages.filter((m) => m.senderId === firebaseUser.uid);
+    return mineMsgs.length > 0 ? mineMsgs[mineMsgs.length - 1].id : '';
+  }, [messages, firebaseUser.uid]);
+
+  const lastSeenMyMessageId = useMemo(() => {
+    if (!activeOtherLastRead) return '';
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      const m = messages[i];
+      if (m.senderId !== firebaseUser.uid) continue;
+      const d = toDateObj(m.createdAt);
+      if (d && d.getTime() <= activeOtherLastRead.getTime()) {
+        return m.id;
+      }
+    }
+    return '';
+  }, [messages, firebaseUser.uid, activeOtherLastRead]);
 
   const handleToggleBlock = async () => {
     if (!activeOtherId) return;
@@ -433,25 +535,85 @@ export function MessagesPage() {
     return err.message || fallback;
   };
 
-  const handleSend = async (e: FormEvent) => {
-    e.preventDefault();
-    const text = draft.trim();
+  const stopTypingNow = () => {
+    if (typingClearTimerRef.current) {
+      window.clearTimeout(typingClearTimerRef.current);
+      typingClearTimerRef.current = null;
+    }
+    if (activeConv && lastTypingPingRef.current > 0) {
+      lastTypingPingRef.current = 0;
+      void setTypingStatus(activeConv.id, firebaseUser.uid, false);
+    }
+  };
+
+  const handleDraftChange = (val: string) => {
+    setDraft(val);
+    if (!activeConv || activeOtherBlocked) return;
+    if (!val.trim()) {
+      stopTypingNow();
+      return;
+    }
+    const now = Date.now();
+    if (now - lastTypingPingRef.current > 3_000) {
+      lastTypingPingRef.current = now;
+      void setTypingStatus(activeConv.id, firebaseUser.uid, true);
+    }
+    if (typingClearTimerRef.current) {
+      window.clearTimeout(typingClearTimerRef.current);
+    }
+    typingClearTimerRef.current = window.setTimeout(() => {
+      stopTypingNow();
+    }, 3_500);
+  };
+
+  const sendTextMessage = async (rawText: string) => {
+    const text = rawText.trim();
     if (!activeConv || !text || activeOtherBlocked || sending) return;
     setSending(true);
+    if (typingClearTimerRef.current) {
+      window.clearTimeout(typingClearTimerRef.current);
+      typingClearTimerRef.current = null;
+    }
+    lastTypingPingRef.current = 0;
     try {
       await sendChatMessage({
         conversation: activeConv,
         senderId: firebaseUser.uid,
         senderName: profile?.displayName || firebaseUser.displayName || 'Nirvor User',
         text,
+        ...(replyingTo ? { replyTo: replyingTo } : {}),
       });
       setDraft('');
+      setReplyingTo(null);
       inputRef.current?.focus();
     } catch (err) {
       setToast({ message: formatSendError(err, 'Failed to send message.'), type: 'error' });
     } finally {
       setSending(false);
     }
+  };
+
+  const handleSend = async (e: FormEvent) => {
+    e.preventDefault();
+    await sendTextMessage(draft);
+  };
+
+  const handleReact = (msg: ChatMessage, emoji: string) => {
+    if (!activeConv) return;
+    const current = msg.reactions?.[firebaseUser.uid];
+    const nextEmoji = current === emoji ? null : emoji;
+    setReactionPickerMsgId('');
+    void toggleMessageReaction(activeConv.id, msg.id, firebaseUser.uid, nextEmoji);
+  };
+
+  const handleStartReply = (msg: ChatMessage) => {
+    setReactionPickerMsgId('');
+    setReplyingTo({
+      id: msg.id,
+      senderName: msg.senderId === firebaseUser.uid ? 'yourself' : activeOtherName,
+      text: msg.text.slice(0, 140),
+    });
+    inputRef.current?.focus();
   };
 
   const handleSharePhone = async () => {
@@ -572,14 +734,29 @@ export function MessagesPage() {
                   const blocked = Boolean(otherId && blockedIds.has(otherId));
                   const hasUnread = unreadMessageConvIds.includes(conv.id);
                   const rowPresence = getPresenceInfo(presenceMap[otherId], nowTick);
+                  const rowTypingDate = otherId ? toDateObj(conv.typingAt?.[otherId]) : null;
+                  const rowTyping = Boolean(
+                    rowTypingDate && nowTick - rowTypingDate.getTime() < TYPING_WINDOW_MS,
+                  );
                   const rowLastMine = conv.lastSenderId === firebaseUser.uid;
                   const rowOtherRead = otherId ? toDateObj(conv.lastReadAt?.[otherId]) : null;
+                  const rowOtherDelivered = otherId
+                    ? toDateObj(conv.lastDeliveredAt?.[otherId])
+                    : null;
                   const rowLastMsgDate = toDateObj(conv.lastMessageAt);
                   const rowLastSeen = Boolean(
                     rowLastMine &&
                       rowOtherRead &&
                       rowLastMsgDate &&
                       rowLastMsgDate.getTime() <= rowOtherRead.getTime(),
+                  );
+                  const rowLastDelivered = Boolean(
+                    rowLastMine &&
+                      !rowLastSeen &&
+                      (rowPresence.isActive ||
+                        (rowOtherDelivered &&
+                          rowLastMsgDate &&
+                          rowLastMsgDate.getTime() <= rowOtherDelivered.getTime())),
                   );
 
                   return (
@@ -643,16 +820,29 @@ export function MessagesPage() {
                             </span>
                           )}
                         </div>
-                        <div className={`text-xs truncate mt-0.5 flex items-center gap-1 ${hasUnread ? 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
-                          {rowLastMine && (
-                            rowLastSeen ? (
-                              <CheckCheck className="w-3.5 h-3.5 text-[#087F5B] dark:text-[#34D399] shrink-0" aria-label="Seen" />
-                            ) : (
-                              <Check className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7B9B0] shrink-0" aria-label="Sent" />
-                            )
-                          )}
-                          <span className="truncate">{conv.lastMessage || 'No messages yet'}</span>
-                        </div>
+                        {rowTyping ? (
+                          <div className="text-xs font-medium italic text-[#087F5B] dark:text-[#34D399] mt-0.5 flex items-center gap-1.5">
+                            <span>Typing</span>
+                            <span className="inline-flex items-center gap-0.5">
+                              <span className="w-1 h-1 rounded-full bg-current animate-bounce [animation-delay:0ms]" />
+                              <span className="w-1 h-1 rounded-full bg-current animate-bounce [animation-delay:120ms]" />
+                              <span className="w-1 h-1 rounded-full bg-current animate-bounce [animation-delay:240ms]" />
+                            </span>
+                          </div>
+                        ) : (
+                          <div className={`text-xs truncate mt-0.5 flex items-center gap-1 ${hasUnread ? 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
+                            {rowLastMine && (
+                              rowLastSeen ? (
+                                <CheckCheck className="w-3.5 h-3.5 text-[#087F5B] dark:text-[#34D399] shrink-0" aria-label="Seen" />
+                              ) : rowLastDelivered ? (
+                                <CheckCheck className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7B9B0] shrink-0" aria-label="Delivered" />
+                              ) : (
+                                <Check className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7B9B0] shrink-0" aria-label="Sent" />
+                              )
+                            )}
+                            <span className="truncate">{conv.lastMessage || 'No messages yet'}</span>
+                          </div>
+                        )}
                       </div>
                     </button>
                   );
@@ -699,7 +889,11 @@ export function MessagesPage() {
                         <h2 className="text-sm font-bold text-[#1F2937] dark:text-[#ECFDF5] truncate">
                           {activeOtherName}
                         </h2>
-                        {activeOtherPresence?.label && (
+                        {activeOtherTyping ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium italic text-[#087F5B] dark:text-[#34D399] shrink-0">
+                            Typing…
+                          </span>
+                        ) : activeOtherPresence?.label ? (
                           <span
                             className={`inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
                               activeOtherPresence.isActive
@@ -714,7 +908,7 @@ export function MessagesPage() {
                             />
                             {activeOtherPresence.label}
                           </span>
-                        )}
+                        ) : null}
                       </div>
                       <Link
                         to={`/tasks/${activeConv.taskId}`}
@@ -753,7 +947,12 @@ export function MessagesPage() {
                 </header>
 
                 {/* Messages */}
-                <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-2.5">
+                <div
+                  className="flex-1 overflow-y-auto px-4 sm:px-5 py-4"
+                  onClick={() => {
+                    if (reactionPickerMsgId) setReactionPickerMsgId('');
+                  }}
+                >
                   {messages.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center gap-3 py-8">
                       <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
@@ -766,7 +965,7 @@ export function MessagesPage() {
                               key={q}
                               type="button"
                               onClick={() => {
-                                setDraft(q);
+                                handleDraftChange(q);
                                 inputRef.current?.focus();
                               }}
                               className="px-3 py-1.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-xs font-medium text-[#1F2937] dark:text-[#ECFDF5] hover:border-[#087F5B] cursor-pointer"
@@ -781,10 +980,29 @@ export function MessagesPage() {
                     messages.map((msg, idx) => {
                       const mine = msg.senderId === firebaseUser.uid;
                       const prev = messages[idx - 1];
+                      const next = messages[idx + 1];
                       const curDate = toDateObj(msg.createdAt);
                       const prevDate = prev ? toDateObj(prev.createdAt) : null;
+                      const nextDate = next ? toDateObj(next.createdAt) : null;
                       const showDay =
                         idx === 0 || (curDate && (!prevDate || !isSameDay(curDate, prevDate)));
+
+                      const groupedWithPrev = Boolean(
+                        !showDay &&
+                          prev &&
+                          prev.senderId === msg.senderId &&
+                          curDate &&
+                          prevDate &&
+                          curDate.getTime() - prevDate.getTime() < 3 * 60_000,
+                      );
+                      const groupedWithNext = Boolean(
+                        next &&
+                          next.senderId === msg.senderId &&
+                          curDate &&
+                          nextDate &&
+                          isSameDay(curDate, nextDate) &&
+                          nextDate.getTime() - curDate.getTime() < 3 * 60_000,
+                      );
 
                       const phone =
                         msg.sharedPhone ||
@@ -792,8 +1010,39 @@ export function MessagesPage() {
                           ? msg.text.replace('Shared phone number: ', '').trim()
                           : '');
 
+                      const reactionEntries = Object.entries(msg.reactions || {}).filter(
+                        ([, val]) => Boolean(val),
+                      );
+                      const isSeen = Boolean(
+                        mine &&
+                          curDate &&
+                          activeOtherLastRead &&
+                          curDate.getTime() <= activeOtherLastRead.getTime(),
+                      );
+                      const isDelivered = Boolean(
+                        mine &&
+                          curDate &&
+                          !isSeen &&
+                          (activeOtherPresence?.isActive ||
+                            (activeOtherLastDelivered &&
+                              curDate.getTime() <= activeOtherLastDelivered.getTime())),
+                      );
+                      const showStatusLine =
+                        mine && (msg.id === lastMyMessageId || expandedTimeMsgId === msg.id);
+                      const showIncomingTime =
+                        !mine && (!groupedWithNext || expandedTimeMsgId === msg.id);
+                      const showSeenMiniAvatar =
+                        mine && msg.id === lastSeenMyMessageId && msg.id !== lastMyMessageId;
+                      const isPickerOpen = reactionPickerMsgId === msg.id;
+
+                      const bubbleRadius = mine
+                        ? `${groupedWithPrev ? 'rounded-tr-md' : 'rounded-tr-2xl'} ${groupedWithNext ? 'rounded-br-md' : 'rounded-br-2xl'} rounded-l-2xl`
+                        : `${groupedWithPrev ? 'rounded-tl-md' : 'rounded-tl-2xl'} ${groupedWithNext ? 'rounded-bl-md' : 'rounded-bl-2xl'} rounded-r-2xl`;
+
+                      const isEmojiOnly = msg.text.trim() === '👍' && !phone;
+
                       return (
-                        <div key={msg.id}>
+                        <div key={msg.id} className={groupedWithPrev ? 'mt-0.5' : 'mt-2.5'}>
                           {showDay && (
                             <div className="text-center my-3">
                               <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0]">
@@ -802,68 +1051,259 @@ export function MessagesPage() {
                             </div>
                           )}
 
-                          <div className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-                            {phone ? (
+                          <div
+                            className={`group flex flex-col ${mine ? 'items-end' : 'items-start'} ${
+                              reactionEntries.length > 0 ? 'mb-3' : ''
+                            }`}
+                          >
+                            {/* Reply quote */}
+                            {msg.replyTo && (
                               <div
-                                className={`max-w-[80%] sm:max-w-[68%] rounded-xl px-3.5 py-2.5 flex items-center gap-3 border ${
-                                  mine
-                                    ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981]'
-                                    : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                className={`mb-1 max-w-[76%] px-3 py-1.5 rounded-xl bg-[#EEF3F0] dark:bg-[#192822] border border-[#E2E8E5] dark:border-[#344A40] text-[11px] text-[#64748B] dark:text-[#A7B9B0] ${
+                                  mine ? 'mr-0' : 'ml-8'
                                 }`}
                               >
-                                <Phone className="w-4 h-4 shrink-0" />
-                                <a href={`tel:${phone}`} className="text-sm font-semibold hover:underline">
-                                  {phone}
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopyPhone(msg.id, phone)}
-                                  aria-label="Copy phone number"
-                                  className="p-1 rounded hover:bg-black/10 cursor-pointer"
-                                >
-                                  {copiedId === msg.id ? (
-                                    <Check className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <Copy className="w-3.5 h-3.5" />
-                                  )}
-                                </button>
-                              </div>
-                            ) : (
-                              <div
-                                className={`max-w-[80%] sm:max-w-[68%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words ${
-                                  mine
-                                    ? 'rounded-2xl rounded-tr-sm bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                                    : 'rounded-2xl rounded-tl-sm bg-white text-[#1F2937] border border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
-                                }`}
-                              >
-                                {msg.text}
+                                <div className="font-semibold text-[#1F2937]/80 dark:text-[#ECFDF5]/80">
+                                  Replied to {msg.replyTo.senderName}
+                                </div>
+                                <div className="truncate">{msg.replyTo.text}</div>
                               </div>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[10px] text-[#64748B] dark:text-[#A7B9B0] mt-1 px-1">
-                              <span>{formatTime(msg.createdAt) || 'Sending…'}</span>
-                              {mine && curDate && (
-                                activeOtherLastRead && curDate.getTime() <= activeOtherLastRead.getTime() ? (
-                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#087F5B] dark:text-[#34D399]">
+
+                            <div
+                              className={`flex items-end gap-1.5 max-w-full ${
+                                mine ? 'flex-row-reverse' : 'flex-row'
+                              }`}
+                            >
+                              {/* Incoming mini avatar on last message of a group */}
+                              {!mine && (
+                                <span className="w-6 h-6 shrink-0 inline-flex items-center justify-center">
+                                  {!groupedWithNext && (
+                                    <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center">
+                                      {getInitials(activeOtherName)}
+                                    </span>
+                                  )}
+                                </span>
+                              )}
+
+                              {/* Message bubble wrapper */}
+                              <div
+                                className="relative max-w-[76%] sm:max-w-[66%] cursor-pointer"
+                                onClick={() =>
+                                  setExpandedTimeMsgId((prevId) =>
+                                    prevId === msg.id ? '' : msg.id,
+                                  )
+                                }
+                              >
+                                {phone ? (
+                                  <div
+                                    className={`px-3.5 py-2.5 flex items-center gap-3 border ${bubbleRadius} ${
+                                      mine
+                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981]'
+                                        : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                    }`}
+                                  >
+                                    <Phone className="w-4 h-4 shrink-0" />
+                                    <a
+                                      href={`tel:${phone}`}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="text-sm font-semibold hover:underline"
+                                    >
+                                      {phone}
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleCopyPhone(msg.id, phone);
+                                      }}
+                                      aria-label="Copy phone number"
+                                      className="p-1 rounded hover:bg-black/10 cursor-pointer"
+                                    >
+                                      {copiedId === msg.id ? (
+                                        <Check className="w-3.5 h-3.5" />
+                                      ) : (
+                                        <Copy className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                                  </div>
+                                ) : isEmojiOnly ? (
+                                  <div className="text-3xl leading-none py-1 px-1 select-none">
+                                    {msg.text}
+                                  </div>
+                                ) : (
+                                  <div
+                                    className={`px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words ${bubbleRadius} ${
+                                      mine
+                                        ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
+                                        : 'bg-white text-[#1F2937] border border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                    }`}
+                                  >
+                                    {msg.text}
+                                  </div>
+                                )}
+
+                                {/* Reactions pill */}
+                                {reactionEntries.length > 0 && (
+                                  <div
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const myReact = msg.reactions?.[firebaseUser.uid];
+                                      if (myReact) handleReact(msg, myReact);
+                                    }}
+                                    title="Click to remove your reaction"
+                                    className={`absolute -bottom-3 ${
+                                      mine ? 'left-2' : 'right-2'
+                                    } inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] shadow-xs text-[11px] leading-none`}
+                                  >
+                                    {Array.from(new Set(reactionEntries.map(([, e]) => e))).map(
+                                      (em) => (
+                                        <span key={em}>{em}</span>
+                                      ),
+                                    )}
+                                    {reactionEntries.length > 1 && (
+                                      <span className="text-[10px] font-semibold text-[#64748B] dark:text-[#A7B9B0] pl-0.5">
+                                        {reactionEntries.length}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Floating quick reaction picker */}
+                                {isPickerOpen && (
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className={`absolute -top-10 z-20 ${
+                                      mine ? 'right-0' : 'left-0'
+                                    } inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] shadow-lg`}
+                                  >
+                                    {QUICK_REACTIONS.map((emoji) => {
+                                      const picked = msg.reactions?.[firebaseUser.uid] === emoji;
+                                      return (
+                                        <button
+                                          key={emoji}
+                                          type="button"
+                                          onClick={() => handleReact(msg, emoji)}
+                                          className={`w-7 h-7 rounded-full flex items-center justify-center text-base hover:scale-125 transition-transform cursor-pointer ${
+                                            picked ? 'bg-[#D1FAE5] dark:bg-[#064E3B]' : ''
+                                          }`}
+                                          aria-label={`React with ${emoji}`}
+                                        >
+                                          {emoji}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Hover / focus message actions (React & Reply) */}
+                              <div
+                                className={`flex items-center gap-0.5 self-center transition-opacity ${
+                                  isPickerOpen
+                                    ? 'opacity-100'
+                                    : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setReactionPickerMsgId((id) => (id === msg.id ? '' : msg.id));
+                                  }}
+                                  aria-label="React to message"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
+                                >
+                                  <SmilePlus className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleStartReply(msg);
+                                  }}
+                                  aria-label="Reply to message"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
+                                >
+                                  <Reply className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Status & timestamp line */}
+                            {showStatusLine && (
+                              <span className="inline-flex items-center gap-1 text-[10px] text-[#64748B] dark:text-[#A7B9B0] mt-1 px-1">
+                                <span>{formatTime(msg.createdAt) || 'Sending'}</span>
+                                {!curDate ? (
+                                  <Clock className="w-3 h-3" />
+                                ) : isSeen ? (
+                                  <span className="inline-flex items-center gap-1 font-semibold text-[#087F5B] dark:text-[#34D399]">
                                     <CheckCheck className="w-3.5 h-3.5" />
                                     <span>Seen</span>
+                                    {msg.id === lastSeenMyMessageId && (
+                                      <span
+                                        title={`Seen by ${activeOtherName}`}
+                                        className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center"
+                                      >
+                                        {getInitials(activeOtherName).slice(0, 1)}
+                                      </span>
+                                    )}
+                                  </span>
+                                ) : isDelivered ? (
+                                  <span className="inline-flex items-center gap-0.5 font-medium">
+                                    <CheckCheck className="w-3.5 h-3.5" />
+                                    <span>Delivered</span>
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-0.5">
                                     <Check className="w-3 h-3" />
                                     <span>Sent</span>
                                   </span>
-                                )
-                              )}
-                            </span>
+                                )}
+                              </span>
+                            )}
+                            {showSeenMiniAvatar && (
+                              <span
+                                title={`Seen by ${activeOtherName}`}
+                                className="mt-1 mr-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#087F5B] dark:text-[#34D399]"
+                              >
+                                <span>Seen</span>
+                                <span className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center">
+                                  {getInitials(activeOtherName).slice(0, 1)}
+                                </span>
+                              </span>
+                            )}
+                            {showIncomingTime && (
+                              <span className="text-[10px] text-[#64748B] dark:text-[#A7B9B0] mt-1 ml-8 px-1">
+                                {formatTime(msg.createdAt)}
+                              </span>
+                            )}
                           </div>
                         </div>
                       );
                     })
                   )}
+
+                  {/* Live typing indicator bubble */}
+                  {activeOtherTyping && (
+                    <div className="mt-2.5 flex items-end gap-1.5">
+                      <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center shrink-0">
+                        {getInitials(activeOtherName)}
+                      </span>
+                      <div
+                        className="px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] inline-flex items-center gap-1"
+                        aria-label={`${activeOtherName} is typing`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] animate-bounce [animation-delay:0ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] animate-bounce [animation-delay:150ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] animate-bounce [animation-delay:300ms]" />
+                      </div>
+                    </div>
+                  )}
                   <div ref={endRef} />
                 </div>
 
-                {/* Simple Input Bar */}
+                {/* Input Bar */}
                 {activeOtherBlocked ? (
                   <div className="p-3.5 bg-red-50 dark:bg-[#2E1A1A] border-t border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between gap-3 text-xs text-red-700 dark:text-red-300 shrink-0">
                     <span>You blocked {activeOtherName}.</span>
@@ -872,24 +1312,56 @@ export function MessagesPage() {
                     </Button>
                   </div>
                 ) : (
-                  <form
-                    onSubmit={handleSend}
-                    className="p-3 bg-white dark:bg-[#1C2C26] border-t border-[#E2E8E5] dark:border-[#344A40] flex items-center gap-2 shrink-0"
-                  >
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      placeholder="Type a message..."
-                      maxLength={2000}
-                      className="flex-1 min-w-0 h-10 px-4 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399]"
-                    />
-                    <Button type="submit" disabled={sending || !draft.trim()} className="h-10 px-4">
-                      <Send className="w-4 h-4" />
-                      <span className="hidden sm:inline">Send</span>
-                    </Button>
-                  </form>
+                  <div className="bg-white dark:bg-[#1C2C26] border-t border-[#E2E8E5] dark:border-[#344A40] shrink-0">
+                    {replyingTo && (
+                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#16241F] flex items-center justify-between gap-3">
+                        <div className="min-w-0 text-xs">
+                          <div className="font-semibold text-[#064E3B] dark:text-[#34D399]">
+                            Replying to {replyingTo.senderName}
+                          </div>
+                          <div className="text-[#64748B] dark:text-[#A7B9B0] truncate">
+                            {replyingTo.text}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setReplyingTo(null)}
+                          aria-label="Cancel reply"
+                          className="p-1 rounded-full text-[#64748B] hover:text-[#1F2937] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                    <form onSubmit={handleSend} className="p-3 flex items-center gap-2">
+                      <input
+                        ref={inputRef}
+                        type="text"
+                        value={draft}
+                        onChange={(e) => handleDraftChange(e.target.value)}
+                        onBlur={stopTypingNow}
+                        placeholder="Aa"
+                        maxLength={2000}
+                        className="flex-1 min-w-0 h-10 px-4 rounded-full border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399]"
+                      />
+                      {draft.trim() ? (
+                        <Button type="submit" disabled={sending} className="h-10 px-4 rounded-full">
+                          <Send className="w-4 h-4" />
+                          <span className="hidden sm:inline">Send</span>
+                        </Button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void sendTextMessage('👍')}
+                          disabled={sending}
+                          aria-label="Send thumbs up"
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] dark:text-[#34D399] hover:bg-[#D1FAE5]/60 dark:hover:bg-[#243831] transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <ThumbsUp className="w-5 h-5" />
+                        </button>
+                      )}
+                    </form>
+                  </div>
                 )}
               </>
             ) : (

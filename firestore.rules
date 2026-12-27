@@ -472,21 +472,44 @@ service cloud.firestore {
         && isStr(data.workerId, 1, 128)
         && (!('lastMessage' in data) || isStr(data.lastMessage, 0, 500))
         && (!('lastSenderId' in data) || isStr(data.lastSenderId, 1, 128))
-        && (!('lastReadAt' in data) || (data.lastReadAt is map && data.lastReadAt.size() <= 2));
+        && (!('lastReadAt' in data) || (data.lastReadAt is map && data.lastReadAt.size() <= 2))
+        && (!('lastDeliveredAt' in data) || (data.lastDeliveredAt is map && data.lastDeliveredAt.size() <= 2))
+        && (!('typingAt' in data) || (data.typingAt is map && data.typingAt.size() <= 2));
     }
 
-    function isOwnLastReadUpdate(inc, ex, uid) {
-      return !inc.diff(ex).affectedKeys().hasAny(['lastReadAt'])
+    function isOwnMapTimestampUpdate(inc, ex, field, uid) {
+      return !inc.diff(ex).affectedKeys().hasAny([field])
         || (
-          inc.lastReadAt is map
-          && inc.lastReadAt.size() <= 2
+          inc[field] is map
+          && inc[field].size() <= 2
           && (
-            !('lastReadAt' in ex)
-              ? inc.lastReadAt.keys().hasOnly([uid])
-              : inc.lastReadAt.diff(ex.lastReadAt).affectedKeys().hasOnly([uid])
+            !(field in ex)
+              ? inc[field].keys().hasOnly([uid])
+              : inc[field].diff(ex[field]).affectedKeys().hasOnly([uid])
           )
-          && inc.lastReadAt[uid] == request.time
+          && (!(uid in inc[field]) || inc[field][uid] == request.time)
         );
+    }
+
+    function isValidReplyTo(val) {
+      return val is map
+        && val.keys().hasAll(['id', 'senderName', 'text'])
+        && val.keys().hasOnly(['id', 'senderName', 'text'])
+        && isStr(val.id, 1, 128)
+        && isStr(val.senderName, 1, 100)
+        && isStr(val.text, 0, 240);
+    }
+
+    function isValidReactionUpdate(inc, ex, uid) {
+      return inc.diff(ex).affectedKeys().hasOnly(['reactions'])
+        && inc.reactions is map
+        && inc.reactions.size() <= 2
+        && (
+          !('reactions' in ex)
+            ? inc.reactions.keys().hasOnly([uid])
+            : inc.reactions.diff(ex.reactions).affectedKeys().hasOnly([uid])
+        )
+        && (!(uid in inc.reactions) || isStr(inc.reactions[uid], 1, 16));
     }
 
     match /conversations/{convId} {
@@ -498,11 +521,17 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.customerId == incoming().customerId;
       allow update: if isValidId(convId) && isVerified() && isValidConversation(incoming())
         && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt', 'lastDeliveredAt', 'typingAt'
+          ])) ||
           (
             request.auth.uid in existing().participantIds
-            && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt'])
-            && isOwnLastReadUpdate(incoming(), existing(), request.auth.uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt', 'lastDeliveredAt', 'typingAt'
+            ])
+            && isOwnMapTimestampUpdate(incoming(), existing(), 'lastReadAt', request.auth.uid)
+            && isOwnMapTimestampUpdate(incoming(), existing(), 'lastDeliveredAt', request.auth.uid)
+            && isOwnMapTimestampUpdate(incoming(), existing(), 'typingAt', request.auth.uid)
           )
         );
       allow delete: if false;
@@ -522,8 +551,13 @@ service cloud.firestore {
           && incoming().conversationId == convId
           && incoming().senderId == request.auth.uid
           && isStr(incoming().text, 1, 2000)
-          && (!('sharedPhone' in incoming()) || isStr(incoming().sharedPhone, 0, 32));
-        allow update, delete: if false;
+          && (!('sharedPhone' in incoming()) || isStr(incoming().sharedPhone, 0, 32))
+          && (!('replyTo' in incoming()) || isValidReplyTo(incoming().replyTo))
+          && (!('reactions' in incoming()) || (incoming().reactions is map && incoming().reactions.size() <= 2));
+        allow update: if isValidId(convId) && isValidId(msgId) && isVerified()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds
+          && isValidReactionUpdate(incoming(), existing(), request.auth.uid);
+        allow delete: if false;
       }
     }
 

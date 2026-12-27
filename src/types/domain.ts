@@ -204,7 +204,15 @@ export interface Conversation {
   lastMessageAt: unknown;
   lastSenderId?: string;
   lastReadAt?: Record<string, unknown>;
+  lastDeliveredAt?: Record<string, unknown>;
+  typingAt?: Record<string, unknown>;
   createdAt: unknown;
+}
+
+export interface MessageReplyRef {
+  id: string;
+  senderName: string;
+  text: string;
 }
 
 export interface ChatMessage {
@@ -214,6 +222,8 @@ export interface ChatMessage {
   senderName: string;
   text: string;
   sharedPhone?: string;
+  replyTo?: MessageReplyRef;
+  reactions?: Record<string, string>;
   createdAt: unknown;
 }
 

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -24,7 +24,7 @@ import {
   isValidUsernameHandle,
   normalizeUsername,
 } from './constants';
-import { updateUserPresence } from './firestore-api';
+import { markConversationDelivered, updateUserPresence } from './firestore-api';
 import type {
   AdminRecord,
   PlatformSettings,
@@ -90,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   const [signInModalOpen, setSignInModalOpen] = useState(false);
   const [signInModalRedirect, setSignInModalRedirect] = useState<string | null>(null);
+  const deliveredNotifKeysRef = useRef<Set<string>>(new Set());
 
   // Load platform settings once (public read)
   useEffect(() => {
@@ -215,7 +216,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         setUnreadNotifications(generalCount);
         setUnreadMessages(msgCount);
-        setUnreadMessageConvIds(Array.from(convIdSet));
+        const convIds = Array.from(convIdSet);
+        setUnreadMessageConvIds(convIds);
+        for (const docSnap of snap.docs) {
+          const data = docSnap.data() as { type?: string; link?: string };
+          if (data.type !== 'message') continue;
+          const match = typeof data.link === 'string' ? data.link.match(/[?&]conv=([^&]+)/) : null;
+          if (!match?.[1]) continue;
+          const cid = decodeURIComponent(match[1]);
+          const key = `${docSnap.id}:${cid}`;
+          if (!deliveredNotifKeysRef.current.has(key)) {
+            deliveredNotifKeysRef.current.add(key);
+            void markConversationDelivered(cid, firebaseUser.uid);
+          }
+        }
       },
       (err) => console.warn('Notifications listener notice:', err.message),
     );

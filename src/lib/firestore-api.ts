@@ -2,6 +2,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -830,6 +831,7 @@ export async function sendChatMessage(input: {
   senderName: string;
   text: string;
   sharedPhone?: string;
+  replyTo?: { id: string; senderName: string; text: string };
 }): Promise<void> {
   const { conversation, senderId } = input;
   const recipientId = conversation.participantIds.find((id) => id !== senderId) || '';
@@ -842,6 +844,15 @@ export async function sendChatMessage(input: {
       senderName: input.senderName,
       text: input.text.trim(),
       ...(input.sharedPhone ? { sharedPhone: input.sharedPhone.trim() } : {}),
+      ...(input.replyTo
+        ? {
+            replyTo: {
+              id: input.replyTo.id,
+              senderName: input.replyTo.senderName.slice(0, 100),
+              text: input.replyTo.text.slice(0, 240),
+            },
+          }
+        : {}),
       createdAt: serverTimestamp(),
     });
     batch.update(doc(db, 'conversations', conversation.id), {
@@ -849,6 +860,8 @@ export async function sendChatMessage(input: {
       lastMessageAt: serverTimestamp(),
       lastSenderId: senderId,
       [`lastReadAt.${senderId}`]: serverTimestamp(),
+      [`lastDeliveredAt.${senderId}`]: serverTimestamp(),
+      [`typingAt.${senderId}`]: deleteField(),
     });
     if (recipientId) {
       batch.set(doc(collection(db, 'notifications')), {
@@ -867,10 +880,50 @@ export async function sendChatMessage(input: {
   }
 }
 
+export async function markConversationDelivered(convId: string, userId: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'conversations', convId), {
+      [`lastDeliveredAt.${userId}`]: serverTimestamp(),
+    });
+  } catch {
+    // ignore if rules haven't been published yet or offline
+  }
+}
+
 export async function markConversationRead(convId: string, userId: string): Promise<void> {
   try {
     await updateDoc(doc(db, 'conversations', convId), {
       [`lastReadAt.${userId}`]: serverTimestamp(),
+      [`lastDeliveredAt.${userId}`]: serverTimestamp(),
+    });
+  } catch {
+    // ignore if rules haven't been published yet or offline
+  }
+}
+
+export async function setTypingStatus(
+  convId: string,
+  userId: string,
+  isTyping: boolean,
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'conversations', convId), {
+      [`typingAt.${userId}`]: isTyping ? serverTimestamp() : deleteField(),
+    });
+  } catch {
+    // ignore if rules haven't been published yet or offline
+  }
+}
+
+export async function toggleMessageReaction(
+  convId: string,
+  msgId: string,
+  userId: string,
+  emoji: string | null,
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'conversations', convId, 'messages', msgId), {
+      [`reactions.${userId}`]: emoji ? emoji.slice(0, 16) : deleteField(),
     });
   } catch {
     // ignore if rules haven't been published yet or offline
