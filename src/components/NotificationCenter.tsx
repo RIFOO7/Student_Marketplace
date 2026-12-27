@@ -19,7 +19,7 @@ import {
 import { useAuth } from '../lib/auth';
 import type { AppNotification } from '../types/domain';
 
-type NotifFilter = 'all' | 'unread' | 'messages' | 'tasks';
+type NotifFilter = 'all' | 'unread' | 'tasks';
 
 function toDateObj(value: unknown): Date | null {
   if (!value) return null;
@@ -146,19 +146,23 @@ export function NotificationList({
   const navigate = useNavigate();
   const [filter, setFilter] = useState<NotifFilter>('all');
 
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.read).length,
+  const nonMessageNotifications = useMemo(
+    () => notifications.filter((n) => n.type !== 'message'),
     [notifications],
   );
 
+  const unreadCount = useMemo(
+    () => nonMessageNotifications.filter((n) => !n.read).length,
+    [nonMessageNotifications],
+  );
+
   const filtered = useMemo(() => {
-    return notifications.filter((n) => {
+    return nonMessageNotifications.filter((n) => {
       if (filter === 'unread') return !n.read;
-      if (filter === 'messages') return getTypeMeta(n.type).category === 'messages';
       if (filter === 'tasks') return getTypeMeta(n.type).category === 'tasks';
       return true;
     });
-  }, [notifications, filter]);
+  }, [nonMessageNotifications, filter]);
 
   const grouped = useMemo(() => {
     const order: Array<'Today' | 'Yesterday' | 'Earlier'> = ['Today', 'Yesterday', 'Earlier'];
@@ -209,14 +213,13 @@ export function NotificationList({
       </div>
 
       {/* Filter Tabs */}
-      {notifications.length > 0 && (
+      {nonMessageNotifications.length > 0 && (
         <div className="px-3 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 flex items-center gap-1 shrink-0 overflow-x-auto">
           {(
             [
               { id: 'all', label: 'All' },
               { id: 'unread', label: unreadCount > 0 ? `Unread (${unreadCount})` : 'Unread' },
               { id: 'tasks', label: 'Activity' },
-              { id: 'messages', label: 'Messages' },
             ] as const
           ).map((tab) => {
             const active = filter === tab.id;
@@ -252,7 +255,7 @@ export function NotificationList({
               </div>
             ))}
           </div>
-        ) : notifications.length === 0 ? (
+        ) : nonMessageNotifications.length === 0 ? (
           <div className="px-6 py-10 text-center space-y-2">
             <div className="mx-auto w-10 h-10 rounded-full bg-[#F1F5F2] dark:bg-[#243831] text-[#64748B] dark:text-[#A7B9B0] flex items-center justify-center">
               <Bell className="w-4 h-4" />
@@ -261,7 +264,7 @@ export function NotificationList({
               You&apos;re all caught up
             </p>
             <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-              Updates on requests, proposals, and messages will appear here.
+              Updates on requests, proposals, and account activity will appear here.
             </p>
           </div>
         ) : filtered.length === 0 ? (
@@ -351,7 +354,7 @@ export function NotificationBellPopover() {
     setLoading(true);
     try {
       const list = await fetchNotifications(firebaseUser.uid);
-      setItems(list);
+      setItems(list.filter((n) => n.type !== 'message'));
     } finally {
       setLoading(false);
     }

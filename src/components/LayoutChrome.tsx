@@ -194,6 +194,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
     openSignInModal,
     exitGuestMode,
     logOutUser,
+    unreadMessages,
   } = useAuth();
   const { t, language, setLanguage, theme, setTheme, resolvedTheme, activeRole, setActiveRole } = usePreferences();
   const location = useLocation();
@@ -312,8 +313,13 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               <NavLink to="/my-tasks" className={linkCls}>
                 My Jobs
               </NavLink>
-              <NavLink to="/messages" className={linkCls}>
-                {t.navMessages}
+              <NavLink to="/messages" className={({ isActive }) => `${linkCls({ isActive })} inline-flex items-center gap-1.5`}>
+                <span>{t.navMessages}</span>
+                {unreadMessages > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold inline-flex items-center justify-center tabular-nums">
+                    {unreadMessages > 9 ? '9+' : unreadMessages}
+                  </span>
+                )}
               </NavLink>
               <NavLink to="/delivery" className={linkCls}>
                 {t.navDelivery}
@@ -335,8 +341,13 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               <NavLink to="/explore" className={linkCls}>
                 Find Services
               </NavLink>
-              <NavLink to="/messages" className={linkCls}>
-                {t.navMessages}
+              <NavLink to="/messages" className={({ isActive }) => `${linkCls({ isActive })} inline-flex items-center gap-1.5`}>
+                <span>{t.navMessages}</span>
+                {unreadMessages > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold inline-flex items-center justify-center tabular-nums">
+                    {unreadMessages > 9 ? '9+' : unreadMessages}
+                  </span>
+                )}
               </NavLink>
               <NavLink to="/delivery" className={linkCls}>
                 {t.navDelivery}
@@ -524,8 +535,13 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                       </NavLink>
                     </>
                   )}
-                  <NavLink to="/messages" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
-                    {t.navMessages}
+                  <NavLink to="/messages" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831] flex items-center justify-between">
+                    <span>{t.navMessages}</span>
+                    {unreadMessages > 0 && (
+                      <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold inline-flex items-center justify-center tabular-nums">
+                        {unreadMessages > 9 ? '9+' : unreadMessages}
+                      </span>
+                    )}
                   </NavLink>
                   <NavLink to="/delivery" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
                     {t.navDelivery}
@@ -755,7 +771,14 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                     : 'text-[#64748B] dark:text-[#A7B9B0]'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <span className="relative inline-flex">
+                  <Icon className="w-5 h-5" />
+                  {item.to === '/messages' && unreadMessages > 0 && (
+                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                      {unreadMessages > 9 ? '9+' : unreadMessages}
+                    </span>
+                  )}
+                </span>
                 <span>{item.label}</span>
               </Link>
             );

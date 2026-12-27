@@ -43,6 +43,8 @@ interface AuthContextValue {
   authReady: boolean;
   profileLoaded: boolean;
   unreadNotifications: number;
+  unreadMessages: number;
+  unreadMessageConvIds: string[];
   isGuest: boolean;
   signInModalOpen: boolean;
   signInModalRedirect: string | null;
@@ -74,6 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [adminRecord, setAdminRecord] = useState<AdminRecord | null>(null);
   const [settings, setSettings] = useState<PlatformSettings>(DEFAULT_SETTINGS);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [unreadMessageConvIds, setUnreadMessageConvIds] = useState<string[]>([]);
   const [authReady, setAuthReady] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [isGuest, setIsGuest] = useState<boolean>(() => {
@@ -153,6 +157,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setWallet(null);
         setAdminRecord(null);
         setUnreadNotifications(0);
+        setUnreadMessages(0);
+        setUnreadMessageConvIds([]);
       }
       setAuthReady(true);
     });
@@ -190,7 +196,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
     const unsub = onSnapshot(
       q,
-      (snap) => setUnreadNotifications(snap.size),
+      (snap) => {
+        let generalCount = 0;
+        let msgCount = 0;
+        const convIdSet = new Set<string>();
+        for (const docSnap of snap.docs) {
+          const data = docSnap.data() as { type?: string; link?: string };
+          if (data.type === 'message') {
+            msgCount += 1;
+            const match = typeof data.link === 'string' ? data.link.match(/[?&]conv=([^&]+)/) : null;
+            if (match?.[1]) {
+              convIdSet.add(decodeURIComponent(match[1]));
+            }
+          } else {
+            generalCount += 1;
+          }
+        }
+        setUnreadNotifications(generalCount);
+        setUnreadMessages(msgCount);
+        setUnreadMessageConvIds(Array.from(convIdSet));
+      },
       (err) => console.warn('Notifications listener notice:', err.message),
     );
     return unsub;
@@ -449,6 +474,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         authReady,
         profileLoaded,
         unreadNotifications,
+        unreadMessages,
+        unreadMessageConvIds,
         isGuest: isGuest && !firebaseUser,
         signInModalOpen,
         signInModalRedirect,

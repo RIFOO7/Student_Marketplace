@@ -122,7 +122,7 @@ export function ProfilePage() {
         if (active) setReviews(revList);
         if (isOwn && firebaseUser?.uid) {
           const notifs = await fetchNotifications(firebaseUser.uid);
-          if (active) setNotifications(notifs);
+          if (active) setNotifications(notifs.filter((n) => n.type !== 'message'));
         } else if (!isOwn && firebaseUser?.uid && userId) {
           const blockedIds = await fetchBlockedUserIds(firebaseUser.uid);
           if (active) setIsBlocked(blockedIds.includes(userId));

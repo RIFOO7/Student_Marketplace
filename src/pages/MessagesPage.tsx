@@ -21,7 +21,13 @@ import {
   X,
 } from 'lucide-react';
 import { db } from '../lib/firebase';
-import { blockUser, fetchBlockedUserIds, sendChatMessage, unblockUser } from '../lib/firestore-api';
+import {
+  blockUser,
+  fetchBlockedUserIds,
+  markMessageNotificationsRead,
+  sendChatMessage,
+  unblockUser,
+} from '../lib/firestore-api';
 import { useAuth } from '../lib/auth';
 import type { ChatMessage, Conversation } from '../types/domain';
 import { Button, Toast } from '../components/ui';
@@ -104,7 +110,15 @@ function getInitials(name: string): string {
 }
 
 export function MessagesPage() {
-  const { firebaseUser, isGuest, profile, privateInfo, openSignInModal, signInGoogle } = useAuth();
+  const {
+    firebaseUser,
+    isGuest,
+    profile,
+    privateInfo,
+    unreadMessageConvIds,
+    openSignInModal,
+    signInGoogle,
+  } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeConvId = searchParams.get('conv') || '';
 
@@ -206,6 +220,13 @@ export function MessagesPage() {
     );
     return unsub;
   }, [activeConvId, firebaseUser?.uid]);
+
+  // Clear unread message notifications for the currently open conversation
+  useEffect(() => {
+    if (!activeConvId || !firebaseUser?.uid) return;
+    if (!unreadMessageConvIds.includes(activeConvId)) return;
+    void markMessageNotificationsRead(firebaseUser.uid, activeConvId);
+  }, [activeConvId, firebaseUser?.uid, unreadMessageConvIds]);
 
   const filteredConversations = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -428,6 +449,7 @@ export function MessagesPage() {
                   const otherName = conv.participantNames?.[otherId] || 'Nirvor User';
                   const active = conv.id === activeConvId;
                   const blocked = Boolean(otherId && blockedIds.has(otherId));
+                  const hasUnread = unreadMessageConvIds.includes(conv.id);
 
                   return (
                     <button
@@ -437,7 +459,9 @@ export function MessagesPage() {
                       className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#E8F5EE] dark:bg-[#243831]'
-                          : 'hover:bg-[#F8FAF8] dark:hover:bg-[#16241F]'
+                          : hasUnread
+                            ? 'bg-[#F0FAF5] dark:bg-[#193026] hover:bg-[#E4F6EC] dark:hover:bg-[#203D31]'
+                            : 'hover:bg-[#F8FAF8] dark:hover:bg-[#16241F]'
                       }`}
                     >
                       <span className="w-10 h-10 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-xs font-bold inline-flex items-center justify-center shrink-0">
@@ -445,18 +469,26 @@ export function MessagesPage() {
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5] truncate flex items-center gap-1.5">
+                          <span className={`text-sm truncate flex items-center gap-1.5 ${hasUnread ? 'font-bold text-[#064E3B] dark:text-[#ECFDF5]' : 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]'}`}>
                             <span className="truncate">{otherName}</span>
                             {blocked && <Ban className="w-3 h-3 text-red-500 shrink-0" />}
                           </span>
-                          <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0] shrink-0">
-                            {formatListTime(conv.lastMessageAt)}
+                          <span className="flex items-center gap-1.5 shrink-0">
+                            <span className={`text-[11px] ${hasUnread ? 'font-semibold text-[#087F5B] dark:text-[#34D399]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
+                              {formatListTime(conv.lastMessageAt)}
+                            </span>
+                            {hasUnread && (
+                              <span
+                                className="w-2.5 h-2.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] shrink-0"
+                                aria-label="Unread message"
+                              />
+                            )}
                           </span>
                         </div>
                         <div className="text-[11px] text-[#087F5B] dark:text-[#34D399] truncate">
                           {conv.taskTitle}
                         </div>
-                        <div className="text-xs text-[#64748B] dark:text-[#A7B9B0] truncate mt-0.5">
+                        <div className={`text-xs truncate mt-0.5 ${hasUnread ? 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
                           {conv.lastMessage || 'No messages yet'}
                         </div>
                       </div>

@@ -1031,8 +1031,35 @@ export async function markAllNotificationsRead(userId: string): Promise<void> {
     const snap = await getDocs(
       query(collection(db, 'notifications'), where('userId', '==', userId), where('read', '==', false), limit(50)),
     );
+    const targets = snap.docs.filter((d) => (d.data() as { type?: string }).type !== 'message');
+    if (targets.length === 0) return;
     const batch = writeBatch(db);
-    snap.docs.forEach((d) => batch.update(d.ref, { read: true }));
+    targets.forEach((d) => batch.update(d.ref, { read: true }));
+    await batch.commit();
+  } catch {
+    // ignore
+  }
+}
+
+export async function markMessageNotificationsRead(
+  userId: string,
+  conversationId?: string,
+): Promise<void> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'notifications'), where('userId', '==', userId), where('read', '==', false), limit(50)),
+    );
+    const targets = snap.docs.filter((d) => {
+      const data = d.data() as { type?: string; link?: string };
+      if (data.type !== 'message') return false;
+      if (!conversationId) return true;
+      if (typeof data.link !== 'string') return false;
+      const match = data.link.match(/[?&]conv=([^&]+)/);
+      return Boolean(match?.[1] && decodeURIComponent(match[1]) === conversationId);
+    });
+    if (targets.length === 0) return;
+    const batch = writeBatch(db);
+    targets.forEach((d) => batch.update(d.ref, { read: true }));
     await batch.commit();
   } catch {
     // ignore
