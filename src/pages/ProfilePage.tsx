@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { Ban, Bell, Camera, ExternalLink, EyeOff, Lock, LogOut, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Ban, Camera, ExternalLink, EyeOff, Lock, LogOut, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import {
   SEU_DEPARTMENTS,
@@ -16,6 +16,7 @@ import {
   fetchNotifications,
   fetchReviewsForUser,
   markAllNotificationsRead,
+  markNotificationRead,
   saveUserProfileWithIdentity,
   submitStudentVerification,
   unblockUser,
@@ -24,6 +25,7 @@ import { compressAvatarFile } from '../lib/profile-media';
 import { useAuth } from '../lib/auth';
 import { usePreferences } from '../lib/preferences';
 import type { AppNotification, PortfolioItem, ReviewItem, UserProfile } from '../types/domain';
+import { NotificationList } from '../components/NotificationCenter';
 import {
   Avatar,
   Button,
@@ -425,6 +427,11 @@ export function ProfilePage() {
     }
   };
 
+  const handleMarkRead = (id: string) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    void markNotificationRead(id);
+  };
+
   const handleMarkAllRead = async () => {
     if (!firebaseUser) return;
     await markAllNotificationsRead(firebaseUser.uid);
@@ -823,41 +830,12 @@ export function ProfilePage() {
         {/* Right sidebar: Notifications & Preferences */}
         {isOwn && (
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-[#1F2937] dark:text-[#ECFDF5] flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-[#087F5B] dark:text-[#34D399]" />
-                  <span>Notifications</span>
-                </h2>
-                {notifications.some((n) => !n.read) && (
-                  <button
-                    type="button"
-                    onClick={() => void handleMarkAllRead()}
-                    className="text-xs font-medium text-[#087F5B] dark:text-[#34D399] hover:underline cursor-pointer"
-                  >
-                    Mark all read
-                  </button>
-                )}
-              </div>
-              {notifications.length === 0 ? (
-                <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">You are all caught up.</p>
-              ) : (
-                <div className="divide-y divide-[#E2E8E5] dark:divide-[#344A40] max-h-96 overflow-y-auto">
-                  {notifications.map((n) => (
-                    <Link key={n.id} to={n.link || '/'} className="block py-3 first:pt-0 last:pb-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`text-sm font-medium ${n.read ? 'text-[#64748B] dark:text-[#A7B9B0]' : 'text-[#1F2937] dark:text-[#ECFDF5]'}`}>
-                          {n.title}
-                        </span>
-                        <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0] shrink-0">
-                          {formatShortDate(n.createdAt)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">{n.body}</p>
-                    </Link>
-                  ))}
-                </div>
-              )}
+            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-hidden">
+              <NotificationList
+                notifications={notifications}
+                onMarkRead={handleMarkRead}
+                onMarkAllRead={() => void handleMarkAllRead()}
+              />
             </div>
 
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">

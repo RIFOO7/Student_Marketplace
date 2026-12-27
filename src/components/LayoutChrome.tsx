@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Bell,
   Briefcase,
   Compass,
   Eye,
@@ -29,6 +28,7 @@ import {
   normalizeUsername,
 } from '../lib/constants';
 import { NirvorLogo } from './NirvorLogo';
+import { NotificationBellPopover } from './NotificationCenter';
 import { Button, Field, Input, Select, Textarea } from './ui';
 
 export function SignInModal() {
@@ -189,7 +189,6 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
   const {
     firebaseUser,
     isAdmin,
-    unreadNotifications,
     settings,
     isGuest,
     openSignInModal,
@@ -396,18 +395,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                   </button>
                 </div>
 
-                <Link
-                  to="/profile"
-                  aria-label="Notifications"
-                  className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#64748B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/45 dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#243831] transition-colors"
-                >
-                  <Bell className="w-4 h-4" />
-                  {unreadNotifications > 0 && (
-                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
-                      {unreadNotifications > 9 ? '9+' : unreadNotifications}
-                    </span>
-                  )}
-                </Link>
+                <NotificationBellPopover />
 
                 {isProviderMode ? (
                   <Button size="sm" onClick={() => navigate('/explore')} className="hidden xl:inline-flex">
