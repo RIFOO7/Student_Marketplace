@@ -15,6 +15,7 @@ import {
   Ban,
   Check,
   Copy,
+  FileText,
   MessageSquare,
   Phone,
   PhoneCall,
@@ -64,7 +65,7 @@ function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
-function formatDayLabel(value: unknown): string {
+function formatDayHeading(value: unknown): string {
   const d = toDateObj(value);
   if (!d) return 'Today';
   const now = new Date();
@@ -73,13 +74,14 @@ function formatDayLabel(value: unknown): string {
   yesterday.setDate(now.getDate() - 1);
   if (isSameDay(d, yesterday)) return 'Yesterday';
   return d.toLocaleDateString('en-GB', {
+    weekday: 'short',
     day: 'numeric',
     month: 'short',
     year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric',
   });
 }
 
-function formatListTime(value: unknown): string {
+function formatCompactDate(value: unknown): string {
   const d = toDateObj(value);
   if (!d) return '';
   const now = new Date();
@@ -92,7 +94,7 @@ function formatListTime(value: unknown): string {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-function formatBubbleTime(value: unknown): string {
+function formatEntryTime(value: unknown): string {
   const d = toDateObj(value);
   if (!d) return 'Sending…';
   return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -108,39 +110,20 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-const AVATAR_TONES = [
-  'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#7AD5B2]',
-  'bg-[#E1ECE8] text-[#087F5B] dark:bg-[#18332B] dark:text-[#34D399]',
-  'bg-[#DCE7E4] text-[#1F2937] dark:bg-[#223B35] dark:text-[#B9E2D2]',
-  'bg-[#E7F0EA] text-[#1E5643] dark:bg-[#1A352C] dark:text-[#8CD9B9]',
-];
-
-function getAvatarTone(seed: string): string {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  return AVATAR_TONES[hash % AVATAR_TONES.length];
-}
-
-function UserAvatar({
+function SquareMonogram({
   name,
-  seed,
-  size = 'md',
+  isSelf = false,
 }: {
   name: string;
-  seed: string;
-  size?: 'sm' | 'md' | 'lg';
+  isSelf?: boolean;
 }) {
-  const sizeClass =
-    size === 'sm'
-      ? 'w-7 h-7 text-[10px]'
-      : size === 'lg'
-        ? 'w-11 h-11 text-sm'
-        : 'w-9 h-9 text-xs';
   return (
     <span
-      className={`${sizeClass} ${getAvatarTone(seed || name)} rounded-full inline-flex items-center justify-center font-bold tracking-tight shrink-0 select-none ring-1 ring-[#064E3B]/10 dark:ring-white/10`}
+      className={`w-8 h-8 rounded-md inline-flex items-center justify-center text-[11px] font-bold tracking-tight shrink-0 select-none ${
+        isSelf
+          ? 'bg-[#064E3B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
+          : 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#243831] dark:text-[#ECFDF5]'
+      }`}
       aria-hidden="true"
     >
       {getInitials(name)}
@@ -148,10 +131,10 @@ function UserAvatar({
   );
 }
 
-const QUICK_STARTERS = [
-  'Hi! Are you available to discuss the details?',
-  'When would be a good time to get started?',
-  'Could you share a bit more about your requirements?',
+const STARTER_PROMPTS = [
+  'Hello — I would like to confirm the requirements and timeline for this request.',
+  'Could you share any additional details or preferred schedule?',
+  'When would be the best time to begin?',
 ];
 
 export function MessagesPage() {
@@ -178,7 +161,6 @@ export function MessagesPage() {
   const endRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Sync mobile/desktop selection
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
   );
@@ -225,14 +207,13 @@ export function MessagesPage() {
       (err) => {
         console.warn('Conversations listener:', err.message);
         setLoadError(
-          'Could not load conversations right now. Please check your connection and try refreshing.',
+          'Could not load message threads right now. Please check your connection and refresh.',
         );
       },
     );
     return unsub;
   }, [firebaseUser?.uid]);
 
-  // Auto-select first thread on desktop only so mobile shows inbox first
   useEffect(() => {
     if (isDesktop && !activeConvId && conversations.length > 0) {
       setSearchParams({ conv: conversations[0].id }, { replace: true });
@@ -261,18 +242,17 @@ export function MessagesPage() {
       },
       (err) => {
         console.warn('Messages listener:', err.message);
-        setToast({ message: 'Could not load messages for this chat.', type: 'error' });
+        setToast({ message: 'Could not load messages for this thread.', type: 'error' });
       },
     );
     return unsub;
   }, [activeConvId, firebaseUser?.uid]);
 
-  // Auto-resize composer textarea
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
   }, [draft]);
 
   const filteredConversations = useMemo(() => {
@@ -291,36 +271,6 @@ export function MessagesPage() {
     });
   }, [conversations, inboxFilter, inboxSearch, firebaseUser?.uid]);
 
-  const postGroups = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        taskId: string;
-        taskTitle: string;
-        isRequesterPost: boolean;
-        latestSec: number;
-        threads: Conversation[];
-      }
-    >();
-    for (const conv of filteredConversations) {
-      const sec = (conv.lastMessageAt as { seconds?: number } | null)?.seconds ?? 0;
-      const existing = map.get(conv.taskId);
-      if (existing) {
-        existing.threads.push(conv);
-        if (sec > existing.latestSec) existing.latestSec = sec;
-      } else {
-        map.set(conv.taskId, {
-          taskId: conv.taskId,
-          taskTitle: conv.taskTitle || 'Untitled service request',
-          isRequesterPost: conv.customerId === firebaseUser?.uid,
-          latestSec: sec,
-          threads: [conv],
-        });
-      }
-    }
-    return Array.from(map.values()).sort((a, b) => b.latestSec - a.latestSec);
-  }, [filteredConversations, firebaseUser?.uid]);
-
   const counts = useMemo(() => {
     let posts = 0;
     let applied = 0;
@@ -331,56 +281,41 @@ export function MessagesPage() {
     return { all: conversations.length, posts, applied };
   }, [conversations, firebaseUser?.uid]);
 
-  const handleChatScroll = () => {
+  const handleFeedScroll = () => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    setShowScrollDown(distanceFromBottom > 180);
+    setShowScrollDown(el.scrollHeight - el.scrollTop - el.clientHeight > 180);
   };
 
   if (!firebaseUser) {
     if (isGuest) {
       return (
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="rounded-3xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-8 sm:p-12 text-center space-y-5 shadow-xs">
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
-              <MessageSquare className="w-6 h-6" />
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+          <div className="border border-[#E2E8E5] dark:border-[#344A40] rounded-xl bg-white dark:bg-[#1C2C26] p-8 sm:p-10 space-y-4">
+            <div className="w-11 h-11 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+              <MessageSquare className="w-5 h-5" />
             </div>
-            <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5]">
-                Private Messages
-              </h1>
-              <p className="text-sm sm:text-base text-[#64748B] dark:text-[#A7B9B0] max-w-md mx-auto leading-relaxed">
-                Dedicated chat rooms open automatically when a seeker selects a provider for a
-                request. Sign in to coordinate requirements and share contact details safely.
-              </p>
-            </div>
-            <div className="pt-1">
-              <Button size="lg" onClick={() => openSignInModal('/messages')}>
-                Sign in to open Messages
-              </Button>
-            </div>
+            <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
+              Service Correspondence
+            </h1>
+            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] max-w-lg leading-relaxed">
+              Every accepted service request gets a dedicated project thread so seekers and
+              providers can agree on requirements, schedule, and contact info in one record.
+            </p>
+            <Button size="md" onClick={() => openSignInModal('/messages')}>
+              Sign in to access Messages
+            </Button>
           </div>
         </div>
       );
     }
     return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-5">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
-          <MessageSquare className="w-6 h-6" />
-        </div>
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5]">
-            Messages
-          </h1>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
-            Sign in to chat privately with service seekers and providers and optionally share your
-            phone number.
-          </p>
-        </div>
-        <Button size="lg" onClick={() => void signInGoogle()}>
-          Continue with Google
-        </Button>
+      <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
+        <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">Messages</h1>
+        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+          Sign in to open your project threads and coordinate directly with seekers and providers.
+        </p>
+        <Button onClick={() => void signInGoogle()}>Continue with Google</Button>
       </div>
     );
   }
@@ -442,7 +377,7 @@ export function MessagesPage() {
       setDraft('');
       textareaRef.current?.focus();
     } catch (err) {
-      setToast({ message: formatSendError(err, 'Failed to send message.'), type: 'error' });
+      setToast({ message: formatSendError(err, 'Failed to send reply.'), type: 'error' });
     } finally {
       setSending(false);
     }
@@ -478,7 +413,7 @@ export function MessagesPage() {
         text: `Shared phone number: ${privateInfo.phone}`,
         sharedPhone: privateInfo.phone,
       });
-      setToast({ message: 'Phone number shared privately in this chat.', type: 'success' });
+      setToast({ message: 'Phone number shared in this thread.', type: 'success' });
     } catch (err) {
       setToast({ message: formatSendError(err, 'Could not share phone number.'), type: 'error' });
     } finally {
@@ -499,33 +434,65 @@ export function MessagesPage() {
       });
   };
 
-  const scrollToBottom = () => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const mobileShowChat = Boolean(activeConvId && activeConv);
+  const mobileShowThread = Boolean(activeConvId && activeConv);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+      {/* Top Editorial Inbox Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E2E8E5] dark:border-[#344A40] pb-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.025em] text-[#064E3B] dark:text-[#ECFDF5]">
+            Messages
+          </h1>
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
+            Structured work threads for your service requests and applications.
+          </p>
+        </div>
+
+        {conversations.length > 0 && (
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={inboxSearch}
+              onChange={(e) => setInboxSearch(e.target.value)}
+              placeholder="Filter by request or person..."
+              aria-label="Filter threads"
+              className="w-full h-9 pl-9 pr-8 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399]"
+            />
+            {inboxSearch && (
+              <button
+                type="button"
+                onClick={() => setInboxSearch('')}
+                aria-label="Clear filter"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
       {loadError && (
-        <div className="mb-4 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-sm text-red-700 dark:text-red-300 flex items-center gap-2.5">
+        <div className="rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-sm text-red-700 dark:text-red-300 flex items-center gap-2.5">
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>{loadError}</span>
         </div>
       )}
 
       {conversations.length === 0 ? (
-        <div className="rounded-3xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-10 sm:p-16 text-center space-y-5 shadow-xs">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
-            <MessageSquare className="w-6 h-6" />
+        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-10 sm:p-14 text-center space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+            <FileText className="w-5 h-5" />
           </div>
-          <div className="space-y-1.5 max-w-md mx-auto">
-            <h1 className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5]">
-              No conversations yet
-            </h1>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
-              Once a provider applies and the seeker selects them, a private chat thread opens here
-              automatically.
+          <div className="space-y-1 max-w-md mx-auto">
+            <h2 className="text-lg font-bold text-[#064E3B] dark:text-[#ECFDF5]">
+              No active service threads
+            </h2>
+            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+              When a seeker selects a provider for a request, a private correspondence thread opens
+              here automatically.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -540,375 +507,296 @@ export function MessagesPage() {
           </div>
         </div>
       ) : (
-        /* Unified Modern Split Messenger Workspace */
-        <div className="rounded-3xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] shadow-[0_8px_30px_rgba(18,60,50,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-8.5rem)] min-h-[560px] max-h-[820px]">
-          {/* LEFT: MODERN INBOX SIDEBAR */}
+        /* Structured Workroom Split (Gmail / Linear / Upwork style — no chat bubbles) */
+        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#E2E8E5] dark:border-[#344A40] rounded-xl bg-white dark:bg-[#1C2C26] overflow-hidden min-h-[580px] lg:h-[calc(100vh-13.5rem)] lg:max-h-[780px]">
+          {/* LEFT: THREAD DIRECTORY */}
           <aside
-            className={`lg:col-span-4 xl:col-span-4 flex flex-col border-r border-[#E2E8E5] dark:border-[#344A40] bg-[#FCFDFC] dark:bg-[#16241F] min-h-0 ${
-              mobileShowChat ? 'hidden lg:flex' : 'flex'
+            className={`lg:col-span-4 border-r border-[#E2E8E5] dark:border-[#344A40] flex flex-col min-h-0 bg-[#F8FAF8] dark:bg-[#16241F] ${
+              mobileShowThread ? 'hidden lg:flex' : 'flex'
             }`}
           >
-            {/* Inbox Header + Search + Filters */}
-            <div className="p-4 sm:p-5 pb-3 border-b border-[#E2E8E5]/80 dark:border-[#344A40] space-y-3.5 shrink-0">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2.5">
-                  <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#064E3B] dark:text-[#ECFDF5]">
-                    Messages
-                  </h1>
-                  <span className="text-xs font-mono font-semibold text-[#087F5B] dark:text-[#34D399] bg-[#D1FAE5]/70 dark:bg-[#064E3B] px-2 py-0.5 rounded-md tabular-nums">
-                    {conversations.length}
-                  </span>
-                </div>
-                <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
-                  {postGroups.length} {postGroups.length === 1 ? 'request' : 'requests'}
-                </span>
-              </div>
-
-              {/* Search Input */}
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={inboxSearch}
-                  onChange={(e) => setInboxSearch(e.target.value)}
-                  placeholder="Search people or requests..."
-                  aria-label="Search conversations"
-                  className="w-full h-10 pl-9 pr-8 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399] transition-colors"
-                />
-                {inboxSearch && (
+            {/* Underline Tabs */}
+            <div className="flex items-center border-b border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] px-2 shrink-0">
+              {(
+                [
+                  { id: 'all', label: 'All', count: counts.all },
+                  { id: 'posts', label: 'My Requests', count: counts.posts },
+                  { id: 'applied', label: 'Applied', count: counts.applied },
+                ] as const
+              ).map((tab) => {
+                const selected = inboxFilter === tab.id;
+                return (
                   <button
+                    key={tab.id}
                     type="button"
-                    onClick={() => setInboxSearch('')}
-                    aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] cursor-pointer"
+                    onClick={() => setInboxFilter(tab.id)}
+                    className={`relative px-3 py-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      selected
+                        ? 'text-[#064E3B] dark:text-[#ECFDF5]'
+                        : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#1F2937] dark:hover:text-[#ECFDF5]'
+                    }`}
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                    <span className="font-mono text-[10px] opacity-65 tabular-nums">{tab.count}</span>
+                    {selected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-2 bottom-0 h-0.5 bg-[#087F5B] dark:bg-[#34D399]"
+                      />
+                    )}
                   </button>
-                )}
-              </div>
-
-              {/* Filter Segment */}
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#EEF3EF] dark:bg-[#162924]">
-                {(
-                  [
-                    { id: 'all', label: 'All', count: counts.all },
-                    { id: 'posts', label: 'My Posts', count: counts.posts },
-                    { id: 'applied', label: 'Applied', count: counts.applied },
-                  ] as const
-                ).map((tab) => {
-                  const selected = inboxFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setInboxFilter(tab.id)}
-                      className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                        selected
-                          ? 'bg-white dark:bg-[#1F3A32] text-[#064E3B] dark:text-[#ECFDF5] shadow-xs'
-                          : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      <span className="text-[10px] opacity-70 tabular-nums">{tab.count}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                );
+              })}
             </div>
 
-            {/* Thread List Grouped by Request */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-4">
-              {postGroups.length === 0 ? (
-                <div className="py-12 px-4 text-center space-y-1.5">
-                  <p className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                    No matching chats
+            {/* Flat Hairline Thread Rows */}
+            <div className="flex-1 overflow-y-auto divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+              {filteredConversations.length === 0 ? (
+                <div className="py-12 px-5 text-center space-y-1">
+                  <p className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+                    No threads match
                   </p>
                   <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                    Try clearing your search or switching filters.
+                    Try a different keyword or tab.
                   </p>
                 </div>
               ) : (
-                postGroups.map((group) => (
-                  <div key={group.taskId} className="space-y-1.5">
-                    <div className="px-2 flex items-center justify-between gap-2">
-                      <Link
-                        to={`/tasks/${group.taskId}`}
-                        className="group/link inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#A7B9B0] hover:text-[#087F5B] dark:hover:text-[#34D399] min-w-0"
-                        title={group.taskTitle}
-                      >
-                        <span className="truncate">{group.taskTitle}</span>
-                        <ArrowUpRight className="w-3 h-3 shrink-0 opacity-60 group-hover/link:opacity-100" />
-                      </Link>
-                      <span className="text-[10px] font-medium text-[#64748B]/80 dark:text-[#A7B9B0]/70 shrink-0">
-                        {group.isRequesterPost ? 'Seeker' : 'Provider'}
-                      </span>
-                    </div>
+                filteredConversations.map((conv) => {
+                  const otherId = conv.participantIds.find((id) => id !== firebaseUser.uid) || '';
+                  const otherName = conv.participantNames?.[otherId] || 'Nirvor User';
+                  const isRequester = conv.customerId === firebaseUser.uid;
+                  const active = conv.id === activeConvId;
+                  const isBlocked = Boolean(otherId && blockedIds.has(otherId));
 
-                    <div className="space-y-1">
-                      {group.threads.map((conv) => {
-                        const otherId =
-                          conv.participantIds.find((id) => id !== firebaseUser.uid) || '';
-                        const otherName = conv.participantNames?.[otherId] || 'Nirvor User';
-                        const active = conv.id === activeConvId;
-                        const isBlocked = Boolean(otherId && blockedIds.has(otherId));
-                        return (
-                          <button
-                            key={conv.id}
-                            type="button"
-                            onClick={() => setSearchParams({ conv: conv.id })}
-                            className={`relative w-full text-left px-3 py-2.5 rounded-2xl transition-all cursor-pointer flex items-center gap-3 ${
-                              active
-                                ? 'bg-[#D1FAE5]/70 dark:bg-[#064E3B]/85 shadow-[inset_0_0_0_1px_rgba(28,118,87,0.22)] dark:shadow-[inset_0_0_0_1px_rgba(94,194,155,0.25)]'
-                                : 'hover:bg-[#F1F5F2] dark:hover:bg-[#172B25]'
-                            }`}
-                          >
-                            {active && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[#087F5B] dark:bg-[#34D399]"
-                              />
-                            )}
-                            <UserAvatar name={otherName} seed={otherId} size="md" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <span
-                                  className={`text-sm truncate flex items-center gap-1.5 ${
-                                    active
-                                      ? 'font-bold text-[#064E3B] dark:text-[#ECFDF5]'
-                                      : 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]'
-                                  }`}
-                                >
-                                  <span className="truncate">{otherName}</span>
-                                  {isBlocked && (
-                                    <Ban className="w-3 h-3 text-red-500 shrink-0" aria-label="Blocked" />
-                                  )}
-                                </span>
-                                <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0] shrink-0 tabular-nums">
-                                  {formatListTime(conv.lastMessageAt)}
-                                </span>
-                              </div>
-                              <p
-                                className={`text-xs truncate mt-0.5 ${
-                                  active
-                                    ? 'text-[#064E3B]/80 dark:text-[#D1FAE5]/85 font-medium'
-                                    : 'text-[#64748B] dark:text-[#A7B9B0]'
-                                }`}
-                              >
-                                {conv.lastMessage || 'No messages yet'}
-                              </p>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))
+                  return (
+                    <button
+                      key={conv.id}
+                      type="button"
+                      onClick={() => setSearchParams({ conv: conv.id })}
+                      className={`relative w-full text-left px-4 py-3.5 transition-colors cursor-pointer block ${
+                        active
+                          ? 'bg-white dark:bg-[#1C2C26]'
+                          : 'hover:bg-white/70 dark:hover:bg-[#1C2C26]/60'
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 inset-y-0 w-[3px] bg-[#087F5B] dark:bg-[#34D399]"
+                        />
+                      )}
+                      <div className="flex items-start justify-between gap-2">
+                        <span
+                          className={`text-sm leading-snug truncate ${
+                            active
+                              ? 'font-bold text-[#064E3B] dark:text-[#ECFDF5]'
+                              : 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]'
+                          }`}
+                        >
+                          {conv.taskTitle || 'Untitled Request'}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#64748B] dark:text-[#A7B9B0] shrink-0 tabular-nums mt-0.5">
+                          {formatCompactDate(conv.lastMessageAt)}
+                        </span>
+                      </div>
+
+                      <div className="mt-1 flex items-center gap-1.5 text-xs text-[#087F5B] dark:text-[#34D399] font-medium">
+                        <span className="truncate">{otherName}</span>
+                        <span className="text-[#64748B] dark:text-[#A7B9B0] font-normal">
+                          · {isRequester ? 'Provider' : 'Seeker'}
+                        </span>
+                        {isBlocked && (
+                          <Ban className="w-3 h-3 text-red-500 shrink-0 ml-auto" aria-label="Blocked" />
+                        )}
+                      </div>
+
+                      <p className="mt-1 text-xs text-[#64748B] dark:text-[#A7B9B0] truncate">
+                        {conv.lastMessage || 'No messages yet'}
+                      </p>
+                    </button>
+                  );
+                })
               )}
             </div>
           </aside>
 
-          {/* RIGHT: MODERN ACTIVE CHAT PANE */}
+          {/* RIGHT: DOCUMENT / FEED-STYLE WORK THREAD */}
           <section
-            className={`lg:col-span-8 xl:col-span-8 flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] min-h-0 relative ${
-              mobileShowChat ? 'flex' : 'hidden lg:flex'
+            className={`lg:col-span-8 flex flex-col min-h-0 relative bg-white dark:bg-[#1C2C26] ${
+              mobileShowThread ? 'flex' : 'hidden lg:flex'
             }`}
           >
             {activeConv ? (
               <>
-                {/* Elevated Chat Header */}
-                <header className="px-4 sm:px-6 py-3.5 bg-white/95 dark:bg-[#1C2C26]/95 backdrop-blur-sm border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between gap-3 shrink-0 z-10">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => setSearchParams({})}
-                      aria-label="Back to conversations"
-                      className="lg:hidden w-9 h-9 -ml-1 rounded-xl inline-flex items-center justify-center text-[#064E3B] dark:text-[#ECFDF5] hover:bg-[#EEF3EF] dark:hover:bg-[#243831] cursor-pointer shrink-0"
-                    >
-                      <ArrowLeft className="w-4.5 h-4.5" />
-                    </button>
-                    <UserAvatar name={activeOtherName} seed={activeOtherId} size="md" />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <h2 className="text-sm sm:text-base font-bold text-[#064E3B] dark:text-[#ECFDF5] truncate">
-                          {activeOtherName}
-                        </h2>
-                        <span className="hidden sm:inline text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0]">
-                          · {activeIsRequester ? 'Provider' : 'Seeker'}
-                        </span>
-                      </div>
-                      <Link
-                        to={`/tasks/${activeConv.taskId}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#087F5B] dark:text-[#34D399] hover:underline max-w-full"
-                      >
-                        <span className="truncate">{activeConv.taskTitle}</span>
-                        <ArrowUpRight className="w-3 h-3 shrink-0" />
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => void handleSharePhone()}
-                      disabled={sending || activeOtherBlocked}
-                      title="Share your phone number privately"
-                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] text-xs font-semibold text-[#064E3B] dark:text-[#D1FAE5] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:text-[#087F5B] dark:hover:text-[#34D399] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Share Phone</span>
-                    </button>
-                    {activeOtherId && (
+                {/* Structured Work-Order Header */}
+                <header className="px-4 sm:px-6 py-4 border-b border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] shrink-0 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5 min-w-0">
                       <button
                         type="button"
-                        onClick={() => void handleToggleBlock()}
-                        title={activeOtherBlocked ? 'Unblock user' : 'Block user'}
-                        className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                          activeOtherBlocked
-                            ? 'border-[#087F5B] bg-[#D1FAE5]/60 text-[#064E3B] dark:border-[#34D399] dark:bg-[#064E3B] dark:text-[#ECFDF5]'
-                            : 'border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] hover:border-red-300 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400'
-                        }`}
+                        onClick={() => setSearchParams({})}
+                        aria-label="Back to thread list"
+                        className="lg:hidden mt-0.5 p-1.5 -ml-1.5 rounded-lg text-[#064E3B] dark:text-[#ECFDF5] hover:bg-[#F1F5F2] dark:hover:bg-[#243831] cursor-pointer shrink-0"
                       >
-                        <Ban className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">
-                          {activeOtherBlocked ? 'Unblock' : 'Block'}
-                        </span>
+                        <ArrowLeft className="w-4 h-4" />
                       </button>
-                    )}
+                      <div className="min-w-0">
+                        <Link
+                          to={`/tasks/${activeConv.taskId}`}
+                          className="group inline-flex items-center gap-1.5 text-base sm:text-lg font-bold text-[#064E3B] dark:text-[#ECFDF5] hover:text-[#087F5B] dark:hover:text-[#34D399] max-w-full"
+                        >
+                          <span className="truncate">{activeConv.taskTitle}</span>
+                          <ArrowUpRight className="w-4 h-4 shrink-0 opacity-60 group-hover:opacity-100" />
+                        </Link>
+                        <div className="text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span>
+                            With{' '}
+                            <strong className="font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+                              {activeOtherName}
+                            </strong>
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{activeIsRequester ? 'Provider' : 'Seeker'}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {messages.length} {messages.length === 1 ? 'entry' : 'entries'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleSharePhone()}
+                        disabled={sending || activeOtherBlocked}
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] text-xs font-medium text-[#1F2937] dark:text-[#ECFDF5] hover:border-[#087F5B] dark:hover:border-[#34D399] disabled:opacity-45 transition-colors cursor-pointer"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-[#087F5B] dark:text-[#34D399]" />
+                        <span className="hidden sm:inline">Share Phone</span>
+                      </button>
+                      {activeOtherId && (
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleBlock()}
+                          title={activeOtherBlocked ? 'Unblock user' : 'Block user'}
+                          className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                            activeOtherBlocked
+                              ? 'border-[#087F5B] bg-[#D1FAE5]/50 text-[#064E3B] dark:border-[#34D399] dark:bg-[#064E3B] dark:text-[#ECFDF5]'
+                              : 'border-[#E2E8E5] dark:border-[#344A40] text-[#64748B] dark:text-[#A7B9B0] hover:border-red-300 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400'
+                          }`}
+                        >
+                          <Ban className="w-3.5 h-3.5" />
+                          <span className="hidden sm:inline">
+                            {activeOtherBlocked ? 'Unblock' : 'Block'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </header>
 
-                {/* Scrollable Message Stream */}
+                {/* Flat Editorial Activity / Correspondence Feed */}
                 <div
                   ref={scrollContainerRef}
-                  onScroll={handleChatScroll}
-                  className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-1.5 [background-image:radial-gradient(rgba(28,118,87,0.09)_0.85px,transparent_0.85px)] dark:[background-image:radial-gradient(rgba(94,194,155,0.06)_0.85px,transparent_0.85px)] [background-size:22px_22px]"
+                  onScroll={handleFeedScroll}
+                  className="flex-1 overflow-y-auto px-4 sm:px-6 py-4"
                 >
                   {messages.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center py-10 space-y-4">
-                      <UserAvatar name={activeOtherName} seed={activeOtherId} size="lg" />
-                      <div className="space-y-1 max-w-sm">
+                    <div className="py-10 space-y-5 max-w-xl">
+                      <div className="space-y-1">
                         <h3 className="text-base font-bold text-[#064E3B] dark:text-[#ECFDF5]">
-                          Start chatting with {activeOtherName}
+                          Start this work thread
                         </h3>
-                        <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
-                          Discuss scope, timeline, and terms directly for{' '}
-                          <span className="font-medium text-[#064E3B] dark:text-[#D1FAE5]">
-                            {activeConv.taskTitle}
-                          </span>
-                          .
+                        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+                          Send the first update to {activeOtherName} to align on requirements,
+                          delivery schedule, and agreed compensation.
                         </p>
                       </div>
-                      <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg pt-1">
-                        {QUICK_STARTERS.map((starter) => (
+                      <div className="border-t border-[#E2E8E5] dark:border-[#344A40] divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+                        {STARTER_PROMPTS.map((prompt) => (
                           <button
-                            key={starter}
+                            key={prompt}
                             type="button"
                             onClick={() => {
-                              setDraft(starter);
+                              setDraft(prompt);
                               textareaRef.current?.focus();
                             }}
-                            className="px-3.5 py-2 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-xs font-medium text-[#064E3B] dark:text-[#D1FAE5] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#D1FAE5]/30 dark:hover:bg-[#064E3B]/50 transition-colors cursor-pointer"
+                            className="w-full py-3 text-left text-sm text-[#1F2937] dark:text-[#ECFDF5] hover:text-[#087F5B] dark:hover:text-[#34D399] flex items-center justify-between gap-3 cursor-pointer transition-colors"
                           >
-                            {starter}
+                            <span>{prompt}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-50" />
                           </button>
                         ))}
                       </div>
                     </div>
                   ) : (
-                    messages.map((msg, idx) => {
-                      const mine = msg.senderId === firebaseUser.uid;
-                      const prev = messages[idx - 1];
-                      const next = messages[idx + 1];
+                    <div>
+                      {messages.map((msg, idx) => {
+                        const mine = msg.senderId === firebaseUser.uid;
+                        const prev = messages[idx - 1];
+                        const curDate = toDateObj(msg.createdAt);
+                        const prevDate = prev ? toDateObj(prev.createdAt) : null;
+                        const showDayHeading =
+                          idx === 0 || (curDate && (!prevDate || !isSameDay(curDate, prevDate)));
 
-                      const curDate = toDateObj(msg.createdAt);
-                      const prevDate = prev ? toDateObj(prev.createdAt) : null;
-                      const showDayDivider =
-                        idx === 0 ||
-                        (curDate && (!prevDate || !isSameDay(curDate, prevDate)));
+                        const extractedPhone =
+                          msg.sharedPhone ||
+                          (msg.text.startsWith('Shared phone number: ')
+                            ? msg.text.replace('Shared phone number: ', '').trim()
+                            : '');
 
-                      const sameAsPrev =
-                        !showDayDivider && Boolean(prev && prev.senderId === msg.senderId);
-                      const nextDate = next ? toDateObj(next.createdAt) : null;
-                      const nextBreaksDay =
-                        Boolean(next && curDate && nextDate && !isSameDay(curDate, nextDate));
-                      const sameAsNext =
-                        !nextBreaksDay && Boolean(next && next.senderId === msg.senderId);
-
-                      const extractedPhone =
-                        msg.sharedPhone ||
-                        (msg.text.startsWith('Shared phone number: ')
-                          ? msg.text.replace('Shared phone number: ', '').trim()
-                          : '');
-
-                      const bubbleShape = mine
-                        ? `${sameAsPrev ? 'rounded-tr-md' : 'rounded-tr-2xl'} ${
-                            sameAsNext ? 'rounded-br-md' : 'rounded-br-sm'
-                          } rounded-l-2xl`
-                        : `${sameAsPrev ? 'rounded-tl-md' : 'rounded-tl-2xl'} ${
-                            sameAsNext ? 'rounded-bl-md' : 'rounded-bl-sm'
-                          } rounded-r-2xl`;
-
-                      return (
-                        <div key={msg.id}>
-                          {showDayDivider && (
-                            <div className="flex items-center justify-center my-4">
-                              <span className="px-3 py-1 rounded-full bg-white/90 dark:bg-[#1C2C26]/90 border border-[#E2E8E5] dark:border-[#344A40] text-[11px] font-semibold text-[#64748B] dark:text-[#A7B9B0] shadow-2xs">
-                                {formatDayLabel(msg.createdAt)}
-                              </span>
-                            </div>
-                          )}
-
-                          <div
-                            className={`flex items-end gap-2 ${
-                              mine ? 'justify-end' : 'justify-start'
-                            } ${sameAsPrev ? 'mt-0.5' : 'mt-3'}`}
-                          >
-                            {!mine && (
-                              <div className="w-7 shrink-0">
-                                {!sameAsNext && (
-                                  <UserAvatar
-                                    name={msg.senderName || activeOtherName}
-                                    seed={msg.senderId}
-                                    size="sm"
-                                  />
-                                )}
+                        return (
+                          <div key={msg.id}>
+                            {showDayHeading && (
+                              <div className="flex items-center gap-3 pt-5 pb-2.5 first:pt-1">
+                                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#64748B] dark:text-[#A7B9B0] shrink-0">
+                                  {formatDayHeading(msg.createdAt)}
+                                </span>
+                                <span
+                                  aria-hidden="true"
+                                  className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#344A40]"
+                                />
                               </div>
                             )}
 
-                            <div
-                              className={`flex flex-col max-w-[82%] sm:max-w-[70%] ${
-                                mine ? 'items-end' : 'items-start'
+                            <article
+                              className={`flex items-start gap-3 py-3.5 px-3 -mx-3 border-l-2 transition-colors ${
+                                mine
+                                  ? 'border-l-[#087F5B] dark:border-l-[#34D399] bg-[#F8FAF8]/80 dark:bg-[#16241F]/65'
+                                  : 'border-l-transparent hover:bg-[#F8FAF8]/60 dark:hover:bg-[#16241F]/40'
                               }`}
                             >
-                              {extractedPhone ? (
-                                <div
-                                  className={`${bubbleShape} px-4 py-3 shadow-xs border ${
-                                    mine
-                                      ? 'bg-[#064E3B] text-white border-[#064E3B] dark:bg-[#087F5B] dark:border-[#087F5B]'
-                                      : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-3">
-                                    <span
-                                      className={`w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0 ${
-                                        mine
-                                          ? 'bg-white/15 text-[#D1FAE5]'
-                                          : 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#34D399]'
-                                      }`}
-                                    >
-                                      <PhoneCall className="w-4 h-4" />
+                              <SquareMonogram
+                                name={msg.senderName || (mine ? 'You' : activeOtherName)}
+                                isSelf={mine}
+                              />
+
+                              <div className="flex-1 min-w-0 space-y-1">
+                                <div className="flex items-baseline gap-2 flex-wrap">
+                                  <span className="text-sm font-bold text-[#1F2937] dark:text-[#ECFDF5]">
+                                    {msg.senderName || (mine ? 'You' : activeOtherName)}
+                                  </span>
+                                  {mine && (
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#087F5B] dark:text-[#34D399]">
+                                      You
                                     </span>
-                                    <div className="min-w-0">
-                                      <div
-                                        className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${
-                                          mine ? 'text-[#D1FAE5]/85' : 'text-[#64748B] dark:text-[#A7B9B0]'
-                                        }`}
-                                      >
-                                        Shared contact
-                                      </div>
+                                  )}
+                                  <span className="text-[11px] font-mono text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
+                                    {formatEntryTime(msg.createdAt)}
+                                  </span>
+                                </div>
+
+                                {extractedPhone ? (
+                                  <div className="mt-1 inline-flex flex-wrap items-center gap-3 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] px-3.5 py-2.5">
+                                    <PhoneCall className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+                                    <div className="text-xs">
+                                      <span className="text-[#64748B] dark:text-[#A7B9B0] mr-2">
+                                        Phone contact:
+                                      </span>
                                       <a
                                         href={`tel:${extractedPhone}`}
-                                        className="text-sm font-mono font-bold hover:underline tabular-nums"
+                                        className="font-mono font-bold text-sm text-[#064E3B] dark:text-[#ECFDF5] hover:underline tabular-nums"
                                       >
                                         {extractedPhone}
                                       </a>
@@ -916,69 +804,55 @@ export function MessagesPage() {
                                     <button
                                       type="button"
                                       onClick={() => handleCopyPhone(msg.id, extractedPhone)}
-                                      aria-label="Copy phone number"
-                                      className={`ml-1 w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer ${
-                                        mine
-                                          ? 'hover:bg-white/15 text-[#D1FAE5]'
-                                          : 'hover:bg-[#EEF3EF] dark:hover:bg-[#243831] text-[#64748B] dark:text-[#A7B9B0]'
-                                      }`}
+                                      className="inline-flex items-center gap-1 text-xs font-medium text-[#087F5B] dark:text-[#34D399] hover:underline cursor-pointer"
                                     >
                                       {copiedPhoneId === msg.id ? (
-                                        <Check className="w-3.5 h-3.5" />
+                                        <>
+                                          <Check className="w-3.5 h-3.5" />
+                                          <span>Copied</span>
+                                        </>
                                       ) : (
-                                        <Copy className="w-3.5 h-3.5" />
+                                        <>
+                                          <Copy className="w-3.5 h-3.5" />
+                                          <span>Copy</span>
+                                        </>
                                       )}
                                     </button>
                                   </div>
-                                </div>
-                              ) : (
-                                <div
-                                  className={`${bubbleShape} px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-2xs ${
-                                    mine
-                                      ? 'bg-gradient-to-br from-[#064E3B] to-[#087F5B] text-white'
-                                      : 'bg-white text-[#1F2937] border border-[#E2E8E5]/80 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
-                                  }`}
-                                >
-                                  {msg.text}
-                                </div>
-                              )}
-
-                              {!sameAsNext && (
-                                <span className="text-[10px] font-medium text-[#64748B]/85 dark:text-[#A7B9B0]/80 mt-1 px-1 tabular-nums">
-                                  {formatBubbleTime(msg.createdAt)}
-                                </span>
-                              )}
-                            </div>
+                                ) : (
+                                  <p className="text-sm text-[#1F2937] dark:text-[#ECFDF5]/95 leading-relaxed whitespace-pre-wrap break-words">
+                                    {msg.text}
+                                  </p>
+                                )}
+                              </div>
+                            </article>
                           </div>
-                        </div>
-                      );
-                    })
+                        );
+                      })}
+                      <div ref={endRef} />
+                    </div>
                   )}
-                  <div ref={endRef} />
                 </div>
 
-                {/* Floating Scroll-to-Bottom Button */}
                 {showScrollDown && (
                   <button
                     type="button"
-                    onClick={scrollToBottom}
-                    aria-label="Scroll to latest message"
-                    className="absolute right-5 bottom-24 w-9 h-9 rounded-full bg-white dark:bg-[#243831] border border-[#E2E8E5] dark:border-[#344A40] text-[#064E3B] dark:text-[#ECFDF5] shadow-md hover:border-[#087F5B] dark:hover:border-[#34D399] flex items-center justify-center transition-all cursor-pointer z-10"
+                    onClick={() => endRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                    aria-label="Jump to latest reply"
+                    className="absolute right-6 bottom-36 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5] shadow-sm hover:border-[#087F5B] cursor-pointer z-10"
                   >
-                    <ArrowDown className="w-4 h-4" />
+                    <ArrowDown className="w-3.5 h-3.5" />
+                    <span>Latest</span>
                   </button>
                 )}
 
-                {/* Modern Composer Bar */}
+                {/* Ticket / Workroom Style Reply Box */}
                 {activeOtherBlocked ? (
-                  <div className="px-4 sm:px-6 py-4 border-t border-[#E2E8E5] dark:border-[#344A40] bg-red-50/90 dark:bg-[#2E1A1A] flex items-center justify-between gap-3 shrink-0">
-                    <div className="flex items-center gap-2.5 text-xs sm:text-sm text-red-700 dark:text-red-300">
-                      <Ban className="w-4 h-4 shrink-0" />
-                      <span>
-                        You blocked <strong>{activeOtherName}</strong>. Unblock to continue this
-                        conversation.
-                      </span>
-                    </div>
+                  <div className="px-4 sm:px-6 py-4 border-t border-[#E2E8E5] dark:border-[#344A40] bg-red-50 dark:bg-[#2E1A1A] flex items-center justify-between gap-3 shrink-0">
+                    <span className="text-xs sm:text-sm text-red-700 dark:text-red-300">
+                      You have blocked <strong>{activeOtherName}</strong>. Unblock them to post
+                      replies in this thread.
+                    </span>
                     <Button
                       type="button"
                       variant="secondary"
@@ -991,64 +865,57 @@ export function MessagesPage() {
                 ) : (
                   <form
                     onSubmit={handleSend}
-                    className="p-3 sm:p-4 bg-white dark:bg-[#1C2C26] border-t border-[#E2E8E5] dark:border-[#344A40] shrink-0"
+                    className="p-4 sm:px-6 border-t border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] shrink-0"
                   >
-                    <div className="flex items-end gap-2 rounded-2xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] px-2.5 py-2 focus-within:border-[#087F5B] dark:focus-within:border-[#34D399] focus-within:bg-white dark:focus-within:bg-[#0F1A16] focus-within:shadow-[0_0_0_3px_rgba(28,118,87,0.08)] transition-all">
-                      <button
-                        type="button"
-                        onClick={() => void handleSharePhone()}
-                        disabled={sending}
-                        title="Share phone number"
-                        aria-label="Share phone number"
-                        className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#64748B] dark:text-[#A7B9B0] hover:text-[#087F5B] dark:hover:text-[#34D399] hover:bg-[#D1FAE5]/50 dark:hover:bg-[#064E3B] disabled:opacity-40 transition-colors cursor-pointer shrink-0"
-                      >
-                        <Phone className="w-4 h-4" />
-                      </button>
-
+                    <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] overflow-hidden focus-within:border-[#087F5B] dark:focus-within:border-[#34D399] transition-colors">
                       <textarea
                         ref={textareaRef}
-                        rows={1}
+                        rows={2}
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}
                         onKeyDown={handleComposerKeyDown}
-                        placeholder={`Message ${activeOtherName}...`}
+                        placeholder={`Write a reply to ${activeOtherName}...`}
                         maxLength={2000}
-                        className="flex-1 min-w-0 max-h-32 resize-none bg-transparent py-2 px-1 text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none leading-relaxed"
+                        className="w-full max-h-36 resize-none bg-transparent px-4 pt-3 pb-2 text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none leading-relaxed"
                       />
-
-                      <button
-                        type="submit"
-                        disabled={sending || !draft.trim()}
-                        aria-label="Send message"
-                        className="w-9 h-9 rounded-xl inline-flex items-center justify-center bg-[#064E3B] hover:bg-[#087F5B] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#0F1A16] disabled:opacity-35 disabled:hover:bg-[#064E3B] dark:disabled:hover:bg-[#10B981] disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
-                      >
-                        <Send className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between px-2 pt-1.5 text-[10px] text-[#64748B]/75 dark:text-[#A7B9B0]/70">
-                      <span>Enter to send · Shift + Enter for new line</span>
-                      {draft.length > 1600 && (
-                        <span className="tabular-nums font-medium">{draft.length}/2000</span>
-                      )}
+                      <div className="px-3 py-2 border-t border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8]/60 dark:bg-[#16241F]/60 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => void handleSharePhone()}
+                            disabled={sending}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] dark:text-[#A7B9B0] hover:text-[#087F5B] dark:hover:text-[#34D399] disabled:opacity-45 cursor-pointer"
+                          >
+                            <Phone className="w-3.5 h-3.5" />
+                            <span>Attach phone</span>
+                          </button>
+                          <span className="hidden sm:inline text-[11px] text-[#64748B]/80 dark:text-[#A7B9B0]/70">
+                            Enter to send · Shift+Enter newline
+                          </span>
+                          {draft.length > 1600 && (
+                            <span className="text-[11px] font-mono text-[#64748B] tabular-nums">
+                              {draft.length}/2000
+                            </span>
+                          )}
+                        </div>
+                        <Button type="submit" size="sm" disabled={sending || !draft.trim()}>
+                          <span>{sending ? 'Sending…' : 'Send Reply'}</span>
+                          <Send className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
                     </div>
                   </form>
                 )}
               </>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center">
-                  <MessageSquare className="w-6 h-6" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#064E3B] dark:text-[#ECFDF5]">
-                    Select a conversation
-                  </h3>
-                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] max-w-xs">
-                    Pick any thread from the left to read messages, coordinate work, or share your
-                    contact number.
-                  </p>
-                </div>
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
+                <FileText className="w-8 h-8 text-[#64748B]/50 dark:text-[#A7B9B0]/50" />
+                <p className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+                  Select a thread from the left
+                </p>
+                <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] max-w-xs">
+                  Open any service request to review correspondence and send replies.
+                </p>
               </div>
             )}
           </section>
