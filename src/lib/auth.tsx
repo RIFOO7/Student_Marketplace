@@ -24,6 +24,7 @@ import {
   isValidUsernameHandle,
   normalizeUsername,
 } from './constants';
+import { updateUserPresence } from './firestore-api';
 import type {
   AdminRecord,
   PlatformSettings,
@@ -221,6 +222,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return unsub;
   }, [authReady, firebaseUser?.uid]);
 
+  // Lightweight user presence heartbeat (active now / last active)
+  const hasProfile = Boolean(profile);
+  useEffect(() => {
+    if (!authReady || !profileLoaded || !firebaseUser?.uid || !hasProfile) return;
+    const uid = firebaseUser.uid;
+    let lastPingMs = 0;
+
+    const pingOnline = (force = false) => {
+      if (document.visibilityState !== 'visible' && !force) return;
+      const now = Date.now();
+      if (!force && now - lastPingMs < 60_000) return;
+      lastPingMs = now;
+      void updateUserPresence(uid, true);
+    };
+
+    pingOnline(true);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        pingOnline(false);
+      }
+    }, 120_000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        pingOnline(false);
+      }
+    };
+    const handlePageHide = () => {
+      void updateUserPresence(uid, false);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [authReady, profileLoaded, firebaseUser?.uid, hasProfile]);
+
   const openSignInModal = useCallback((redirectPath?: string) => {
     setSignInModalRedirect(redirectPath ?? null);
     setSignInModalOpen(true);
@@ -265,8 +306,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore storage errors
     }
+    if (firebaseUser?.uid && profile) {
+      await updateUserPresence(firebaseUser.uid, false);
+    }
     await signOut(auth);
-  }, []);
+  }, [firebaseUser?.uid, profile]);
 
   const refreshProfile = useCallback(async () => {
     if (firebaseUser) {

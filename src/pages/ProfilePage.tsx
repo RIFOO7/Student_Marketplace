@@ -22,6 +22,7 @@ import {
   unblockUser,
 } from '../lib/firestore-api';
 import { compressAvatarFile } from '../lib/profile-media';
+import { getPresenceInfo } from '../lib/presence';
 import { useAuth } from '../lib/auth';
 import { usePreferences } from '../lib/preferences';
 import type { AppNotification, PortfolioItem, ReviewItem, UserProfile } from '../types/domain';
@@ -122,7 +123,11 @@ export function ProfilePage() {
         if (active) setReviews(revList);
         if (isOwn && firebaseUser?.uid) {
           const notifs = await fetchNotifications(firebaseUser.uid);
-          if (active) setNotifications(notifs.filter((n) => n.type !== 'message'));
+          const nonMessage = notifs.filter((n) => n.type !== 'message');
+          if (active) setNotifications(nonMessage);
+          if (nonMessage.some((n) => !n.read)) {
+            void markAllNotificationsRead(firebaseUser.uid);
+          }
         } else if (!isOwn && firebaseUser?.uid && userId) {
           const blockedIds = await fetchBlockedUserIds(firebaseUser.uid);
           if (active) setIsBlocked(blockedIds.includes(userId));
@@ -453,6 +458,19 @@ export function ProfilePage() {
         <div className="flex items-center gap-4">
           <div className="relative shrink-0">
             <Avatar src={isOwn ? photoURL : shown.photoURL} name={shown.displayName} size="lg" />
+            {(() => {
+              const pInfo = getPresenceInfo(shown);
+              if (!pInfo.label || isOwn) return null;
+              return (
+                <span
+                  title={pInfo.label}
+                  aria-label={pInfo.label}
+                  className={`absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-[#1C2C26] ${
+                    pInfo.isActive ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                  }`}
+                />
+              );
+            })()}
             {isOwn && (
               <>
                 <input
@@ -493,6 +511,28 @@ export function ProfilePage() {
             <div className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
               {shown.department} · {shown.semester}
             </div>
+            {(() => {
+              const pInfo = getPresenceInfo(shown);
+              if (!pInfo.label) return null;
+              return (
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium">
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      pInfo.isActive ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                    }`}
+                  />
+                  <span
+                    className={
+                      pInfo.isActive
+                        ? 'text-[#087F5B] dark:text-[#34D399]'
+                        : 'text-[#64748B] dark:text-[#A7B9B0]'
+                    }
+                  >
+                    {pInfo.label}
+                  </span>
+                </div>
+              );
+            })()}
             <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
               <RatingInline avg={shown.ratingAvg} count={shown.ratingCount} />
               <span>·</span>

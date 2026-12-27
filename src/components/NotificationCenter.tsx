@@ -354,7 +354,11 @@ export function NotificationBellPopover() {
     setLoading(true);
     try {
       const list = await fetchNotifications(firebaseUser.uid);
-      setItems(list.filter((n) => n.type !== 'message'));
+      const nonMessage = list.filter((n) => n.type !== 'message');
+      setItems(nonMessage);
+      if (nonMessage.some((n) => !n.read)) {
+        void markAllNotificationsRead(firebaseUser.uid);
+      }
     } finally {
       setLoading(false);
     }

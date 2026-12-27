@@ -847,6 +847,8 @@ export async function sendChatMessage(input: {
     batch.update(doc(db, 'conversations', conversation.id), {
       lastMessage: input.text.trim().slice(0, 120),
       lastMessageAt: serverTimestamp(),
+      lastSenderId: senderId,
+      [`lastReadAt.${senderId}`]: serverTimestamp(),
     });
     if (recipientId) {
       batch.set(doc(collection(db, 'notifications')), {
@@ -862,6 +864,27 @@ export async function sendChatMessage(input: {
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `conversations/${conversation.id}/messages`);
+  }
+}
+
+export async function markConversationRead(convId: string, userId: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'conversations', convId), {
+      [`lastReadAt.${userId}`]: serverTimestamp(),
+    });
+  } catch {
+    // ignore if rules haven't been published yet or offline
+  }
+}
+
+export async function updateUserPresence(userId: string, isOnline: boolean): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'users', userId), {
+      isOnline,
+      lastActiveAt: serverTimestamp(),
+    });
+  } catch {
+    // ignore if rules haven't been published yet or offline
   }
 }
 

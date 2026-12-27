@@ -119,7 +119,9 @@ service cloud.firestore {
         && (!('experience' in data) || isStr(data.experience, 0, 1000))
         && (!('photoURL' in data) || isValidPhotoURL(data.photoURL))
         && (!('skills' in data) || isBoundedList(data.skills, 20))
-        && (!('portfolio' in data) || isBoundedList(data.portfolio, 10));
+        && (!('portfolio' in data) || isBoundedList(data.portfolio, 10))
+        && (!('isOnline' in data) || data.isOnline is bool)
+        && (!('lastActiveAt' in data) || data.lastActiveAt is timestamp);
     }
 
     match /users/{userId} {
@@ -147,8 +149,9 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'username', 'hideRealName', 'photoURL', 'department', 'semester', 'bio',
             'skills', 'experience', 'portfolio', 'onboardingCompleted',
-            'postedTasksCount', 'completedTasksCount', 'updatedAt'
+            'postedTasksCount', 'completedTasksCount', 'isOnline', 'lastActiveAt', 'updatedAt'
           ])
+          && (!incoming().diff(existing()).affectedKeys().hasAny(['lastActiveAt']) || incoming().lastActiveAt == request.time)
         ) ||
         (
           isVerified()
@@ -467,7 +470,23 @@ service cloud.firestore {
         && data.participantIds is list && data.participantIds.size() == 2
         && isStr(data.customerId, 1, 128)
         && isStr(data.workerId, 1, 128)
-        && (!('lastMessage' in data) || isStr(data.lastMessage, 0, 500));
+        && (!('lastMessage' in data) || isStr(data.lastMessage, 0, 500))
+        && (!('lastSenderId' in data) || isStr(data.lastSenderId, 1, 128))
+        && (!('lastReadAt' in data) || (data.lastReadAt is map && data.lastReadAt.size() <= 2));
+    }
+
+    function isOwnLastReadUpdate(inc, ex, uid) {
+      return !inc.diff(ex).affectedKeys().hasAny(['lastReadAt'])
+        || (
+          inc.lastReadAt is map
+          && inc.lastReadAt.size() <= 2
+          && (
+            !('lastReadAt' in ex)
+              ? inc.lastReadAt.keys().hasOnly([uid])
+              : inc.lastReadAt.diff(ex.lastReadAt).affectedKeys().hasOnly([uid])
+          )
+          && inc.lastReadAt[uid] == request.time
+        );
     }
 
     match /conversations/{convId} {
@@ -478,8 +497,14 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.assignedWorkerId == incoming().workerId
         && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.customerId == incoming().customerId;
       allow update: if isValidId(convId) && isVerified() && isValidConversation(incoming())
-        && (isAdmin() || request.auth.uid in existing().participantIds)
-        && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt']);
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt'])) ||
+          (
+            request.auth.uid in existing().participantIds
+            && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt'])
+            && isOwnLastReadUpdate(incoming(), existing(), request.auth.uid)
+          )
+        );
       allow delete: if false;
 
       match /messages/{msgId} {

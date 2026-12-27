@@ -67,6 +67,8 @@ export interface UserProfile {
   isIdVerified: boolean;
   isSuspended: boolean;
   suspensionReason?: string;
+  isOnline?: boolean;
+  lastActiveAt?: unknown;
   onboardingCompleted: boolean;
   createdAt: unknown;
   updatedAt: unknown;
@@ -200,6 +202,8 @@ export interface Conversation {
   workerId: string;
   lastMessage: string;
   lastMessageAt: unknown;
+  lastSenderId?: string;
+  lastReadAt?: Record<string, unknown>;
   createdAt: unknown;
 }
 
