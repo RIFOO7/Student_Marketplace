@@ -6,20 +6,27 @@ export type ActiveRole = 'requester' | 'solver';
 interface Dictionary {
   brand: string;
   tagline: string;
+  supportingMessage: string;
+  navHome: string;
   navExplore: string;
+  navHowItWorks: string;
+  navBecomeProvider: string;
+  navAbout: string;
   navCategories: string;
   navMyTasks: string;
   navMessages: string;
-  navWallet: string;
   navProfile: string;
   navAdmin: string;
   postTask: string;
   signIn: string;
+  getStarted: string;
   signOut: string;
+  heroEyebrow: string;
   heroTitle: string;
   heroLead: string;
   heroSearchPlaceholder: string;
   exploreTasks: string;
+  offerService: string;
   recommendedTitle: string;
   recommendedSubtitle: string;
   recentTitle: string;
@@ -31,18 +38,13 @@ interface Dictionary {
   location: string;
   applicants: string;
   applyNow: string;
-  postingFee: string;
-  applicationFee: string;
-  tokenRate: string;
   noTasksTitle: string;
   noTasksDesc: string;
-  ownDeptPriority: string;
-  otherDeptsAfter: string;
-  welcomeReward: string;
-  walletTitle: string;
-  buyTokens: string;
   directPayNotice: string;
   footerAbout: string;
+  footerExplore: string;
+  footerBecomeProvider: string;
+  footerFaq: string;
   footerHelp: string;
   footerGuidelines: string;
   footerTerms: string;
@@ -66,24 +68,8 @@ interface Dictionary {
   liveDelivery: string;
   startSharing: string;
   stopSharing: string;
-  emailAddress: string;
-  sendOtp: string;
-  sendingOtp: string;
-  otpCodeLabel: string;
-  verifyOtp: string;
-  verifyingOtp: string;
-  resendOtp: string;
-  changeEmail: string;
   continueWithGoogle: string;
   orDivider: string;
-  otpSentNote: string;
-  sendSignInLink: string;
-  sendingSignInLink: string;
-  linkSentTitle: string;
-  linkSentDesc: string;
-  resendLink: string;
-  confirmEmailTitle: string;
-  finishSignIn: string;
   viewAsGuest: string;
   guestDesc: string;
   guestBanner: string;
@@ -92,175 +78,149 @@ interface Dictionary {
 
 const EN: Dictionary = {
   brand: 'NIRVOR',
-  tagline: 'Your Work. Someone You Can Trust.',
-  navExplore: 'Explore',
+  tagline: 'Find Help. Offer Skills. Get Things Done.',
+  supportingMessage: 'Whatever you need or whatever you can offer, find your opportunity on Nirvor.',
+  navHome: 'Home',
+  navExplore: 'Explore Services',
+  navHowItWorks: 'How It Works',
+  navBecomeProvider: 'Become a Provider',
+  navAbout: 'About Us',
   navCategories: 'Categories',
-  navMyTasks: 'My Tasks',
+  navMyTasks: 'My Activity',
   navMessages: 'Messages',
-  navWallet: 'Wallet',
   navProfile: 'Profile',
   navAdmin: 'Admin',
-  postTask: 'Post a Task',
-  signIn: 'Sign in',
+  postTask: 'Post a Request',
+  signIn: 'Log In',
+  getStarted: 'Get Started',
   signOut: 'Log out',
-  heroTitle: 'Make work happen.',
-  heroLead: 'Tasks & campus gigs for SEU students.',
-  heroSearchPlaceholder: 'Search tasks...',
-  exploreTasks: 'Explore',
-  recommendedTitle: 'Open tasks',
-  recommendedSubtitle: 'Your department shows first.',
+  heroEyebrow: 'YOUR EVERYDAY SERVICE MARKETPLACE',
+  heroTitle: 'Find Help. Offer Skills. Get Things Done.',
+  heroLead:
+    'Need a service or have a skill to offer? Nirvor connects people who need help with people who can provide it. From everyday tasks to professional services, find opportunities in one place.',
+  heroSearchPlaceholder: 'Search services or requests...',
+  exploreTasks: 'Explore Services',
+  offerService: 'Offer a Service',
+  recommendedTitle: 'Open requests',
+  recommendedSubtitle: 'Browse what people need help with right now.',
   recentTitle: 'Recent',
-  howItWorks: 'How it works',
-  trustSafety: 'Safe & verified',
-  viewDetails: 'View',
+  howItWorks: 'How It Works',
+  trustSafety: 'Clear & accessible',
+  viewDetails: 'View details',
   budget: 'Budget',
   deadline: 'Deadline',
   location: 'Location',
-  applicants: 'applicants',
+  applicants: 'responses',
   applyNow: 'Apply',
-  postingFee: 'Posting fee (10%)',
-  applicationFee: 'Application fee (Free)',
-  tokenRate: '1 token = ৳1',
-  noTasksTitle: 'No tasks found',
-  noTasksDesc: 'Try a different filter or keyword.',
-  ownDeptPriority: 'Your department first',
-  otherDeptsAfter: 'Other departments below',
-  welcomeReward: '5 free tokens with university email',
-  walletTitle: 'Token Wallet',
-  buyTokens: 'Request Token Top-Up',
-  directPayNotice: 'Customers pay workers directly via Cash, bKash, or Nagad. Nirvor only manages platform tokens.',
-  footerAbout: 'About',
+  noTasksTitle: 'No services found',
+  noTasksDesc: 'Try a different keyword or filter to explore more opportunities.',
+  directPayNotice: 'Nirvor is free to use. Users agree on service compensation directly with each other.',
+  footerAbout: 'About Nirvor',
+  footerExplore: 'Explore Services',
+  footerBecomeProvider: 'Become a Provider',
+  footerFaq: 'FAQs',
   footerHelp: 'Help Center',
-  footerGuidelines: 'Guidelines',
-  footerTerms: 'Terms',
-  footerPrivacy: 'Privacy',
+  footerGuidelines: 'Community Guidelines',
+  footerTerms: 'Terms of Service',
+  footerPrivacy: 'Privacy Policy',
   footerContact: 'Contact',
-  roleRequester: 'Requester',
-  roleSolver: 'Solver',
-  loginAsRequester: 'Log in as Requester',
-  loginAsSolver: 'Log in as Solver',
-  requesterDesc: 'Post tasks & hire',
-  solverDesc: 'Find tasks & earn',
-  roleSwitchNote: 'One account — switch anytime.',
-  applyToSolve: 'Apply to solve',
-  chooseSolver: 'Choose solver',
+  roleRequester: 'Service Seeker',
+  roleSolver: 'Service Provider',
+  loginAsRequester: 'I need help',
+  loginAsSolver: 'I offer services',
+  requesterDesc: 'Post a request & connect with skilled people',
+  solverDesc: 'Discover opportunities & offer your skills',
+  roleSwitchNote: 'One account works for both seeking and offering services.',
+  applyToSolve: 'Apply for this request',
+  chooseSolver: 'Select provider',
   viewProfile: 'View profile',
   highestRated: 'Highest rated',
   mostCompleted: 'Most completed',
   newestFirst: 'Newest',
-  openToApply: 'Open to apply',
-  navDelivery: 'Delivery',
-  liveDelivery: 'Live Delivery',
+  openToApply: 'Open',
+  navDelivery: 'Tracking',
+  liveDelivery: 'Live Tracking',
   startSharing: 'Start live sharing',
   stopSharing: 'Stop sharing',
-  emailAddress: 'Gmail or university email',
-  sendOtp: 'Send OTP',
-  sendingOtp: 'Sending...',
-  otpCodeLabel: '6-digit verification code',
-  verifyOtp: 'Verify & sign in',
-  verifyingOtp: 'Verifying...',
-  resendOtp: 'Resend code',
-  changeEmail: 'Change email',
   continueWithGoogle: 'Continue with Google',
   orDivider: 'or',
-  otpSentNote: 'Code sent to',
-  sendSignInLink: 'Send sign-in link',
-  sendingSignInLink: 'Sending link...',
-  linkSentTitle: 'Check your email',
-  linkSentDesc: 'We sent a secure sign-in link to',
-  resendLink: 'Resend link',
-  confirmEmailTitle: 'Confirm your email',
-  finishSignIn: 'Finish signing in',
-  viewAsGuest: 'View as Guest',
-  guestDesc: 'Browse the full website in read-only mode',
-  guestBanner: 'Guest view — read-only preview. Sign in to post, apply, or save changes.',
+  viewAsGuest: 'Explore as Guest',
+  guestDesc: 'Browse services and opportunities without signing in',
+  guestBanner: 'Guest preview — browse freely. Sign in to post requests, apply, or message.',
   exitGuest: 'Exit guest',
 };
 
 const BN: Dictionary = {
   brand: 'নির্ভর',
-  tagline: 'আপনার কাজ। আপনার বিশ্বাসের মানুষ।',
-  navExplore: 'ঘুরে দেখুন',
+  tagline: 'সহায়তা খুঁজুন। দক্ষতা দিন। কাজ সম্পন্ন করুন।',
+  supportingMessage: 'আপনার যা প্রয়োজন বা আপনি যা দিতে পারেন, নির্ভর-এ আপনার সুযোগ খুঁজে নিন।',
+  navHome: 'হোম',
+  navExplore: 'সেবা দেখুন',
+  navHowItWorks: 'যেভাবে কাজ করে',
+  navBecomeProvider: 'প্রোভাইডার হন',
+  navAbout: 'আমাদের সম্পর্কে',
   navCategories: 'ক্যাটাগরি',
-  navMyTasks: 'আমার কাজ',
+  navMyTasks: 'আমার কার্যক্রম',
   navMessages: 'বার্তা',
-  navWallet: 'ওয়ালেট',
   navProfile: 'প্রোফাইল',
   navAdmin: 'অ্যাডমিন',
-  postTask: 'কাজ পোস্ট করুন',
+  postTask: 'অনুরোধ পোস্ট করুন',
   signIn: 'লগইন',
+  getStarted: 'শুরু করুন',
   signOut: 'লগআউট',
-  heroTitle: 'কাজ হোক সহজে।',
-  heroLead: 'SEU শিক্ষার্থীদের টাস্ক মার্কেটপ্লেস।',
-  heroSearchPlaceholder: 'কাজ খুঁজুন...',
-  exploreTasks: 'দেখুন',
-  recommendedTitle: 'চলমান কাজ',
-  recommendedSubtitle: 'আপনার বিভাগের কাজ আগে।',
+  heroEyebrow: 'আপনার দৈনন্দিন সার্ভিস মার্কেটপ্লেস',
+  heroTitle: 'সহায়তা খুঁজুন। দক্ষতা দিন। কাজ সম্পন্ন করুন।',
+  heroLead:
+    'কোনো সেবা দরকার নাকি আপনার কোনো দক্ষতা আছে? নির্ভর সাহায্যপ্রার্থী ও সেবাদানকারীদের এক জায়গায় সংযুক্ত করে। দৈনন্দিন কাজ থেকে পেশাদার সেবা — সব সুযোগ এক প্ল্যাটফর্মে।',
+  heroSearchPlaceholder: 'সেবা বা কাজের ধরন খুঁজুন...',
+  exploreTasks: 'সেবা দেখুন',
+  offerService: 'সেবা দিন',
+  recommendedTitle: 'উন্মুক্ত অনুরোধ',
+  recommendedSubtitle: 'মানুষ এখন যেসব কাজের জন্য সহায়তা চাইছেন।',
   recentTitle: 'সাম্প্রতিক',
   howItWorks: 'যেভাবে কাজ করে',
-  trustSafety: 'নিরাপদ ও যাচাইকৃত',
+  trustSafety: 'সহজ ও স্বচ্ছ',
   viewDetails: 'বিস্তারিত',
   budget: 'বাজেট',
-  deadline: 'সময়সীমা',
+  deadline: 'সময়সীমা',
   location: 'স্থান',
   applicants: 'আবেদনকারী',
   applyNow: 'আবেদন',
-  postingFee: 'পোস্টিং ফি (১০%)',
-  applicationFee: 'আবেদন ফি (ফ্রি)',
-  tokenRate: '১ টোকেন = ৳১',
-  noTasksTitle: 'কোনো কাজ পাওয়া যায়নি',
-  noTasksDesc: 'অন্য ফিল্টার দিয়ে চেষ্টা করুন।',
-  ownDeptPriority: 'আপনার বিভাগ আগে',
-  otherDeptsAfter: 'অন্য বিভাগ নিচে',
-  welcomeReward: 'বিশ্ববিদ্যালয় ইমেইলে ৫ ফ্রি টোকেন',
-  walletTitle: 'টোকেন ওয়ালেট',
-  buyTokens: 'টোকেন রিচার্জ অনুরোধ',
-  directPayNotice: 'কাজের পেমেন্ট সরাসরি ক্যাশ, বিকাশ বা নগদে হয়। নির্ভর শুধু প্ল্যাটফর্ম টোকেন পরিচালনা করে।',
-  footerAbout: 'আমাদের সম্পর্কে',
-  footerHelp: 'সহায়তা কেন্দ্র',
-  footerGuidelines: 'গাইডলাইন',
-  footerTerms: 'শর্তাবলী',
-  footerPrivacy: 'গোপনীয়তা',
+  noTasksTitle: 'কোনো সেবা পাওয়া যায়নি',
+  noTasksDesc: 'অন্য কীওয়ার্ড বা ফিল্টার দিয়ে চেষ্টা করুন।',
+  directPayNotice: 'নির্ভর ব্যবহার সম্পূর্ণ ফ্রি। কাজের পারিশ্রমিক ব্যবহারকারীরা নিজেরাই সরাসরি নির্ধারণ করেন।',
+  footerAbout: 'নির্ভর সম্পর্কে',
+  footerExplore: 'সেবা দেখুন',
+  footerBecomeProvider: 'প্রোভাইডার হন',
+  footerFaq: 'সাধারণ প্রশ্ন (FAQs)',
+  footerHelp: 'সহায়তা কেন্দ্র',
+  footerGuidelines: 'কমিউনিটি গাইডলাইন',
+  footerTerms: 'ব্যবহারের শর্তাবলী',
+  footerPrivacy: 'গোপনীয়তা নীতি',
   footerContact: 'যোগাযোগ',
-  roleRequester: 'রিকোয়েস্টার',
-  roleSolver: 'সলভার',
-  loginAsRequester: 'রিকোয়েস্টার হিসেবে লগইন',
-  loginAsSolver: 'সলভার হিসেবে লগইন',
-  requesterDesc: 'কাজ দিন ও খুঁজুন',
-  solverDesc: 'কাজ করুন ও আয়',
-  roleSwitchNote: 'একই অ্যাকাউন্টে যেকোনো সময় বদলান।',
-  applyToSolve: 'সমাধানের আবেদন',
-  chooseSolver: 'সলভার বেছে নিন',
+  roleRequester: 'সার্ভিস সিকার',
+  roleSolver: 'সার্ভিস প্রোভাইডার',
+  loginAsRequester: 'আমার সহায়তা দরকার',
+  loginAsSolver: 'আমি সেবা দিতে চাই',
+  requesterDesc: 'অনুরোধ পোস্ট করুন ও উপযুক্ত মানুষ খুঁজুন',
+  solverDesc: 'সুযোগ খুঁজুন ও আপনার দক্ষতা তুলে ধরুন',
+  roleSwitchNote: 'একই অ্যাকাউন্ট দিয়ে সেবা নেওয়া ও দেওয়া দুটোই করা যাবে।',
+  applyToSolve: 'কাজের জন্য আবেদন করুন',
+  chooseSolver: 'প্রোভাইডার বেছে নিন',
   viewProfile: 'প্রোফাইল দেখুন',
   highestRated: 'সর্বোচ্চ রেটিং',
-  mostCompleted: 'সবচেয়ে বেশি কাজ',
+  mostCompleted: 'সবচেয়ে বেশি সম্পন্ন',
   newestFirst: 'নতুন আগে',
-  openToApply: 'আবেদন খোলা',
-  navDelivery: 'ডেলিভারি',
-  liveDelivery: 'লাইভ ডেলিভারি',
+  openToApply: 'উন্মুক্ত',
+  navDelivery: 'ট্র্যাকিং',
+  liveDelivery: 'লাইভ ট্র্যাকিং',
   startSharing: 'লাইভ লোকেশন চালু',
-  stopSharing: 'শেয়ারিং বন্ধ',
-  emailAddress: 'জিমেইল বা বিশ্ববিদ্যালয় ইমেইল',
-  sendOtp: 'ওটিপি পাঠান',
-  sendingOtp: 'পাঠানো হচ্ছে...',
-  otpCodeLabel: '৬ সংখ্যার ভেরিফিকেশন কোড',
-  verifyOtp: 'যাচাই ও লগইন',
-  verifyingOtp: 'যাচাই হচ্ছে...',
-  resendOtp: 'আবার কোড পাঠান',
-  changeEmail: 'ইমেইল পরিবর্তন',
-  continueWithGoogle: 'গুগল দিয়ে চালিয়ে যান',
+  stopSharing: 'শেয়ারিং বন্ধ',
+  continueWithGoogle: 'গুগল দিয়ে চালিয়ে যান',
   orDivider: 'অথবা',
-  otpSentNote: 'কোড পাঠানো হয়েছে',
-  sendSignInLink: 'সাইন-ইন লিংক পাঠান',
-  sendingSignInLink: 'লিংক পাঠানো হচ্ছে...',
-  linkSentTitle: 'আপনার ইমেইল দেখুন',
-  linkSentDesc: 'আমরা একটি নিরাপদ সাইন-ইন লিংক পাঠিয়েছি',
-  resendLink: 'আবার লিংক পাঠান',
-  confirmEmailTitle: 'আপনার ইমেইল নিশ্চিত করুন',
-  finishSignIn: 'সাইন-ইন সম্পন্ন করুন',
   viewAsGuest: 'গেস্ট হিসেবে দেখুন',
-  guestDesc: 'লগইন ছাড়াই পুরো ওয়েবসাইট ঘুরে দেখুন',
-  guestBanner: 'গেস্ট ভিউ — শুধু দেখার জন্য। পোস্ট বা আবেদন করতে সাইন-ইন করুন।',
+  guestDesc: 'লগইন ছাড়াই সেবা ও সুযোগ ঘুরে দেখুন',
+  guestBanner: 'গেস্ট প্রিভিউ — পোস্ট, আবেদন বা মেসেজ করতে সাইন-ইন করুন।',
   exitGuest: 'বের হন',
 };
 

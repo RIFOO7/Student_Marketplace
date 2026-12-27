@@ -24,172 +24,154 @@ export function isValidUsernameHandle(raw: string): boolean {
   return USERNAME_REGEX.test(raw);
 }
 
-export const MEDIA_ASSETS = {
-  hero: '/src/assets/images/hero_campus_students_1798109855675.jpg',
-} as const;
-
-export const SEU_DEPARTMENTS = [
-  'Computer Science & Engineering (CSE)',
-  'Electrical & Electronic Engineering (EEE)',
-  'Civil Engineering (CE)',
-  'Textile Engineering',
-  'Architecture',
-  'Pharmacy',
-  'Business Administration (BBA)',
-  'Economics',
-  'Law (LLB)',
-  'English',
-  'Bangla',
-  'Islamic Studies',
+/**
+ * Primary areas of work / background shown on profiles & used for Firestore compatibility
+ * (stored in the existing `department` field so no existing records or rules break).
+ */
+export const USER_FIELDS = [
+  'General / Everyday Services',
+  'Design & Creative',
+  'Software & Technology',
+  'Education & Tutoring',
+  'Home Services & Repair',
+  'Delivery & Logistics',
+  'Photography & Events',
+  'Business & Admin Support',
+  'Writing & Translation',
+  'Student / Academic',
+  'Health & Personal Assistance',
+  'Other',
 ] as const;
 
-export const SEU_SEMESTERS = [
-  '1st Semester',
-  '2nd Semester',
-  '3rd Semester',
-  '4th Semester',
-  '5th Semester',
-  '6th Semester',
-  '7th Semester',
-  '8th Semester',
-  '9th Semester',
-  '10th Semester',
-  '11th Semester',
-  '12th Semester',
-  'Masters / Graduate',
+// Backwards-compatible alias for any existing references
+export const SEU_DEPARTMENTS = USER_FIELDS;
+
+export const EXPERIENCE_LEVELS = [
+  'New to Nirvor',
+  'Student / Part-time',
+  'Skilled Worker',
+  'Freelancer',
+  'Experienced Professional',
+  'Small Business / Team',
 ] as const;
 
-export const CAMPUS_LOCATIONS = [
-  'SEU Permanent Campus (Tejgaon)',
-  'Library Building',
-  'Main Academic Building',
-  'Cafeteria & Lounge',
-  'Tejgaon Link Road',
-  'Banani / Gulshan',
-  'Mohakhali',
-  'Farmgate / Panthapath',
+// Backwards-compatible alias for any existing references
+export const SEU_SEMESTERS = EXPERIENCE_LEVELS;
+
+export const SERVICE_LOCATIONS = [
   'Remote / Online',
+  'Dhaka — Gulshan / Banani',
+  'Dhaka — Dhanmondi / Lalmatia',
+  'Dhaka — Uttara',
+  'Dhaka — Mirpur',
+  'Dhaka — Tejgaon / Mohakhali',
+  'Dhaka — Farmgate / Panthapath',
+  'Dhaka — Badda / Rampura',
+  'Dhaka — Motijheel / Old Dhaka',
+  'Outside Dhaka / Nationwide',
+  'Flexible / To be discussed',
+] as const;
+
+export const CAMPUS_LOCATIONS = SERVICE_LOCATIONS;
+
+export const HERO_SEARCH_SUGGESTIONS = [
+  'Graphic Design',
+  'Home Repair',
+  'Tutoring',
+  'Delivery',
+  'Video Editing',
 ] as const;
 
 export const DEFAULT_CATEGORIES = [
   {
-    id: 'academic',
-    slug: 'academic',
-    nameEn: 'Academic',
-    nameBn: 'একাডেমিক',
-    description: 'Assignments & lab reports',
-    icon: 'BookOpen',
+    id: 'digital-creative',
+    slug: 'digital-creative',
+    nameEn: 'Digital & Creative',
+    nameBn: 'ডিজিটাল ও ক্রিয়েটিভ',
+    description: 'Design, video, web & content',
+    icon: 'PenTool',
     active: true,
     sortOrder: 1,
   },
   {
-    id: 'presentation',
-    slug: 'presentation',
-    nameEn: 'Presentation',
-    nameBn: 'প্রেজেন্টেশন',
-    description: 'Slides, decks & PowerPoint',
-    icon: 'Presentation',
+    id: 'education-learning',
+    slug: 'education-learning',
+    nameEn: 'Education & Learning',
+    nameBn: 'শিক্ষা ও টিউটরিং',
+    description: 'Tutoring, coaching & study help',
+    icon: 'GraduationCap',
     active: true,
     sortOrder: 2,
   },
   {
-    id: 'programming',
-    slug: 'programming',
-    nameEn: 'Programming',
-    nameBn: 'প্রোগ্রামিং',
-    description: 'Code, web & debugging',
-    icon: 'Code2',
+    id: 'delivery-errands',
+    slug: 'delivery-errands',
+    nameEn: 'Delivery & Errands',
+    nameBn: 'ডেলিভারি ও কেনাকাটা',
+    description: 'Pickups, parcels & everyday runs',
+    icon: 'Package',
     active: true,
     sortOrder: 3,
   },
   {
-    id: 'design',
-    slug: 'design',
-    nameEn: 'Design',
-    nameBn: 'ডিজাইন',
-    description: 'Posters, logos & UI',
-    icon: 'PenTool',
+    id: 'home-repair',
+    slug: 'home-repair',
+    nameEn: 'Home & Repair',
+    nameBn: 'বাসা ও মেরামত',
+    description: 'Assembly, maintenance & fixes',
+    icon: 'Wrench',
     active: true,
     sortOrder: 4,
   },
   {
-    id: 'writing',
-    slug: 'writing',
-    nameEn: 'Writing & Typing',
-    nameBn: 'লেখা ও টাইপিং',
-    description: 'Reports, notes & Word',
-    icon: 'FileText',
+    id: 'events-photography',
+    slug: 'events-photography',
+    nameEn: 'Events & Photography',
+    nameBn: 'ইভেন্ট ও ফটোগ্রাফি',
+    description: 'Shoots, coverage & event setup',
+    icon: 'Camera',
     active: true,
     sortOrder: 5,
   },
   {
-    id: 'video',
-    slug: 'video',
-    nameEn: 'Video & Photo',
-    nameBn: 'ভিডিও ও ফটো',
-    description: 'Editing, reels & shoots',
-    icon: 'Video',
+    id: 'business-support',
+    slug: 'business-support',
+    nameEn: 'Business Support',
+    nameBn: 'ব্যবসায়িক সহায়তা',
+    description: 'Data entry, spreadsheets & admin',
+    icon: 'Briefcase',
     active: true,
     sortOrder: 6,
   },
   {
-    id: 'data',
-    slug: 'data',
-    nameEn: 'Data & Excel',
-    nameBn: 'ডেটা ও এক্সেল',
-    description: 'Sheets, charts & analysis',
-    icon: 'BarChart3',
+    id: 'personal-assistance',
+    slug: 'personal-assistance',
+    nameEn: 'Personal Assistance',
+    nameBn: 'ব্যক্তিগত সহায়তা',
+    description: 'Scheduling, research & daily tasks',
+    icon: 'HandHelping',
     active: true,
     sortOrder: 7,
   },
   {
-    id: 'tutoring',
-    slug: 'tutoring',
-    nameEn: 'Tutoring',
-    nameBn: 'টিউটরিং',
-    description: 'Exam prep & mentoring',
-    icon: 'GraduationCap',
+    id: 'other-services',
+    slug: 'other-services',
+    nameEn: 'Other Services',
+    nameBn: 'অন্যান্য সেবা',
+    description: 'Custom needs & flexible work',
+    icon: 'Layers',
     active: true,
     sortOrder: 8,
   },
-  {
-    id: 'delivery',
-    slug: 'delivery',
-    nameEn: 'Delivery',
-    nameBn: 'ডেলিভারি',
-    description: 'Parcels & campus pickup',
-    icon: 'Package',
-    active: true,
-    sortOrder: 9,
-  },
-  {
-    id: 'shopping',
-    slug: 'shopping',
-    nameEn: 'Shopping',
-    nameBn: 'শপিং ও বাজার',
-    description: 'Books & daily errands',
-    icon: 'ShoppingBag',
-    active: true,
-    sortOrder: 10,
-  },
-  {
-    id: 'other',
-    slug: 'other',
-    nameEn: 'Other',
-    nameBn: 'অন্যান্য',
-    description: 'Events, setup & more',
-    icon: 'Layers',
-    active: true,
-    sortOrder: 11,
-  },
 ] as const;
 
+/** Free Initial Launch: all platform fees and token grants are set to 0 */
 export const DEFAULT_SETTINGS: PlatformSettings = {
   minBudget: 30,
-  postingFeePercent: 10,
+  postingFeePercent: 0,
   applicationFeePercent: 0,
-  welcomeTokens: 5,
-  completionRewardPercent: 15,
+  welcomeTokens: 0,
+  completionRewardPercent: 0,
   tokenExpiryDays: 365,
   autoRefundUnselected: false,
   maintenanceMode: false,
@@ -197,14 +179,14 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   announcementActive: false,
 };
 
-export function calculateFee(budget: number, percent = 10): number {
-  if (!Number.isFinite(budget) || budget <= 0 || !Number.isFinite(percent) || percent <= 0) return 0;
-  return Math.max(1, Math.round((budget * percent) / 100));
+export function calculateFee(_budget: number, percent = 0): number {
+  if (!Number.isFinite(_budget) || _budget <= 0 || !Number.isFinite(percent) || percent <= 0) return 0;
+  return Math.max(1, Math.round((_budget * percent) / 100));
 }
 
-export function calculateCompletionReward(budget: number, percent = 15): number {
-  if (!Number.isFinite(budget) || budget <= 0) return 0;
-  return Math.max(2, Math.round((budget * percent) / 100));
+export function calculateCompletionReward(_budget: number, percent = 0): number {
+  if (!Number.isFinite(_budget) || _budget <= 0 || !Number.isFinite(percent) || percent <= 0) return 0;
+  return Math.max(1, Math.round((_budget * percent) / 100));
 }
 
 export function formatBDT(amount: number): string {
@@ -212,22 +194,22 @@ export function formatBDT(amount: number): string {
 }
 
 export const STATUS_LABELS: Record<string, { en: string; bn: string }> = {
-  draft: { en: 'Draft', bn: 'খসড়া' },
+  draft: { en: 'Draft', bn: 'খসড়া' },
   open: { en: 'Open', bn: 'উন্মুক্ত' },
-  in_review: { en: 'In Review', bn: 'পর্যালোচনায়' },
+  in_review: { en: 'In Review', bn: 'পর্যালোচনায়' },
   assigned: { en: 'Assigned', bn: 'নির্ধারিত' },
   in_progress: { en: 'In Progress', bn: 'চলমান' },
-  submitted: { en: 'Submitted', bn: 'জমা দেওয়া হয়েছে' },
+  submitted: { en: 'Submitted', bn: 'জমা দেওয়া হয়েছে' },
   completed: { en: 'Completed', bn: 'সম্পন্ন' },
-  expired: { en: 'Expired', bn: 'মেয়াদোত্তীর্ণ' },
+  expired: { en: 'Expired', bn: 'মেয়াদোত্তীর্ণ' },
   cancelled: { en: 'Cancelled', bn: 'বাতিল' },
   disputed: { en: 'Disputed', bn: 'বিরোধপূর্ণ' },
   pending: { en: 'Pending', bn: 'অপেক্ষমাণ' },
   accepted: { en: 'Accepted', bn: 'গৃহীত' },
   rejected: { en: 'Rejected', bn: 'প্রত্যাখ্যাত' },
   withdrawn: { en: 'Withdrawn', bn: 'প্রত্যাহারকৃত' },
-  refunded: { en: 'Refunded', bn: 'ফেরতকৃত' },
-  verified: { en: 'Verified', bn: 'যাচাইকৃত' },
+  refunded: { en: 'Closed', bn: 'বন্ধ' },
+  verified: { en: 'Active', bn: 'সক্রিয়' },
   investigating: { en: 'Investigating', bn: 'তদন্তাধীন' },
   resolved: { en: 'Resolved', bn: 'সমাধানকৃত' },
   approved: { en: 'Approved', bn: 'অনুমোদিত' },

@@ -156,7 +156,7 @@ export function ProfilePage() {
             <div>
               <h1 className="text-xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">Guest Visitor</h1>
               <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-                Read-only preview · Sign in to build your profile, earn ratings, and claim university tokens.
+                Read-only preview · Sign in to build your profile, showcase skills, and earn reviews.
               </p>
             </div>
           </div>
@@ -623,14 +623,14 @@ export function ProfilePage() {
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Department">
+                <Field label="Primary focus">
                   <Select value={department} onChange={(e) => setDepartment(e.target.value)}>
                     {SEU_DEPARTMENTS.map((d) => (
                       <option key={d} value={d}>{d}</option>
                     ))}
                   </Select>
                 </Field>
-                <Field label="Current semester">
+                <Field label="Background">
                   <Select value={semester} onChange={(e) => setSemester(e.target.value)}>
                     {SEU_SEMESTERS.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -688,7 +688,7 @@ export function ProfilePage() {
             {(isOwn ? portfolioItems : shown.portfolio || []).length === 0 ? (
               <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
                 {isOwn
-                  ? 'Add links to your GitHub projects, Figma designs, or solved work samples so requesters can trust your skills.'
+                  ? 'Add links to your GitHub projects, Figma designs, photos, or completed work samples so seekers can see what you do.'
                   : 'No portfolio items added yet.'}
               </p>
             ) : (
@@ -888,13 +888,13 @@ export function ProfilePage() {
         )}
       </div>
 
-      <Modal open={verifOpen} title="Optional Student ID Verification" onClose={() => setVerifOpen(false)}>
+      <Modal open={verifOpen} title="Optional Identity Verification" onClose={() => setVerifOpen(false)}>
         <form onSubmit={handleSubmitVerification} className="space-y-4">
-          <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-            Verified student ID holders receive a trusted verification badge on their public profile. Access to verification records is restricted strictly to authorized admins.
+          <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+            Optional verification records are reviewed privately by authorized administrators.
           </p>
-          <Field label="SEU Student ID number">
-            <Input value={studentIdNo} onChange={(e) => setStudentIdNo(e.target.value)} placeholder="e.g., 2025100000XXX" required />
+          <Field label="ID or student ID number">
+            <Input value={studentIdNo} onChange={(e) => setStudentIdNo(e.target.value)} placeholder="e.g., ID number" required />
           </Field>
           <Field label="ID card link (optional)">
             <Input value={verifUrl} onChange={(e) => setVerifUrl(e.target.value)} placeholder="https://..." />

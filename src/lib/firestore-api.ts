@@ -163,13 +163,13 @@ export async function createTaskWithFee(input: {
 
   try {
     await runTransaction(db, async (tx) => {
-      let currentBalance = 0;
-      if (!input.asDraft) {
+      // Free Initial Launch: skip wallet/ledger reads and deductions when postingFee is 0
+      if (!input.asDraft && postingFee > 0) {
         const wSnap = await tx.get(walletRef);
         if (!wSnap.exists()) {
           throw new Error('Wallet not initialized. Complete profile onboarding first.');
         }
-        currentBalance = Number(wSnap.data().balance || 0);
+        const currentBalance = Number(wSnap.data().balance || 0);
         if (currentBalance < postingFee) {
           throw new Error(`Insufficient tokens. You need ${postingFee} tokens (available: ${currentBalance}).`);
         }
@@ -197,7 +197,7 @@ export async function createTaskWithFee(input: {
         description: input.description.trim(),
         categoryId: input.categoryId,
         categoryName: input.categoryName,
-        department: profile.department,
+        department: profile.department || 'General / Everyday Services',
         budget: Number(input.budget),
         deadline: input.deadline,
         location: input.location.trim(),
@@ -532,8 +532,8 @@ export async function applyToTaskWithFee(input: {
       tx.set(doc(collection(db, 'notifications')), {
         userId: task.customerId,
         type: 'application',
-        title: `New request on "${task.title}"`.slice(0, 140),
-        body: `${profile.displayName} requested to solve this task. Pick them to start chatting.`.slice(0, 400),
+        title: `New application on "${task.title}"`.slice(0, 140),
+        body: `${profile.displayName} applied to help with this request. Select them to start messaging.`.slice(0, 400),
         link: `/tasks/${task.id}`,
         read: false,
         createdAt: serverTimestamp(),
@@ -695,7 +695,6 @@ export async function approveTaskCompletion(
   const workerRef = doc(db, 'users', task.assignedWorkerId);
 
   try {
-    const wSnap = await getDoc(workerWalletRef);
     const batch = writeBatch(db);
     batch.update(doc(db, 'tasks', task.id), {
       status: 'completed',
@@ -707,30 +706,33 @@ export async function approveTaskCompletion(
       updatedAt: serverTimestamp(),
     });
 
-    if (wSnap.exists() && reward > 0) {
-      const nextBal = Number(wSnap.data().balance || 0) + reward;
-      batch.update(workerWalletRef, {
-        balance: nextBal,
-        totalEarned: increment(reward),
-        updatedAt: serverTimestamp(),
-      });
-      batch.set(doc(collection(db, 'token_transactions')), {
-        userId: task.assignedWorkerId,
-        type: 'reward',
-        amount: reward,
-        balanceAfter: nextBal,
-        description: `Completion reward (${settings.completionRewardPercent}% of ৳${task.budget}): ${task.title}`,
-        relatedTaskId: task.id,
-        actorId,
-        createdAt: serverTimestamp(),
-      });
+    if (reward > 0) {
+      const wSnap = await getDoc(workerWalletRef);
+      if (wSnap.exists()) {
+        const nextBal = Number(wSnap.data().balance || 0) + reward;
+        batch.update(workerWalletRef, {
+          balance: nextBal,
+          totalEarned: increment(reward),
+          updatedAt: serverTimestamp(),
+        });
+        batch.set(doc(collection(db, 'token_transactions')), {
+          userId: task.assignedWorkerId,
+          type: 'reward',
+          amount: reward,
+          balanceAfter: nextBal,
+          description: `Completion reward (${settings.completionRewardPercent}% of ৳${task.budget}): ${task.title}`,
+          relatedTaskId: task.id,
+          actorId,
+          createdAt: serverTimestamp(),
+        });
+      }
     }
 
     batch.set(doc(collection(db, 'notifications')), {
       userId: task.assignedWorkerId,
       type: 'approved',
-      title: 'Task approved & reward earned',
-      body: `You earned ${reward} free tokens for completing "${task.title}".`,
+      title: 'Service approved & completed',
+      body: `Your work on "${task.title}" was approved and marked completed.`,
       link: `/tasks/${task.id}`,
       read: false,
       createdAt: serverTimestamp(),
@@ -1057,16 +1059,18 @@ export async function writeAdminAuditLog(input: {
 }
 
 export async function adminFetchOverviewData() {
-  const [users, tasks, payments, reports, disputes, suggestions, verifs, txs, logs, admins] =
+  const [users, tasks, applications, reviews, payments, reports, disputes, suggestions, verifs, txs, logs, admins] =
     await Promise.all([
       getDocs(query(collection(db, 'users'), limit(200))),
       getDocs(query(collection(db, 'tasks'), limit(200))),
-      getDocs(query(collection(db, 'payment_records'), limit(200))),
+      getDocs(query(collection(db, 'applications'), limit(200))).catch(() => ({ docs: [] })),
+      getDocs(query(collection(db, 'reviews'), limit(200))).catch(() => ({ docs: [] })),
+      getDocs(query(collection(db, 'payment_records'), limit(200))).catch(() => ({ docs: [] })),
       getDocs(query(collection(db, 'reports'), limit(100))),
       getDocs(query(collection(db, 'disputes'), limit(100))),
       getDocs(query(collection(db, 'category_suggestions'), limit(100))),
       getDocs(query(collection(db, 'student_verifications'), limit(100))),
-      getDocs(query(collection(db, 'token_transactions'), limit(200))),
+      getDocs(query(collection(db, 'token_transactions'), limit(200))).catch(() => ({ docs: [] })),
       getDocs(query(collection(db, 'admin_audit_logs'), limit(100))),
       getDocs(query(collection(db, 'admins'), limit(50))),
     ]);
@@ -1074,6 +1078,8 @@ export async function adminFetchOverviewData() {
   return {
     users: users.docs.map((d) => d.data() as UserProfile),
     tasks: tasks.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<TaskItem, 'id'>) })),
+    applications: applications.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ApplicationItem, 'id'>) })),
+    reviews: reviews.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ReviewItem, 'id'>) })),
     payments: payments.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PaymentRecord, 'id'>) })),
     reports: reports.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ReportItem, 'id'>) })),
     disputes: disputes.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<DisputeItem, 'id'>) })),
@@ -1083,6 +1089,23 @@ export async function adminFetchOverviewData() {
     auditLogs: logs.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AdminAuditLog, 'id'>) })),
     admins: admins.docs.map((d) => d.data() as AdminRecord),
   };
+}
+
+export async function adminDeleteReview(
+  reviewId: string,
+  adminUid: string,
+  adminEmail: string,
+  reason = 'Moderated by admin',
+): Promise<void> {
+  await deleteDoc(doc(db, 'reviews', reviewId));
+  await writeAdminAuditLog({
+    adminUid,
+    adminEmail,
+    action: 'DELETE_REVIEW',
+    targetType: 'review',
+    targetId: reviewId,
+    reason,
+  });
 }
 
 export async function adminToggleUserSuspension(

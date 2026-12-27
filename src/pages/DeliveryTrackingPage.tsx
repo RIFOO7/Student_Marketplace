@@ -313,8 +313,8 @@ export function DeliveryTrackingPage() {
           <Navigation className="w-6 h-6" />
         </div>
         <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
-        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-          Private live GPS tracking between requester and solver. Sign in to continue.
+        <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+          Private live GPS tracking between seeker and provider. Sign in to continue.
         </p>
         <Button onClick={() => void signInGoogle()}>{t.signIn}</Button>
       </div>
@@ -331,8 +331,8 @@ export function DeliveryTrackingPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
-              Campus map preview — live GPS sharing is private to assigned requester &amp; solver.
+            <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] mt-1">
+              Map preview — live GPS sharing is private to the assigned seeker and provider.
             </p>
           </div>
           <Button size="sm" onClick={() => openSignInModal('/delivery')}>
@@ -366,9 +366,9 @@ export function DeliveryTrackingPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
-            <span>Sample campus route · {formatDistance(previewMeters)} away</span>
-            <Link to="/explore?category=delivery" className="text-[#087F5B] dark:text-[#34D399] font-medium hover:underline">
-              Browse open delivery tasks
+            <span>Sample route · {formatDistance(previewMeters)} away</span>
+            <Link to="/explore?category=delivery-errands" className="text-[#1C7657] dark:text-[#5EC29B] font-medium hover:underline">
+              Browse delivery &amp; errand requests
             </Link>
           </div>
         </div>
@@ -383,14 +383,14 @@ export function DeliveryTrackingPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
-              Share or track live GPS location for assigned campus deliveries.
+            <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] mt-1">
+              Share or track live GPS location for assigned delivery and on-site services.
             </p>
           </div>
-          <Link to="/explore?category=delivery">
+          <Link to="/explore?category=delivery-errands">
             <Button variant="secondary" size="sm">
               <Package className="w-4 h-4" />
-              <span>Browse delivery tasks</span>
+              <span>Browse delivery requests</span>
             </Button>
           </Link>
         </div>

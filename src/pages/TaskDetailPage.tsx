@@ -17,7 +17,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import {
-  calculateCompletionReward,
   formatBDT,
   formatShortDate,
 } from '../lib/constants';
@@ -69,7 +68,7 @@ export function TaskDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { firebaseUser, profile, wallet, settings, isAdmin, signInGoogle } = useAuth();
+  const { firebaseUser, profile, settings, isAdmin, signInGoogle } = useAuth();
   const { setActiveRole, t } = usePreferences();
 
   const applySectionRef = useRef<HTMLDivElement | null>(null);
@@ -296,9 +295,9 @@ export function TaskDetailPage() {
     if (!firebaseUser) return;
     setBusy(true);
     try {
-      const refunded = await cancelOpenTaskWithRefunds(task, firebaseUser.uid);
+      await cancelOpenTaskWithRefunds(task, firebaseUser.uid);
       setToast({
-        message: `Task cancelled. ${refunded} pending applicant(s) refunded in full.`,
+        message: 'Service request cancelled.',
         type: 'success',
       });
       await loadAll();
@@ -325,15 +324,12 @@ export function TaskDetailPage() {
         navigate('/explore', { replace: true });
         return;
       }
-      const refunded = await deleteUnengagedTask(task, firebaseUser.uid);
+      await deleteUnengagedTask(task, firebaseUser.uid);
       setDeleteOpen(false);
       navigate('/my-tasks', {
         replace: true,
         state: {
-          toast:
-            refunded > 0
-              ? `Post deleted. ${refunded} posting fee tokens refunded.`
-              : 'Post deleted.',
+          toast: 'Request deleted.',
         },
       });
     } catch (err) {
@@ -400,9 +396,9 @@ export function TaskDetailPage() {
     if (!firebaseUser) return;
     setBusy(true);
     try {
-      const reward = await approveTaskCompletion(task, settings, firebaseUser.uid);
+      await approveTaskCompletion(task, { ...settings, completionRewardPercent: 0 }, firebaseUser.uid);
       setToast({
-        message: `Task marked complete! Worker awarded ${reward} tokens. Please leave a review.`,
+        message: 'Service marked complete! Please leave a rating and review.',
         type: 'success',
       });
       await loadAll();
@@ -446,7 +442,7 @@ export function TaskDetailPage() {
         customerId: task.customerId,
         customerName: task.customerName,
         workerId,
-        workerName: workerName || 'SEU Student',
+        workerName: workerName || 'Service Provider',
       });
       navigate(`/messages?conv=${convId}`);
     } catch {
@@ -766,16 +762,16 @@ export function TaskDetailPage() {
                   <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                     {t.applyToSolve}
                   </h2>
-                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
-                    Free to request · Private messaging unlocks once the requester picks you
+                  <p className="text-xs text-[#52675F] dark:text-[#9BB5AA] mt-0.5">
+                    Free to apply · Private messaging unlocks once the seeker selects you
                   </p>
                 </div>
               </div>
 
               {!firebaseUser ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-                    Sign in as a Solver to send a request.
+                  <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+                    Sign in to apply for this service request.
                   </p>
                   <Button onClick={() => void handleSolverLogin()}>
                     {t.loginAsSolver}
@@ -793,8 +789,8 @@ export function TaskDetailPage() {
                     />
                   </Field>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                      Free — chat opens after the requester selects you.
+                    <span className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                      Free to apply — messaging opens after selection.
                     </span>
                     <Button type="submit" disabled={busy}>
                       {busy ? 'Sending...' : 'Send request'}
@@ -835,7 +831,7 @@ export function TaskDetailPage() {
                       </Button>
                     ) : canEdit ? (
                       <Button variant="danger" size="sm" disabled={busy} onClick={() => void handleCancelOpenTask()}>
-                        Cancel & refund
+                        Cancel request
                       </Button>
                     ) : null}
                   </div>
@@ -866,8 +862,8 @@ export function TaskDetailPage() {
               )}
 
               {applications.length === 0 ? (
-                <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-                  No solver applications yet. Students from {task.department} see this first.
+                <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+                  No provider applications yet. Check back soon or share your request link.
                 </p>
               ) : sortedApplications.length === 0 ? (
                 <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
@@ -1026,8 +1022,8 @@ export function TaskDetailPage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B] dark:text-[#A7B9B0]">Application fee</span>
-                <span className="font-medium text-[#087F5B] dark:text-[#34D399]">Free (0 tokens)</span>
+                <span className="text-[#52675F] dark:text-[#9BB5AA]">Platform fee</span>
+                <span className="font-medium text-[#1C7657] dark:text-[#5EC29B]">Free</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#64748B] dark:text-[#A7B9B0]">Applicants</span>
@@ -1060,10 +1056,10 @@ export function TaskDetailPage() {
             {isCustomer && task.status === 'submitted' && (
               <div className="space-y-2">
                 <Button className="w-full" disabled={busy} onClick={() => void handleApprove()}>
-                  Approve & complete task
+                  Approve &amp; mark completed
                 </Button>
-                <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] text-center">
-                  Approving awards worker {calculateCompletionReward(task.budget, settings.completionRewardPercent)} free tokens.
+                <p className="text-xs text-[#52675F] dark:text-[#9BB5AA] text-center">
+                  Confirm once you are satisfied with the completed work.
                 </p>
               </div>
             )}
@@ -1149,12 +1145,10 @@ export function TaskDetailPage() {
         <div className="space-y-4">
           <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
             {isAdmin && !canDelete
-              ? 'This will permanently delete this task post along with its comments, applications, and delivery session, and record an admin audit entry.'
+              ? 'This will permanently delete this request along with its comments, applications, and tracking session, and record an admin audit entry.'
               : isAdmin && !isCustomer
-              ? 'This will permanently delete this task post along with its comments, applications, and delivery session, and record an admin audit entry.'
-              : task.status === 'open' && task.postingFee > 0
-              ? `No one has applied or been assigned to this task yet. Deleting removes it permanently and refunds your ${task.postingFee} token posting fee.`
-              : 'Deleting removes this post permanently.'}
+              ? 'This will permanently delete this request along with its comments, applications, and tracking session, and record an admin audit entry.'
+              : 'Deleting removes this service request permanently.'}
           </p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setDeleteOpen(false)}>

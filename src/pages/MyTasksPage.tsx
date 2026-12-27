@@ -53,10 +53,10 @@ export function MyTasksPage() {
         ]);
         if (active) {
           const savedSet = new Set(savedList);
-          setPostedTasks(allTasks.filter((t) => t.customerId === firebaseUser.uid));
-          setAssignedTasks(allTasks.filter((t) => t.assignedWorkerId === firebaseUser.uid));
+          setPostedTasks(allTasks.filter((item) => item.customerId === firebaseUser.uid));
+          setAssignedTasks(allTasks.filter((item) => item.assignedWorkerId === firebaseUser.uid));
           setSavedIds(savedSet);
-          setSavedTasks(allTasks.filter((t) => savedSet.has(t.id) && t.status !== 'draft'));
+          setSavedTasks(allTasks.filter((item) => savedSet.has(item.id) && item.status !== 'draft'));
           setApplications(myApps);
         }
       } finally {
@@ -96,7 +96,7 @@ export function MyTasksPage() {
         setSavedTasks((prev) => prev.filter((item) => item.id !== taskId));
       }
     } catch {
-      setToast({ message: 'Could not update saved task.', type: 'error' });
+      setToast({ message: 'Could not update saved item.', type: 'error' });
     }
   };
 
@@ -104,18 +104,12 @@ export function MyTasksPage() {
     if (!firebaseUser || !deleteTarget) return;
     setDeleting(true);
     try {
-      const refunded = await deleteUnengagedTask(deleteTarget, firebaseUser.uid);
+      await deleteUnengagedTask(deleteTarget, firebaseUser.uid);
       setPostedTasks((prev) => prev.filter((item) => item.id !== deleteTarget.id));
       setDeleteTarget(null);
-      setToast({
-        message:
-          refunded > 0
-            ? `Post deleted. ${refunded} posting fee tokens refunded.`
-            : 'Post deleted.',
-        type: 'success',
-      });
+      setToast({ message: 'Request deleted.', type: 'success' });
     } catch (err) {
-      setToast({ message: err instanceof Error ? err.message : 'Could not delete post.', type: 'error' });
+      setToast({ message: err instanceof Error ? err.message : 'Could not delete request.', type: 'error' });
     } finally {
       setDeleting(false);
     }
@@ -125,8 +119,8 @@ export function MyTasksPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 space-y-6 text-center">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.navMyTasks}</h1>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+          <h1 className="text-2xl font-bold text-[#123C32] dark:text-[#EBF5F0]">{t.navMyTasks}</h1>
+          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
             {t.roleSwitchNote}
           </p>
         </div>
@@ -135,47 +129,43 @@ export function MyTasksPage() {
           <button
             type="button"
             onClick={() => handleRoleSignIn('requester')}
-            className="group flex items-center gap-3 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] hover:border-[#087F5B] dark:hover:border-[#10B981] p-4 transition-all cursor-pointer"
+            className="group flex items-center gap-3 rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] hover:border-[#1C7657] dark:hover:border-[#5EC29B] p-4 transition-all cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-lg bg-[#D9EFE3] dark:bg-[#123C32] text-[#1C7657] dark:text-[#5EC29B] flex items-center justify-center shrink-0">
               <Briefcase className="w-5 h-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+              <span className="block text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">
                 {t.loginAsRequester}
               </span>
-              <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
+              <span className="block text-xs text-[#52675F] dark:text-[#9BB5AA] mt-0.5">
                 {t.requesterDesc}
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="w-4 h-4 text-[#1C7657] dark:text-[#5EC29B] shrink-0 transition-transform group-hover:translate-x-0.5" />
           </button>
 
           <button
             type="button"
             onClick={() => handleRoleSignIn('solver')}
-            className="group flex items-center gap-3 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] hover:border-[#087F5B] dark:hover:border-[#10B981] p-4 transition-all cursor-pointer"
+            className="group flex items-center gap-3 rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] hover:border-[#1C7657] dark:hover:border-[#5EC29B] p-4 transition-all cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-lg bg-[#D9EFE3] dark:bg-[#123C32] text-[#1C7657] dark:text-[#5EC29B] flex items-center justify-center shrink-0">
               <Compass className="w-5 h-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+              <span className="block text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">
                 {t.loginAsSolver}
               </span>
-              <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
+              <span className="block text-xs text-[#52675F] dark:text-[#9BB5AA] mt-0.5">
                 {t.solverDesc}
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="w-4 h-4 text-[#1C7657] dark:text-[#5EC29B] shrink-0 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
 
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => enterGuestMode()}
-        >
+        <Button variant="secondary" size="sm" onClick={() => enterGuestMode()}>
           {t.viewAsGuest}
         </Button>
       </div>
@@ -186,9 +176,9 @@ export function MyTasksPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.navMyTasks}</h1>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
-            {t.roleSwitchNote}
+          <h1 className="text-3xl font-bold text-[#123C32] dark:text-[#EBF5F0]">{t.navMyTasks}</h1>
+          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] mt-1">
+            Switch anytime between your Service Seeker requests and Service Provider work.
           </p>
         </div>
         <Button size="sm" onClick={() => navigate('/post-task')}>
@@ -198,21 +188,21 @@ export function MyTasksPage() {
       </div>
 
       {/* Mode Switcher */}
-      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#EFF3F0] dark:bg-[#1C2C26]">
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#E9EFEA] dark:bg-[#142621] border border-[#DCE5DF]/60 dark:border-[#264138]">
         {[
-          { key: 'customer', label: `${t.roleRequester} · Posted (${postedTasks.length})` },
-          { key: 'worker', label: `${t.roleSolver} · Assigned (${assignedTasks.length})` },
-          { key: 'applications', label: `${t.roleSolver} · Applied (${applications.length})` },
+          { key: 'customer', label: `Posted Requests (${postedTasks.length})` },
+          { key: 'worker', label: `Assigned Work (${assignedTasks.length})` },
+          { key: 'applications', label: `Applications (${applications.length})` },
           { key: 'saved', label: `Saved (${savedTasks.length})` },
         ].map((item) => (
           <button
             key={item.key}
             type="button"
             onClick={() => handleTabChange(item.key as typeof tab)}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors cursor-pointer tabular-nums ${
+            className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors cursor-pointer tabular-nums ${
               tab === item.key
-                ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white shadow-xs'
-                : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#1F2937] dark:hover:text-[#ECFDF5]'
+                ? 'bg-white dark:bg-[#1C7657] text-[#123C32] dark:text-white shadow-xs'
+                : 'text-[#52675F] dark:text-[#9BB5AA] hover:text-[#123C32] dark:hover:text-[#EBF5F0]'
             }`}
           >
             {item.label}
@@ -229,52 +219,52 @@ export function MyTasksPage() {
         postedTasks.length === 0 ? (
           <EmptyState
             icon={<Briefcase className="w-5 h-5" />}
-            title="You haven't posted any tasks yet"
-            description="Post a task with a clear budget starting at ৳30 and choose from SEU student applicants."
-            action={<Button onClick={() => navigate('/post-task')}>Post your first task</Button>}
+            title="No posted requests yet"
+            description="Describe what you need and connect with skilled people — posting is completely free."
+            action={<Button onClick={() => navigate('/post-task')}>Post your first request</Button>}
           />
         ) : (
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
+          <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
+              <thead className="border-b border-[#DCE5DF] dark:border-[#264138] text-xs text-[#52675F] dark:text-[#9BB5AA]">
                 <tr>
-                  <th className="py-3 px-4 font-medium">Task</th>
+                  <th className="py-3 px-4 font-medium">Request</th>
                   <th className="py-3 px-4 font-medium">Status</th>
-                  <th className="py-3 px-4 font-medium">Applicants</th>
+                  <th className="py-3 px-4 font-medium">Responses</th>
                   <th className="py-3 px-4 font-medium text-right">Budget</th>
                   <th className="py-3 px-4 font-medium">Deadline</th>
                   <th className="py-3 px-4 font-medium text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+              <tbody className="divide-y divide-[#DCE5DF] dark:divide-[#264138]">
                 {postedTasks.map((task) => (
-                  <tr key={task.id} className="hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/60 transition-colors">
+                  <tr key={task.id} className="hover:bg-[#F7F9F7] dark:hover:bg-[#1C352E]/50 transition-colors">
                     <td className="py-3.5 px-4">
-                      <Link to={`/tasks/${task.id}`} className="font-medium text-[#1F2937] dark:text-[#ECFDF5] hover:text-[#087F5B] dark:hover:text-[#34D399]">
+                      <Link to={`/tasks/${task.id}`} className="font-medium text-[#13251F] dark:text-[#EBF5F0] hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
                         {task.title}
                       </Link>
-                      <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{task.categoryName}</div>
+                      <div className="text-xs text-[#52675F] dark:text-[#9BB5AA]">{task.categoryName}</div>
                     </td>
                     <td className="py-3.5 px-4">
                       <StatusText status={task.status} />
                     </td>
-                    <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">{task.applicantCount}</td>
-                    <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#1F2937] dark:text-[#ECFDF5]">
+                    <td className="py-3.5 px-4 tabular-nums text-[#52675F] dark:text-[#9BB5AA]">{task.applicantCount}</td>
+                    <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#13251F] dark:text-[#EBF5F0]">
                       {formatBDT(task.budget)}
                     </td>
-                    <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">{task.deadline}</td>
+                    <td className="py-3.5 px-4 tabular-nums text-[#52675F] dark:text-[#9BB5AA]">{task.deadline}</td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       {['open', 'in_review'].includes(task.status) && task.applicantCount > 0 ? (
                         <Link
                           to={`/tasks/${task.id}#applications`}
-                          className="text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline"
+                          className="text-xs font-semibold text-[#1C7657] dark:text-[#5EC29B] hover:underline"
                         >
                           {t.chooseSolver} ({task.applicantCount})
                         </Link>
                       ) : task.assignedWorkerId && ['assigned', 'in_progress', 'submitted'].includes(task.status) ? (
                         <Link
                           to={`/delivery/${task.id}`}
-                          className="text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline"
+                          className="text-xs font-semibold text-[#1C7657] dark:text-[#5EC29B] hover:underline"
                         >
                           Track live
                         </Link>
@@ -290,7 +280,7 @@ export function MyTasksPage() {
                       ) : (
                         <Link
                           to={`/tasks/${task.id}`}
-                          className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0] hover:text-[#087F5B] dark:hover:text-[#34D399]"
+                          className="text-xs font-medium text-[#52675F] dark:text-[#9BB5AA] hover:text-[#1C7657] dark:hover:text-[#5EC29B]"
                         >
                           {t.viewDetails}
                         </Link>
@@ -306,43 +296,43 @@ export function MyTasksPage() {
         assignedTasks.length === 0 ? (
           <EmptyState
             icon={<FileCheck2 className="w-5 h-5" />}
-            title="No assigned tasks yet"
-            description="Apply to open tasks across SEU. Once selected by a customer, they appear here."
-            action={<Button onClick={() => navigate('/explore')}>Browse tasks</Button>}
+            title="No assigned work yet"
+            description="Apply to open service requests. Once selected by a seeker, your active and completed jobs appear here."
+            action={<Button onClick={() => navigate('/explore')}>Explore Services</Button>}
           />
         ) : (
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
+          <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
+              <thead className="border-b border-[#DCE5DF] dark:border-[#264138] text-xs text-[#52675F] dark:text-[#9BB5AA]">
                 <tr>
-                  <th className="py-3 px-4 font-medium">Task</th>
-                  <th className="py-3 px-4 font-medium">Customer</th>
+                  <th className="py-3 px-4 font-medium">Service Request</th>
+                  <th className="py-3 px-4 font-medium">Seeker</th>
                   <th className="py-3 px-4 font-medium">Status</th>
                   <th className="py-3 px-4 font-medium text-right">Budget</th>
                   <th className="py-3 px-4 font-medium">Deadline</th>
-                  <th className="py-3 px-4 font-medium text-right">Location</th>
+                  <th className="py-3 px-4 font-medium text-right">Tracking</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+              <tbody className="divide-y divide-[#DCE5DF] dark:divide-[#264138]">
                 {assignedTasks.map((task) => (
-                  <tr key={task.id} className="hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/60 transition-colors">
+                  <tr key={task.id} className="hover:bg-[#F7F9F7] dark:hover:bg-[#1C352E]/50 transition-colors">
                     <td className="py-3.5 px-4">
-                      <Link to={`/tasks/${task.id}`} className="font-medium text-[#1F2937] dark:text-[#ECFDF5] hover:text-[#087F5B]">
+                      <Link to={`/tasks/${task.id}`} className="font-medium text-[#13251F] dark:text-[#EBF5F0] hover:text-[#1C7657]">
                         {task.title}
                       </Link>
                     </td>
-                    <td className="py-3.5 px-4 text-[#64748B] dark:text-[#A7B9B0]">{task.customerName}</td>
+                    <td className="py-3.5 px-4 text-[#52675F] dark:text-[#9BB5AA]">{task.customerName}</td>
                     <td className="py-3.5 px-4">
                       <StatusText status={task.status} />
                     </td>
-                    <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#1F2937] dark:text-[#ECFDF5]">
+                    <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#13251F] dark:text-[#EBF5F0]">
                       {formatBDT(task.budget)}
                     </td>
-                    <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">{task.deadline}</td>
+                    <td className="py-3.5 px-4 tabular-nums text-[#52675F] dark:text-[#9BB5AA]">{task.deadline}</td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Link
                         to={`/delivery/${task.id}`}
-                        className="text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline"
+                        className="text-xs font-semibold text-[#1C7657] dark:text-[#5EC29B] hover:underline"
                       >
                         Share / Track
                       </Link>
@@ -357,9 +347,9 @@ export function MyTasksPage() {
         savedTasks.length === 0 ? (
           <EmptyState
             icon={<Bookmark className="w-5 h-5" />}
-            title="No saved tasks yet"
-            description="Bookmark tasks on Explore or task detail pages to revisit them quickly here."
-            action={<Button onClick={() => navigate('/explore')}>Explore tasks</Button>}
+            title="No saved requests yet"
+            description="Bookmark service requests while browsing so you can revisit them anytime."
+            action={<Button onClick={() => navigate('/explore')}>Explore Services</Button>}
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -377,39 +367,35 @@ export function MyTasksPage() {
         <EmptyState
           icon={<Briefcase className="w-5 h-5" />}
           title="No applications sent"
-          description="Find a task that matches your skills and send a short proposal."
-          action={<Button onClick={() => navigate('/explore')}>Explore tasks</Button>}
+          description="Find a service request that matches your skills and send a short proposal for free."
+          action={<Button onClick={() => navigate('/explore')}>Explore Services</Button>}
         />
       ) : (
-        <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
+        <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
+            <thead className="border-b border-[#DCE5DF] dark:border-[#264138] text-xs text-[#52675F] dark:text-[#9BB5AA]">
               <tr>
-                <th className="py-3 px-4 font-medium">Task</th>
+                <th className="py-3 px-4 font-medium">Service Request</th>
                 <th className="py-3 px-4 font-medium">Status</th>
-                <th className="py-3 px-4 font-medium text-right">Fee paid</th>
-                <th className="py-3 px-4 font-medium text-right">Task budget</th>
+                <th className="py-3 px-4 font-medium text-right">Expected Budget</th>
                 <th className="py-3 px-4 font-medium">Applied</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+            <tbody className="divide-y divide-[#DCE5DF] dark:divide-[#264138]">
               {applications.map((app) => (
-                <tr key={app.id} className="hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/60 transition-colors">
+                <tr key={app.id} className="hover:bg-[#F7F9F7] dark:hover:bg-[#1C352E]/50 transition-colors">
                   <td className="py-3.5 px-4">
-                    <Link to={`/tasks/${app.taskId}`} className="font-medium text-[#1F2937] dark:text-[#ECFDF5] hover:text-[#087F5B]">
+                    <Link to={`/tasks/${app.taskId}`} className="font-medium text-[#13251F] dark:text-[#EBF5F0] hover:text-[#1C7657]">
                       {app.taskTitle}
                     </Link>
                   </td>
                   <td className="py-3.5 px-4">
                     <StatusText status={app.status} />
                   </td>
-                  <td className="py-3.5 px-4 text-right tabular-nums text-[#64748B] dark:text-[#A7B9B0]">
-                    {app.applicationFee > 0 ? `${app.applicationFee} tok` : 'Free'}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#1F2937] dark:text-[#ECFDF5]">
+                  <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#13251F] dark:text-[#EBF5F0]">
                     {formatBDT(app.taskBudget)}
                   </td>
-                  <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">
+                  <td className="py-3.5 px-4 tabular-nums text-[#52675F] dark:text-[#9BB5AA]">
                     {formatShortDate(app.createdAt)}
                   </td>
                 </tr>
@@ -419,18 +405,15 @@ export function MyTasksPage() {
         </div>
       )}
 
-      <Modal open={Boolean(deleteTarget)} title="Delete this post?" onClose={() => setDeleteTarget(null)}>
+      <Modal open={Boolean(deleteTarget)} title="Delete this request?" onClose={() => setDeleteTarget(null)}>
         {deleteTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-              No one has applied or been assigned to <strong className="text-[#1F2937] dark:text-[#ECFDF5]">{deleteTarget.title}</strong>. Deleting removes it permanently
-              {deleteTarget.status === 'open' && deleteTarget.postingFee > 0
-                ? ` and refunds your ${deleteTarget.postingFee} token posting fee.`
-                : '.'}
+            <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+              No one has applied or been assigned to <strong className="text-[#13251F] dark:text-[#EBF5F0]">{deleteTarget.title}</strong>. Deleting removes it permanently.
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
-                Keep post
+                Keep request
               </Button>
               <Button variant="danger" disabled={deleting} onClick={() => void handleConfirmDelete()}>
                 {deleting ? 'Deleting...' : 'Delete permanently'}

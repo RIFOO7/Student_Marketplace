@@ -1,517 +1,678 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Bell, Briefcase, Compass, Eye, Home, LogOut, Megaphone, MessageSquare, Plus, User, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  formatShortDate,
-  isUniversityEmail,
-  isValidUsernameHandle,
-  normalizeUsername,
-  SEU_DEPARTMENTS,
-  SEU_SEMESTERS,
-} from '../lib/constants';
-import { fetchNotifications, markAllNotificationsRead } from '../lib/firestore-api';
+  ArrowRight,
+  Bell,
+  Briefcase,
+  Compass,
+  Eye,
+  EyeOff,
+  FileText,
+  Home,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Moon,
+  Plus,
+  Search,
+  Sun,
+  User,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { usePreferences, type ActiveRole } from '../lib/preferences';
-import type { AppNotification } from '../types/domain';
-import { Button, Field, Input, Modal, Select, Textarea } from './ui';
+import {
+  EXPERIENCE_LEVELS,
+  USER_FIELDS,
+  isValidUsernameHandle,
+  normalizeUsername,
+} from '../lib/constants';
 import { NirvorLogo } from './NirvorLogo';
+import { Button, Field, Input, Select, Textarea } from './ui';
 
-export function RoleSignInModal() {
-  const { signInModalOpen, signInModalRedirect, closeSignInModal, enterGuestMode, signInGoogle } = useAuth();
-  const { setActiveRole, t } = usePreferences();
+export function SignInModal() {
+  const {
+    signInModalOpen,
+    signInModalRedirect,
+    closeSignInModal,
+    signInGoogle,
+    enterGuestMode,
+    firebaseUser,
+  } = useAuth();
+  const { t, setActiveRole } = usePreferences();
   const navigate = useNavigate();
-  const [busyRole, setBusyRole] = useState<ActiveRole | null>(null);
-  const [authError, setAuthError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const formatAuthError = (err: unknown): string => {
-    const code = (err as { code?: string } | null)?.code || '';
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-      return '';
-    }
-    if (code === 'auth/unauthorized-domain') {
-      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
-      return `Sign-in is blocked for "${host}". Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`;
-    }
-    if (code === 'auth/popup-blocked') {
-      return 'Your browser blocked the Google sign-in popup. Allow popups for this site and try again.';
-    }
-    if (code === 'auth/operation-not-allowed') {
-      return 'Google Sign-In is disabled in Firebase Console. Enable Google under Authentication → Sign-in method.';
-    }
-    if (code === 'auth/network-request-failed') {
-      return 'Network error while contacting Google Sign-In. Check your connection and try again.';
-    }
-    return err instanceof Error ? err.message : 'Sign-in failed. Please try again.';
-  };
+  if (!signInModalOpen || firebaseUser) return null;
 
   const handleChoose = async (role: ActiveRole) => {
+    setError('');
     setActiveRole(role);
-    setBusyRole(role);
-    setAuthError('');
+    setBusy(true);
     try {
       await signInGoogle();
       closeSignInModal();
       navigate(signInModalRedirect || (role === 'requester' ? '/post-task' : '/explore'));
     } catch (err) {
-      const message = formatAuthError(err);
-      if (message) setAuthError(message);
+      const msg = err instanceof Error ? err.message : 'Sign-in was cancelled or blocked.';
+      setError(msg.replace(/^Firebase:\s*/i, ''));
     } finally {
-      setBusyRole(null);
+      setBusy(false);
     }
   };
 
   const handleGuest = () => {
     enterGuestMode();
     closeSignInModal();
-    if (signInModalRedirect) navigate(signInModalRedirect);
-    else navigate('/explore');
+    navigate(signInModalRedirect || '/explore');
   };
 
   return (
-    <Modal open={signInModalOpen} title={t.signIn} onClose={closeSignInModal}>
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sign in to Nirvor"
+    >
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] p-6 sm:p-7 shadow-2xl space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-2">
+            <NirvorLogo size="sm" />
+            <h2 className="text-xl font-bold text-[#123C32] dark:text-[#EBF5F0]">
+              Welcome to Nirvor
+            </h2>
+            <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+              {t.roleSwitchNote}
+            </p>
+          </div>
           <button
             type="button"
-            disabled={busyRole !== null}
-            onClick={() => void handleChoose('requester')}
-            className="group text-left rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#10B981] hover:bg-white dark:hover:bg-[#1C2C26] p-4 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col gap-3"
+            onClick={closeSignInModal}
+            aria-label="Close sign in dialog"
+            className="p-1.5 rounded-lg text-[#52675F] hover:text-[#123C32] hover:bg-[#D9EFE3]/40 dark:text-[#9BB5AA] dark:hover:text-[#EBF5F0] dark:hover:bg-[#1C352E] cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
-              <Briefcase className="w-5 h-5" />
-            </span>
-            <div className="space-y-0.5">
-              <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                <span>{t.loginAsRequester}</span>
-                <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
-              </div>
-              <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{t.requesterDesc}</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            disabled={busyRole !== null}
-            onClick={() => void handleChoose('solver')}
-            className="group text-left rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#10B981] hover:bg-white dark:hover:bg-[#1C2C26] p-4 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col gap-3"
-          >
-            <span className="w-10 h-10 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
-              <Compass className="w-5 h-5" />
-            </span>
-            <div className="space-y-0.5">
-              <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                <span>{t.loginAsSolver}</span>
-                <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
-              </div>
-              <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{t.solverDesc}</p>
-            </div>
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {authError && (
-          <div className="rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300 leading-relaxed">
-            {authError}
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={handleGuest}
-          className="group w-full flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#CBD5D0] dark:border-[#344A40] hover:border-[#087F5B] dark:hover:border-[#10B981] bg-transparent hover:bg-[#ECFDF5]/60 dark:hover:bg-[#16241F] px-4 py-3 text-left transition-colors cursor-pointer"
-        >
-          <span className="flex items-center gap-3 min-w-0">
-            <Eye className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                {t.viewAsGuest}
+        <div className="space-y-3">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleChoose('requester')}
+            className="w-full flex items-center justify-between gap-3 p-4 rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-[#F7F9F7] dark:bg-[#10201C] hover:border-[#1C7657] dark:hover:border-[#5EC29B] hover:bg-[#D9EFE3]/35 dark:hover:bg-[#123C32]/50 transition-colors text-left cursor-pointer disabled:opacity-60"
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span className="w-10 h-10 rounded-lg bg-[#D9EFE3] dark:bg-[#123C32] text-[#1C7657] dark:text-[#5EC29B] flex items-center justify-center shrink-0">
+                <Search className="w-4 h-4" />
               </span>
-              <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                {t.guestDesc}
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-[#13251F] dark:text-[#EBF5F0]">
+                  {t.loginAsRequester}
+                </span>
+                <span className="block text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                  {t.requesterDesc}
+                </span>
               </span>
             </span>
-          </span>
-          <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0 transition-transform group-hover:translate-x-0.5" />
-        </button>
+            <ArrowRight className="w-4 h-4 text-[#1C7657] dark:text-[#5EC29B] shrink-0" />
+          </button>
 
-        <p className="text-xs text-center text-[#64748B] dark:text-[#A7B9B0]">
-          {t.roleSwitchNote}
-        </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleChoose('solver')}
+            className="w-full flex items-center justify-between gap-3 p-4 rounded-xl border border-[#DCE5DF] dark:border-[#264138] bg-[#F7F9F7] dark:bg-[#10201C] hover:border-[#1C7657] dark:hover:border-[#5EC29B] hover:bg-[#D9EFE3]/35 dark:hover:bg-[#123C32]/50 transition-colors text-left cursor-pointer disabled:opacity-60"
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span className="w-10 h-10 rounded-lg bg-[#123C32] dark:bg-[#22936B] text-white dark:text-[#0D1916] flex items-center justify-center shrink-0">
+                <Wrench className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-[#13251F] dark:text-[#EBF5F0]">
+                  {t.loginAsSolver}
+                </span>
+                <span className="block text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                  {t.solverDesc}
+                </span>
+              </span>
+            </span>
+            <ArrowRight className="w-4 h-4 text-[#1C7657] dark:text-[#5EC29B] shrink-0" />
+          </button>
+
+          <p className="text-[11px] text-center text-[#52675F] dark:text-[#9BB5AA]">
+            Uses Google Sign-In · Free during initial launch · No card required
+          </p>
+
+          <div className="flex items-center gap-3 py-1">
+            <span className="h-px flex-1 bg-[#DCE5DF] dark:bg-[#264138]" />
+            <span className="text-[11px] uppercase tracking-wider text-[#52675F] dark:text-[#9BB5AA]">
+              {t.orDivider}
+            </span>
+            <span className="h-px flex-1 bg-[#DCE5DF] dark:bg-[#264138]" />
+          </div>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleGuest}
+            className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-dashed border-[#DCE5DF] dark:border-[#264138] bg-transparent hover:border-[#1C7657] dark:hover:border-[#5EC29B] hover:bg-[#D9EFE3]/25 dark:hover:bg-[#123C32]/30 transition-colors text-left cursor-pointer disabled:opacity-60"
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-lg bg-[#EDF2EE] dark:bg-[#1C352E] text-[#52675F] dark:text-[#9BB5AA] flex items-center justify-center shrink-0">
+                <Eye className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-[#13251F] dark:text-[#EBF5F0]">
+                  {t.viewAsGuest}
+                </span>
+                <span className="block text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                  {t.guestDesc}
+                </span>
+              </span>
+            </span>
+            <ArrowRight className="w-4 h-4 text-[#52675F] dark:text-[#9BB5AA] shrink-0" />
+          </button>
+        </div>
+
+        {error && (
+          <p className="text-xs text-[#DC2626] dark:text-[#FCA5A5] text-center">{error}</p>
+        )}
       </div>
-    </Modal>
+    </div>
   );
 }
 
-export function AppHeader() {
-  const { firebaseUser, isGuest, isAdmin, settings, unreadNotifications, openSignInModal, exitGuestMode, logOutUser } = useAuth();
-  const { t } = usePreferences();
+export function LayoutChrome({ children }: { children: ReactNode }) {
+  const {
+    firebaseUser,
+    isAdmin,
+    unreadNotifications,
+    settings,
+    isGuest,
+    openSignInModal,
+    exitGuestMode,
+    logOutUser,
+  } = useAuth();
+  const { t, language, setLanguage, theme, setTheme, resolvedTheme } = usePreferences();
+  const location = useLocation();
   const navigate = useNavigate();
-  const bellRef = useRef<HTMLDivElement>(null);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [notifList, setNotifList] = useState<AppNotification[]>([]);
-  const [notifLoading, setNotifLoading] = useState(false);
-  const [dismissedBanner, setDismissedBanner] = useState('');
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem('nirvor-banner-dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    if (!notifOpen) return;
-    const onOutside = (e: MouseEvent) => {
-      if (bellRef.current && !bellRef.current.contains(e.target as Node)) {
-        setNotifOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
-  }, [notifOpen]);
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.hash]);
 
-  const handleToggleBell = async () => {
-    const next = !notifOpen;
-    setNotifOpen(next);
-    if (next && firebaseUser?.uid) {
-      setNotifLoading(true);
-      try {
-        const items = await fetchNotifications(firebaseUser.uid);
-        setNotifList(items.slice(0, 12));
-      } finally {
-        setNotifLoading(false);
-      }
+  const dismissBanner = () => {
+    setBannerDismissed(true);
+    try {
+      window.sessionStorage.setItem('nirvor-banner-dismissed', '1');
+    } catch {
+      // ignore storage errors
     }
   };
-
-  const handleMarkAllRead = async () => {
-    if (!firebaseUser?.uid) return;
-    await markAllNotificationsRead(firebaseUser.uid);
-    setNotifList((prev) => prev.map((n) => ({ ...n, read: true })));
-  };
-
-  const handleLogOut = async () => {
-    setNotifOpen(false);
-    await logOutUser();
-    navigate('/');
-  };
-
-  const showAnnouncement = Boolean(
-    settings.announcementActive &&
-      settings.announcementText?.trim() &&
-      dismissedBanner !== settings.announcementText.trim(),
-  );
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
       isActive
-        ? 'text-[#087F5B] dark:text-[#34D399]'
-        : 'text-[#64748B] hover:text-[#1F2937] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5]'
+        ? 'text-[#123C32] dark:text-[#5EC29B] font-semibold'
+        : 'text-[#52675F] hover:text-[#123C32] dark:text-[#9BB5AA] dark:hover:text-[#EBF5F0]'
     }`;
 
+  const handleHowItWorks = () => {
+    setMobileMenuOpen(false);
+    if (location.pathname === '/') {
+      const el = document.getElementById('how-it-works');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    navigate('/#how-it-works');
+  };
+
+  const handleLogOut = async () => {
+    await logOutUser();
+    navigate('/');
+  };
+
+  const isAuthSignedIn = Boolean(firebaseUser);
+
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8]/95 dark:bg-[#111C19]/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
-          {/* Zone 1: Custom Brand Emblem & Wordmark */}
-          <Link to="/" className="group whitespace-nowrap shrink-0" aria-label={t.brand}>
-            <NirvorLogo size="md" />
-          </Link>
-
-          {/* Zone 2: Clean single-line navigation links */}
-          <nav className="hidden md:flex items-center gap-6">
-            <NavLink to="/explore" className={linkCls}>
-              {t.navExplore}
-            </NavLink>
-            <NavLink to="/my-tasks" className={linkCls}>
-              {t.navMyTasks}
-            </NavLink>
-            <NavLink to="/delivery" className={linkCls}>
-              {t.navDelivery}
-            </NavLink>
-            <NavLink to="/messages" className={linkCls}>
-              {t.navMessages}
-            </NavLink>
-            <NavLink to="/wallet" className={linkCls}>
-              {t.navWallet}
-            </NavLink>
-            <NavLink to="/profile" className={linkCls}>
-              {t.navProfile}
-              {unreadNotifications > 0 ? ` (${unreadNotifications})` : ''}
-            </NavLink>
-            {isAdmin && (
-              <NavLink to="/admin" className={linkCls}>
-                {t.navAdmin}
-              </NavLink>
-            )}
-          </nav>
-
-          {/* Zone 3: Primary action + notification bell + log out */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {firebaseUser ? (
-              <>
-                <div ref={bellRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleBell()}
-                    aria-label="Notifications"
-                    title="Notifications"
-                    className="relative p-2 rounded-lg text-[#64748B] hover:text-[#1F2937] hover:bg-[#EFF3F0] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#243831] transition-colors cursor-pointer"
-                  >
-                    <Bell className="w-4 h-4" />
-                    {unreadNotifications > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
-                        {unreadNotifications > 9 ? '9+' : unreadNotifications}
-                      </span>
-                    )}
-                  </button>
-                  {notifOpen && (
-                    <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] shadow-xl z-50 overflow-hidden">
-                      <div className="px-4 py-2.5 border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                          Notifications
-                        </span>
-                        {notifList.some((n) => !n.read) && (
-                          <button
-                            type="button"
-                            onClick={() => void handleMarkAllRead()}
-                            className="text-[11px] font-medium text-[#087F5B] dark:text-[#34D399] hover:underline cursor-pointer"
-                          >
-                            Mark all read
-                          </button>
-                        )}
-                      </div>
-                      <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
-                        {notifLoading ? (
-                          <div className="p-4 text-xs text-[#64748B] dark:text-[#A7B9B0]">Loading...</div>
-                        ) : notifList.length === 0 ? (
-                          <div className="p-5 text-xs text-center text-[#64748B] dark:text-[#A7B9B0]">
-                            You are all caught up.
-                          </div>
-                        ) : (
-                          notifList.map((n) => (
-                            <Link
-                              key={n.id}
-                              to={n.link || '/profile'}
-                              onClick={() => setNotifOpen(false)}
-                              className={`block px-4 py-3 hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/60 ${
-                                !n.read ? 'bg-[#ECFDF5]/60 dark:bg-[#13261F]' : ''
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-[#1F2937] dark:text-[#ECFDF5] truncate">
-                                  {n.title}
-                                </span>
-                                <span className="text-[10px] text-[#64748B] dark:text-[#A7B9B0] shrink-0">
-                                  {formatShortDate(n.createdAt)}
-                                </span>
-                              </div>
-                              <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] line-clamp-2 mt-0.5">
-                                {n.body}
-                              </p>
-                            </Link>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <Button size="sm" onClick={() => navigate('/post-task')}>
-                  <Plus className="w-4 h-4" />
-                  <span className="hidden sm:inline">{t.postTask}</span>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => void handleLogOut()}
-                  aria-label={t.signOut}
-                  title={t.signOut}
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span className="hidden lg:inline">{t.signOut}</span>
-                </Button>
-              </>
-            ) : (
-              <Button size="sm" onClick={() => openSignInModal()}>
-                <span>{t.signIn}</span>
-              </Button>
-            )}
-          </div>
-        </div>
-      </header>
-      {showAnnouncement && (
-        <div className="border-b border-[#FDE68A] dark:border-[#78350F] bg-[#FFFBEB] dark:bg-[#291F0F]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs text-[#92400E] dark:text-[#FDE68A]">
-            <span className="inline-flex items-center gap-2 font-medium min-w-0">
-              <Megaphone className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{settings.announcementText}</span>
-            </span>
+    <div className="min-h-screen flex flex-col bg-[#F7F9F7] dark:bg-[#0D1916] text-[#13251F] dark:text-[#EBF5F0]">
+      {settings.announcementActive && settings.announcementText && !bannerDismissed && (
+        <div className="bg-[#123C32] text-white text-xs">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+            <p className="font-medium truncate">{settings.announcementText}</p>
             <button
               type="button"
-              onClick={() => setDismissedBanner(settings.announcementText?.trim() || '')}
+              onClick={dismissBanner}
               aria-label="Dismiss announcement"
-              className="p-0.5 rounded hover:bg-[#FDE68A]/50 dark:hover:bg-[#78350F]/50 cursor-pointer shrink-0"
+              className="text-[#D9EFE3] hover:text-white cursor-pointer shrink-0 p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       )}
+
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-40 h-16 bg-white/95 dark:bg-[#0D1916]/95 backdrop-blur border-b border-[#DCE5DF] dark:border-[#264138]">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+          <Link to="/" className="group inline-flex items-center shrink-0">
+            <NirvorLogo size="md" />
+          </Link>
+
+          {/* Desktop Navigation */}
+          {!isAuthSignedIn ? (
+            <nav className="hidden lg:flex items-center gap-6">
+              <NavLink to="/" end className={linkCls}>
+                {t.navHome}
+              </NavLink>
+              <NavLink to="/explore" className={linkCls}>
+                {t.navExplore}
+              </NavLink>
+              <button
+                type="button"
+                onClick={handleHowItWorks}
+                className="text-sm font-medium whitespace-nowrap shrink-0 text-[#52675F] hover:text-[#123C32] dark:text-[#9BB5AA] dark:hover:text-[#EBF5F0] transition-colors cursor-pointer"
+              >
+                {t.navHowItWorks}
+              </button>
+              <NavLink to="/become-a-provider" className={linkCls}>
+                {t.navBecomeProvider}
+              </NavLink>
+              <NavLink to="/about" className={linkCls}>
+                {t.navAbout}
+              </NavLink>
+            </nav>
+          ) : (
+            <nav className="hidden lg:flex items-center gap-5">
+              <NavLink to="/explore" className={linkCls}>
+                {t.navExplore}
+              </NavLink>
+              <NavLink to="/my-tasks" className={linkCls}>
+                {t.navMyTasks}
+              </NavLink>
+              <NavLink to="/messages" className={linkCls}>
+                {t.navMessages}
+              </NavLink>
+              <NavLink to="/delivery" className={linkCls}>
+                {t.navDelivery}
+              </NavLink>
+              <NavLink to="/profile" className={linkCls}>
+                {t.navProfile}
+              </NavLink>
+              {isAdmin && (
+                <NavLink to="/admin" className={linkCls}>
+                  {t.navAdmin}
+                </NavLink>
+              )}
+            </nav>
+          )}
+
+          {/* Desktop Actions */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+              aria-label="Toggle color theme"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#52675F] hover:text-[#123C32] hover:bg-[#D9EFE3]/45 dark:text-[#9BB5AA] dark:hover:text-[#EBF5F0] dark:hover:bg-[#1C352E] transition-colors cursor-pointer"
+            >
+              {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            {isAuthSignedIn ? (
+              <>
+                <Link
+                  to="/profile"
+                  aria-label="Notifications"
+                  className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#52675F] hover:text-[#123C32] hover:bg-[#D9EFE3]/45 dark:text-[#9BB5AA] dark:hover:text-[#EBF5F0] dark:hover:bg-[#1C352E] transition-colors"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadNotifications > 0 && (
+                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1C7657] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                      {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                    </span>
+                  )}
+                </Link>
+                <Button size="sm" onClick={() => navigate('/post-task')} className="hidden sm:inline-flex">
+                  <Plus className="w-4 h-4" />
+                  <span>{t.postTask}</span>
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => void handleLogOut()}
+                  aria-label={t.signOut}
+                  title={t.signOut}
+                  className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#52675F] hover:text-[#DC2626] hover:bg-[#FEF2F2] dark:text-[#9BB5AA] dark:hover:text-[#FCA5A5] dark:hover:bg-[#3A1B1B]/60 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </>
+            ) : (
+              <div className="hidden sm:flex items-center gap-2">
+                <Button variant="ghost" size="sm" onClick={() => openSignInModal()}>
+                  {t.signIn}
+                </Button>
+                <Button size="sm" onClick={() => openSignInModal('/explore')}>
+                  {t.getStarted}
+                </Button>
+              </div>
+            )}
+
+            {/* Mobile Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-[#13251F] dark:text-[#EBF5F0] hover:bg-[#D9EFE3]/45 dark:hover:bg-[#1C352E] cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-b border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] shadow-lg">
+            <nav className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
+              {!isAuthSignedIn ? (
+                <>
+                  <NavLink to="/" end className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navHome}
+                  </NavLink>
+                  <NavLink to="/explore" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navExplore}
+                  </NavLink>
+                  <button
+                    type="button"
+                    onClick={handleHowItWorks}
+                    className="px-3 py-2.5 rounded-lg text-sm font-medium text-left hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E] cursor-pointer"
+                  >
+                    {t.navHowItWorks}
+                  </button>
+                  <NavLink to="/become-a-provider" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navBecomeProvider}
+                  </NavLink>
+                  <NavLink to="/about" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navAbout}
+                  </NavLink>
+                  <div className="pt-3 mt-2 border-t border-[#DCE5DF] dark:border-[#264138] flex flex-col sm:flex-row gap-2">
+                    <Button variant="secondary" className="w-full" onClick={() => { setMobileMenuOpen(false); openSignInModal(); }}>
+                      {t.signIn}
+                    </Button>
+                    <Button className="w-full" onClick={() => { setMobileMenuOpen(false); openSignInModal('/explore'); }}>
+                      {t.getStarted}
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/explore" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navExplore}
+                  </NavLink>
+                  <NavLink to="/post-task" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.postTask}
+                  </NavLink>
+                  <NavLink to="/my-tasks" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navMyTasks}
+                  </NavLink>
+                  <NavLink to="/messages" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navMessages}
+                  </NavLink>
+                  <NavLink to="/delivery" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navDelivery}
+                  </NavLink>
+                  <NavLink to="/profile" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                    {t.navProfile}
+                  </NavLink>
+                  {isAdmin && (
+                    <NavLink to="/admin" className="px-3 py-2.5 rounded-lg text-sm font-medium text-[#1C7657] dark:text-[#5EC29B] hover:bg-[#D9EFE3]/40 dark:hover:bg-[#1C352E]">
+                      {t.navAdmin}
+                    </NavLink>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleLogOut()}
+                    className="mt-2 px-3 py-2.5 rounded-lg text-sm font-medium text-left text-[#DC2626] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#3A1B1B]/60 cursor-pointer"
+                  >
+                    {t.signOut}
+                  </button>
+                </>
+              )}
+            </nav>
+          </div>
+        )}
+      </header>
+
       {isGuest && !firebaseUser && (
-        <div className="border-b border-[#D1FAE5] dark:border-[#1E3B30] bg-[#ECFDF5] dark:bg-[#13261F]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#064E3B] dark:text-[#D1FAE5]">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Eye className="w-3.5 h-3.5 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+        <div className="border-b border-[#DCE5DF] dark:border-[#264138] bg-[#D9EFE3]/45 dark:bg-[#123C32]/50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-2 text-[#123C32] dark:text-[#D9EFE3] font-medium">
+              <Eye className="w-3.5 h-3.5 shrink-0" />
               <span>{t.guestBanner}</span>
             </span>
-            <div className="flex items-center gap-2 shrink-0">
-              <Button size="sm" variant="secondary" onClick={exitGuestMode}>
-                {t.exitGuest}
-              </Button>
-              <Button size="sm" onClick={() => openSignInModal()}>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => openSignInModal(location.pathname)}
+                className="font-semibold text-[#1C7657] dark:text-[#5EC29B] hover:underline cursor-pointer"
+              >
                 {t.signIn}
-              </Button>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  exitGuestMode();
+                  navigate('/');
+                }}
+                className="text-[#52675F] dark:text-[#9BB5AA] hover:text-[#123C32] dark:hover:text-[#EBF5F0] cursor-pointer"
+              >
+                {t.exitGuest}
+              </button>
             </div>
           </div>
         </div>
       )}
-      <RoleSignInModal />
-    </>
-  );
-}
 
-export function MobileBottomNav() {
-  const { unreadNotifications } = useAuth();
-  const { t } = usePreferences();
-  const location = useLocation();
-  if (location.pathname.startsWith('/admin')) return null;
+      <main className={`flex-1 ${isAuthSignedIn ? 'pb-16 lg:pb-0' : ''}`}>{children}</main>
 
-  const items = [
-    { to: '/', label: 'Home', icon: Home },
-    { to: '/explore', label: t.navExplore, icon: Compass },
-    { to: '/my-tasks', label: t.navMyTasks, icon: Bell },
-    { to: '/messages', label: t.navMessages, icon: MessageSquare },
-    { to: '/profile', label: t.navProfile, icon: User, badge: unreadNotifications },
-  ];
-
-  return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 h-15 border-t border-[#E2E8E5] dark:border-[#344A40] bg-white/95 dark:bg-[#1C2C26]/95 backdrop-blur-md grid grid-cols-5">
-      {items.map((item) => {
-        const Icon = item.icon;
-        return (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                isActive
-                  ? 'text-[#087F5B] dark:text-[#34D399]'
-                  : 'text-[#64748B] dark:text-[#A7B9B0]'
-              }`
-            }
-          >
-            <span className="relative">
-              <Icon className="w-4.5 h-4.5" />
-              {item.badge ? (
-                <span className="absolute -top-1 -right-2 text-[9px] font-semibold bg-[#087F5B] text-white rounded-full px-1 tabular-nums">
-                  {item.badge}
-                </span>
-              ) : null}
-            </span>
-            <span>{item.label}</span>
-          </NavLink>
-        );
-      })}
-    </nav>
-  );
-}
-
-export function AppFooter() {
-  const { theme, setTheme, language, setLanguage, t } = usePreferences();
-  const { isAdmin } = useAuth();
-
-  return (
-    <footer className="border-t border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#16241F] pb-20 md:pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <Link to="/" className="group inline-block">
-              <NirvorLogo size="md" showSubtitle />
-            </Link>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">{t.tagline}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#64748B] dark:text-[#A7B9B0]">
-            <Link to="/explore" className="hover:text-[#087F5B] dark:hover:text-[#34D399]">{t.navExplore}</Link>
-            <Link to="/delivery" className="hover:text-[#087F5B] dark:hover:text-[#34D399]">{t.navDelivery}</Link>
-            <Link to="/wallet" className="hover:text-[#087F5B] dark:hover:text-[#34D399]">{t.navWallet}</Link>
-            <Link to="/help" className="hover:text-[#087F5B] dark:hover:text-[#34D399]">{t.footerHelp}</Link>
-            <Link to="/guidelines" className="hover:text-[#087F5B] dark:hover:text-[#34D399]">{t.footerGuidelines}</Link>
-            <Link to="/terms" className="hover:text-[#087F5B] dark:hover:text-[#34D399]">{t.footerTerms}</Link>
-            <Link to="/privacy" className="hover:text-[#087F5B] dark:hover:text-[#34D399]">{t.footerPrivacy}</Link>
-            {isAdmin && (
-              <Link to="/admin" className="hover:text-[#087F5B] dark:hover:text-[#34D399] font-medium">
-                {t.navAdmin}
+      {/* Footer */}
+      <footer className="border-t border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#10201C]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div className="md:col-span-5 space-y-3">
+              <Link to="/" className="inline-flex">
+                <NirvorLogo size="md" showSubtitle />
               </Link>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-8 pt-6 border-t border-[#E2E8E5] dark:border-[#344A40] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-            © {new Date().getFullYear()} NIRVOR (নির্ভর). Built for SEU students, Bangladesh.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFF3F0] dark:bg-[#1C2C26]" role="group" aria-label="Language switcher">
-              <button
-                type="button"
-                onClick={() => setLanguage('en')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                  language === 'en'
-                    ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white shadow-xs'
-                    : 'text-[#64748B] dark:text-[#A7B9B0]'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage('bn')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                  language === 'bn'
-                    ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white shadow-xs'
-                    : 'text-[#64748B] dark:text-[#A7B9B0]'
-                }`}
-              >
-                বাংলা
-              </button>
+              <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] max-w-sm leading-relaxed">
+                {t.supportingMessage}
+              </p>
+              <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+                {t.directPayNotice}
+              </p>
             </div>
 
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFF3F0] dark:bg-[#1C2C26]" role="group" aria-label="Theme switcher">
-              {(['light', 'dark', 'system'] as const).map((mode) => (
+            <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 text-sm">
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#123C32] dark:text-[#EBF5F0]">
+                  Marketplace
+                </h3>
+                <ul className="space-y-2 text-[#52675F] dark:text-[#9BB5AA]">
+                  <li>
+                    <Link to="/about" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerAbout}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/explore" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerExplore}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/become-a-provider" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerBecomeProvider}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#123C32] dark:text-[#EBF5F0]">
+                  Support
+                </h3>
+                <ul className="space-y-2 text-[#52675F] dark:text-[#9BB5AA]">
+                  <li>
+                    <Link to="/faq" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerFaq}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/contact" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerContact}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/help" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerHelp}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#123C32] dark:text-[#EBF5F0]">
+                  Policies
+                </h3>
+                <ul className="space-y-2 text-[#52675F] dark:text-[#9BB5AA]">
+                  <li>
+                    <Link to="/terms" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerTerms}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/privacy" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerPrivacy}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/guidelines" className="hover:text-[#1C7657] dark:hover:text-[#5EC29B]">
+                      {t.footerGuidelines}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-[#DCE5DF] dark:border-[#264138] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <p className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+              © {new Date().getFullYear()} Nirvor. {t.tagline}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <div className="inline-flex rounded-lg border border-[#DCE5DF] dark:border-[#264138] p-0.5 bg-[#F7F9F7] dark:bg-[#0D1916]">
                 <button
-                  key={mode}
                   type="button"
-                  onClick={() => setTheme(mode)}
-                  className={`px-2.5 py-1 text-xs font-medium capitalize rounded-md transition-colors cursor-pointer ${
-                    theme === mode
-                      ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white shadow-xs'
-                      : 'text-[#64748B] dark:text-[#A7B9B0]'
+                  onClick={() => setLanguage('en')}
+                  className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
+                    language === 'en'
+                      ? 'bg-white dark:bg-[#1C7657] text-[#123C32] dark:text-white shadow-xs'
+                      : 'text-[#52675F] dark:text-[#9BB5AA]'
                   }`}
                 >
-                  {mode}
+                  EN
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setLanguage('bn')}
+                  className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
+                    language === 'bn'
+                      ? 'bg-white dark:bg-[#1C7657] text-[#123C32] dark:text-white shadow-xs'
+                      : 'text-[#52675F] dark:text-[#9BB5AA]'
+                  }`}
+                >
+                  বাংলা
+                </button>
+              </div>
+              <div className="inline-flex rounded-lg border border-[#DCE5DF] dark:border-[#264138] p-0.5 bg-[#F7F9F7] dark:bg-[#0D1916]">
+                {(['light', 'dark', 'system'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setTheme(m)}
+                    className={`px-2.5 py-1 rounded-md font-medium capitalize cursor-pointer ${
+                      theme === m
+                        ? 'bg-white dark:bg-[#1C7657] text-[#123C32] dark:text-white shadow-xs'
+                        : 'text-[#52675F] dark:text-[#9BB5AA]'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+
+      {/* Mobile bottom navigation for signed-in users */}
+      {isAuthSignedIn && (
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-white/95 dark:bg-[#0D1916]/95 backdrop-blur border-t border-[#DCE5DF] dark:border-[#264138] grid grid-cols-5">
+          {[
+            { to: '/explore', label: 'Explore', icon: Compass },
+            { to: '/my-tasks', label: 'Activity', icon: Briefcase },
+            { to: '/post-task', label: 'Post', icon: Plus },
+            { to: '/messages', label: 'Messages', icon: MessageSquare },
+            { to: '/profile', label: 'Profile', icon: User },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+                  active
+                    ? 'text-[#1C7657] dark:text-[#5EC29B]'
+                    : 'text-[#52675F] dark:text-[#9BB5AA]'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* Unused icon references avoided cleanly */}
+      <span className="hidden" aria-hidden="true"><Home /><FileText /></span>
+
+      <OnboardingModal />
+      <SignInModal />
+    </div>
   );
 }
 
-export function OnboardingModal() {
-  const { firebaseUser, profile, authReady, profileLoaded, completeOnboarding, settings, logOutUser } = useAuth();
-  const { t } = usePreferences();
-  const [displayName, setDisplayName] = useState(firebaseUser?.displayName || '');
+function OnboardingModal() {
+  const { firebaseUser, profile, authReady, profileLoaded, completeOnboarding } = useAuth();
+  const { activeRole, setActiveRole } = usePreferences();
+  const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
   const [hideRealName, setHideRealName] = useState(false);
-  const [department, setDepartment] = useState<string>(SEU_DEPARTMENTS[0]);
-  const [semester, setSemester] = useState<string>(SEU_SEMESTERS[0]);
+  const [department, setDepartment] = useState<string>(USER_FIELDS[0]);
+  const [semester, setSemester] = useState<string>(EXPERIENCE_LEVELS[0]);
   const [phone, setPhone] = useState('');
   const [bio, setBio] = useState('');
   const [saving, setSaving] = useState(false);
@@ -521,129 +682,174 @@ export function OnboardingModal() {
     if (firebaseUser?.displayName) {
       setDisplayName((prev) => prev || firebaseUser.displayName || '');
     }
-  }, [firebaseUser?.uid, firebaseUser?.displayName]);
+  }, [firebaseUser?.displayName]);
 
   const shouldOpen = Boolean(
-    authReady &&
-      profileLoaded &&
-      firebaseUser &&
-      (!profile || !profile.onboardingCompleted),
+    authReady && profileLoaded && firebaseUser && (!profile || !profile.onboardingCompleted),
   );
   if (!shouldOpen) return null;
 
-  const isUniEmail = isUniversityEmail(firebaseUser?.email);
-  const welcomeGrant = Math.min(5, Math.max(0, Number(settings.welcomeTokens ?? 5)));
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setError('');
     if (!displayName.trim()) {
-      setError('Please enter your full name.');
+      setError('Please enter your name.');
       return;
     }
-    const cleanHandle = username.trim() ? normalizeUsername(username) : '';
+    const cleanHandle = normalizeUsername(username);
     if (cleanHandle && !isValidUsernameHandle(cleanHandle)) {
       setError('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
       return;
     }
     if (hideRealName && !cleanHandle) {
-      setError('Choose a username to hide your real name.');
+      setError('Please choose a username before hiding your real name.');
       return;
     }
     setSaving(true);
-    setError('');
     try {
       await completeOnboarding({
-        displayName,
-        username: cleanHandle,
+        displayName: displayName.trim(),
+        username: cleanHandle || undefined,
         hideRealName,
         department,
         semester,
-        phone,
-        bio,
+        phone: phone.trim(),
+        bio: bio.trim(),
       });
     } catch (err) {
-      let msg = err instanceof Error ? err.message : 'Failed to save profile.';
-      if (msg.startsWith('{')) {
-        try {
-          const parsed = JSON.parse(msg) as { error?: string };
-          if (parsed.error) msg = parsed.error;
-        } catch {
-          // keep original message
-        }
-      }
-      setError(msg);
+      setError(err instanceof Error ? err.message : 'Could not save profile.');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal open={shouldOpen} title="Complete your profile" onClose={() => {}}>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="rounded-lg bg-[#D1FAE5]/50 dark:bg-[#064E3B]/40 p-3.5 text-sm text-[#064E3B] dark:text-[#D1FAE5]">
-          Signed in as <span className="font-medium">{firebaseUser?.email}</span>.{' '}
-          {isUniEmail
-            ? `University email verified — you'll get ${welcomeGrant} free welcome tokens.`
-            : `Anyone can join. The ${welcomeGrant} free welcome tokens are only for university emails (.edu, .edu.bd, .ac.bd).`}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Complete your Nirvor profile"
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border border-[#DCE5DF] dark:border-[#264138] bg-white dark:bg-[#142621] p-6 shadow-2xl space-y-4"
+      >
+        <div className="space-y-1">
+          <h2 className="text-xl font-bold text-[#123C32] dark:text-[#EBF5F0]">
+            Complete your profile
+          </h2>
+          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+            One free account lets you both request and offer services anytime.
+          </p>
         </div>
 
-        <Field label="Full name">
+        {/* Starting intention (does not lock role) */}
+        <div className="space-y-1.5">
+          <span className="block text-sm font-medium text-[#13251F] dark:text-[#EBF5F0]">
+            What would you like to do first?
+          </span>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveRole('requester')}
+              className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                activeRole === 'requester'
+                  ? 'border-[#1C7657] bg-[#D9EFE3]/55 dark:border-[#5EC29B] dark:bg-[#123C32]'
+                  : 'border-[#DCE5DF] dark:border-[#264138] bg-[#F7F9F7] dark:bg-[#10201C]'
+              }`}
+            >
+              <span className="block text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">
+                Find a service
+              </span>
+              <span className="block text-[11px] text-[#52675F] dark:text-[#9BB5AA]">
+                Post or browse help
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveRole('solver')}
+              className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                activeRole === 'solver'
+                  ? 'border-[#1C7657] bg-[#D9EFE3]/55 dark:border-[#5EC29B] dark:bg-[#123C32]'
+                  : 'border-[#DCE5DF] dark:border-[#264138] bg-[#F7F9F7] dark:bg-[#10201C]'
+              }`}
+            >
+              <span className="block text-sm font-semibold text-[#123C32] dark:text-[#EBF5F0]">
+                Offer a service
+              </span>
+              <span className="block text-[11px] text-[#52675F] dark:text-[#9BB5AA]">
+                Share your skills
+              </span>
+            </button>
+          </div>
+          <p className="text-[11px] text-[#52675F] dark:text-[#9BB5AA]">
+            You can switch between both anytime inside your account.
+          </p>
+        </div>
+
+        <Field
+          label="Full name"
+          hint={hideRealName ? 'Saved privately and hidden from public pages.' : 'Visible on your profile unless hidden below.'}
+        >
           <Input
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="e.g., Tanvir Ahmed"
-            maxLength={100}
+            placeholder="Your full name"
             required
           />
         </Field>
 
         <Field
           label="Username (optional)"
-          hint="Lowercase letters, numbers, or underscores (3–30 chars)."
+          hint="3–30 characters: lowercase letters, numbers, underscores."
         >
           <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#64748B] dark:text-[#A7B9B0] select-none">@</span>
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#52675F] dark:text-[#9BB5AA] select-none">
+              @
+            </span>
             <Input
               value={username}
               onChange={(e) => setUsername(normalizeUsername(e.target.value))}
-              placeholder="e.g., tanvir_cse"
+              placeholder="your_handle"
               maxLength={30}
               className="pl-8"
             />
           </div>
         </Field>
 
-        <label className="flex items-start gap-2.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] p-3 cursor-pointer">
+        <label className="flex items-start gap-3 rounded-lg border border-[#DCE5DF] dark:border-[#264138] bg-[#F7F9F7] dark:bg-[#10201C] p-3 cursor-pointer">
           <input
             type="checkbox"
             checked={hideRealName}
             onChange={(e) => setHideRealName(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#087F5B] rounded"
+            className="mt-0.5 h-4 w-4 accent-[#1C7657] rounded"
           />
-          <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-            <span className="block text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
-              Hide my real name publicly
+          <span className="space-y-0.5 text-xs">
+            <span className="flex items-center gap-1.5 font-medium text-[#13251F] dark:text-[#EBF5F0]">
+              <EyeOff className="w-3.5 h-3.5" />
+              <span>Hide my real name publicly</span>
             </span>
-            {hideRealName && username
-              ? `Other users will only see @${username}.`
-              : 'Show @username instead of your real name across the site.'}
+            <span className="block text-[#52675F] dark:text-[#9BB5AA]">
+              {hideRealName && username
+                ? `Shown as @${username} across requests, comments, and chats.`
+                : 'Choose a username above to display @username instead of your real name.'}
+            </span>
           </span>
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Department (required)">
+          <Field label="Primary focus">
             <Select value={department} onChange={(e) => setDepartment(e.target.value)}>
-              {SEU_DEPARTMENTS.map((d) => (
+              {USER_FIELDS.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>
               ))}
             </Select>
           </Field>
-
-          <Field label="Current semester (required)">
+          <Field label="Background">
             <Select value={semester} onChange={(e) => setSemester(e.target.value)}>
-              {SEU_SEMESTERS.map((s) => (
+              {EXPERIENCE_LEVELS.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -652,40 +858,20 @@ export function OnboardingModal() {
           </Field>
         </div>
 
-        <Field label="Phone number (private by default)" hint="Never shown publicly. Share voluntarily in private chat only.">
-          <Input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="01XXXXXXXXX"
-            maxLength={32}
-          />
+        <Field label="Phone number (optional, private)" hint="Never shown publicly.">
+          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
         </Field>
 
         <Field label="Short bio (optional)">
-          <Textarea
-            rows={2}
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            placeholder="Skills, subjects you enjoy helping with, or availability..."
-            maxLength={600}
-          />
+          <Textarea rows={2} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What do you need help with or what skills can you offer?" />
         </Field>
 
-        {error && <p className="text-sm text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
+        {error && <p className="text-xs text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
 
-        <div className="flex items-center justify-between pt-2">
-          <Button type="button" variant="ghost" onClick={() => void logOutUser()}>
-            {t.signOut}
-          </Button>
-          <Button type="submit" disabled={saving}>
-            {saving
-              ? 'Setting up account...'
-              : isUniEmail
-              ? `Activate & claim ${welcomeGrant} tokens`
-              : 'Activate account'}
-          </Button>
-        </div>
+        <Button type="submit" disabled={saving} className="w-full" size="lg">
+          {saving ? 'Saving profile...' : 'Start using Nirvor'}
+        </Button>
       </form>
-    </Modal>
+    </div>
   );
 }

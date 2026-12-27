@@ -283,16 +283,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const publicDisplayName = (hideRealName ? `@${nextHandle}` : safeFullName || `@${nextHandle}`).slice(0, 100);
 
       const isUniEmail = targetUser.emailVerified && isUniversityEmail(email);
-      // Cap welcome tokens at 5 to match Firestore security rules even if platform_settings is higher.
-      const maxUniWelcome = Math.min(5, Math.max(0, Number(settings.welcomeTokens ?? 5)));
-      const welcomeAmount = isUniEmail ? maxUniWelcome : 0;
+      // Free Initial Launch: no welcome tokens granted or required
+      const welcomeAmount = 0;
       const now = serverTimestamp();
-      const expiryDate = new Date();
-      expiryDate.setDate(expiryDate.getDate() + (settings.tokenExpiryDays || 365));
 
       const safePhotoURL = (targetUser.photoURL || '').trim().slice(0, 500);
-      const safeDepartment = payload.department.trim().slice(0, 120);
-      const safeSemester = payload.semester.trim().slice(0, 40);
+      const safeDepartment = (payload.department || 'General / Everyday Services').trim().slice(0, 120);
+      const safeSemester = (payload.semester || 'New to Nirvor').trim().slice(0, 40);
       const safeBio = (payload.bio || '').trim().slice(0, 600);
       const safePhone = (payload.phone || '').trim().slice(0, 32);
 
@@ -383,39 +380,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
         }
 
+        // Preserve empty wallet doc for backwards compatibility with existing Firestore rules & future monetization
         if (!existingWallet.exists()) {
           batch.set(doc(db, 'wallets', uid), {
             userId: uid,
             balance: welcomeAmount,
-            totalEarned: welcomeAmount,
+            totalEarned: 0,
             totalSpent: 0,
-            welcomeGranted: welcomeAmount > 0,
+            welcomeGranted: false,
             updatedAt: now,
           });
-          if (welcomeAmount > 0) {
-            const txRef = doc(collection(db, 'token_transactions'));
-            batch.set(txRef, {
-              userId: uid,
-              type: 'welcome',
-              amount: welcomeAmount,
-              balanceAfter: welcomeAmount,
-              description: `Welcome reward (${welcomeAmount} free tokens for university email)`,
-              relatedTaskId: '',
-              actorId: uid,
-              expiresAt: expiryDate.toISOString(),
-              createdAt: now,
-            });
-          }
           const notifRef = doc(collection(db, 'notifications'));
           batch.set(notifRef, {
             userId: uid,
             type: 'admin_notice',
-            title: 'Welcome to NIRVOR',
-            body:
-              welcomeAmount > 0
-                ? `You received ${welcomeAmount} free welcome tokens (1 token = ৳1) for your university email.`
-                : 'Your account is active. Complete tasks for free or top up tokens via bKash/Nagad to post tasks.',
-            link: '/wallet',
+            title: 'Welcome to Nirvor',
+            body: 'Your account is active. You can explore services, post requests, or offer your skills — completely free.',
+            link: '/explore',
             read: false,
             createdAt: now,
           });

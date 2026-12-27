@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Search, SlidersHorizontal, Trophy } from 'lucide-react';
-import { CAMPUS_LOCATIONS } from '../lib/constants';
+import { Award, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { DEFAULT_CATEGORIES, SERVICE_LOCATIONS } from '../lib/constants';
 import {
   fetchCategories,
   fetchSavedTaskIds,
@@ -37,7 +37,7 @@ export function ExplorePage() {
 
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [topSolvers, setTopSolvers] = useState<UserProfile[]>([]);
+  const [featuredProviders, setFeaturedProviders] = useState<UserProfile[]>([]);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
@@ -46,7 +46,7 @@ export function ExplorePage() {
   const [locationFilter, setLocationFilter] = useState('all');
   const [minBudget, setMinBudget] = useState('');
   const [maxBudget, setMaxBudget] = useState('');
-  const [sortBy, setSortBy] = useState<'relevance' | 'newest' | 'budget_high' | 'budget_low'>('relevance');
+  const [sortBy, setSortBy] = useState<'newest' | 'budget_high' | 'budget_low'>('newest');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
 
@@ -57,25 +57,35 @@ export function ExplorePage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' }>({ message: '', type: 'success' });
 
   useEffect(() => {
+    setKeyword(searchParams.get('q') || '');
+    setCategoryFilter(searchParams.get('category') || 'all');
+  }, [searchParams]);
+
+  useEffect(() => {
     let active = true;
     const load = async () => {
       try {
-        const [taskList, catList, solvers] = await Promise.all([
+        const [taskList, catList, providers] = await Promise.all([
           fetchTasks(120),
           fetchCategories(),
           fetchTopSolvers(6),
         ]);
         if (active) {
           setTasks(taskList.filter((item) => item.status !== 'draft'));
-          setCategories(catList.filter((c) => c.active));
-          setTopSolvers(solvers);
+          const mergedCats = catList.filter((c) => c.active);
+          setCategories(
+            mergedCats.length > 0
+              ? mergedCats
+              : DEFAULT_CATEGORIES.map((c) => ({ ...c, createdAt: '' })),
+          );
+          setFeaturedProviders(providers);
         }
         if (firebaseUser?.uid) {
           const ids = await fetchSavedTaskIds(firebaseUser.uid);
           if (active) setSavedIds(new Set(ids));
         }
       } catch {
-        if (active) setToast({ message: 'Failed to load tasks.', type: 'error' });
+        if (active) setToast({ message: 'Failed to load services.', type: 'error' });
       } finally {
         if (active) setLoading(false);
       }
@@ -86,7 +96,6 @@ export function ExplorePage() {
     };
   }, [firebaseUser?.uid]);
 
-  // No department filter on public Explore — own department is prioritized automatically first!
   const filteredTasks = useMemo(() => {
     const q = keyword.trim().toLowerCase();
     const minB = minBudget ? Number(minBudget) : null;
@@ -95,8 +104,17 @@ export function ExplorePage() {
     const list = tasks.filter((item) => {
       if (openOnly && item.status !== 'open' && item.status !== 'in_review') return false;
       if (showSavedOnly && !savedIds.has(item.id)) return false;
-      if (categoryFilter !== 'all' && item.categoryId !== categoryFilter) return false;
-      if (locationFilter !== 'all' && !item.location.toLowerCase().includes(locationFilter.toLowerCase())) return false;
+      if (categoryFilter !== 'all') {
+        const matchesId = item.categoryId === categoryFilter;
+        const activeCat = categories.find((c) => c.id === categoryFilter);
+        const matchesName =
+          activeCat &&
+          item.categoryName.toLowerCase().includes(activeCat.nameEn.split('&')[0].trim().toLowerCase());
+        if (!matchesId && !matchesName) return false;
+      }
+      if (locationFilter !== 'all' && !item.location.toLowerCase().includes(locationFilter.toLowerCase())) {
+        return false;
+      }
       if (minB !== null && item.budget < minB) return false;
       if (maxB !== null && item.budget > maxB) return false;
       if (q) {
@@ -106,28 +124,14 @@ export function ExplorePage() {
       return true;
     });
 
-    const userDept = profile?.department;
     return list.sort((a, b) => {
-      // Always prioritize own department first on relevance / newest
-      if (sortBy === 'relevance' || sortBy === 'newest') {
-        const aOwn = userDept && a.department === userDept ? 1 : 0;
-        const bOwn = userDept && b.department === userDept ? 1 : 0;
-        if (aOwn !== bOwn) return bOwn - aOwn;
-      }
       if (sortBy === 'budget_high') return b.budget - a.budget;
       if (sortBy === 'budget_low') return a.budget - b.budget;
       const ta = (a.createdAt as { seconds?: number } | null)?.seconds ?? 0;
       const tb = (b.createdAt as { seconds?: number } | null)?.seconds ?? 0;
       return tb - ta;
     });
-  }, [tasks, keyword, categoryFilter, locationFilter, minBudget, maxBudget, sortBy, showSavedOnly, openOnly, savedIds, profile?.department]);
-
-  const ownDeptTasks = profile?.department
-    ? filteredTasks.filter((item) => item.department === profile.department)
-    : [];
-  const otherTasks = profile?.department
-    ? filteredTasks.filter((item) => item.department !== profile.department)
-    : filteredTasks;
+  }, [tasks, categories, keyword, categoryFilter, locationFilter, minBudget, maxBudget, sortBy, showSavedOnly, openOnly, savedIds]);
 
   const handleCategoryClick = (catId: string) => {
     setCategoryFilter(catId);
@@ -139,7 +143,7 @@ export function ExplorePage() {
 
   const handleToggleSave = async (taskId: string) => {
     if (!firebaseUser) {
-      setToast({ message: 'Sign in to save tasks.', type: 'error' });
+      setToast({ message: 'Sign in to save requests.', type: 'error' });
       return;
     }
     const isCurrently = savedIds.has(taskId);
@@ -158,8 +162,7 @@ export function ExplorePage() {
 
   const handleSuggest = async (e: FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser || !profile) return;
-    if (!sugName.trim()) return;
+    if (!firebaseUser || !profile || !sugName.trim()) return;
     setSugSaving(true);
     try {
       await submitCategorySuggestion({
@@ -171,7 +174,7 @@ export function ExplorePage() {
       setSuggestOpen(false);
       setSugName('');
       setSugReason('');
-      setToast({ message: 'Category suggestion submitted for admin review.', type: 'success' });
+      setToast({ message: 'Category suggestion submitted for review.', type: 'success' });
     } catch {
       setToast({ message: 'Failed to submit category suggestion.', type: 'error' });
     } finally {
@@ -183,16 +186,14 @@ export function ExplorePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
+          <h1 className="text-3xl font-bold text-[#123C32] dark:text-[#EBF5F0]">
             {t.exploreTasks}
           </h1>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
-            {profile?.department
-              ? `${t.ownDeptPriority} (${profile.department}). ${t.otherDeptsAfter}.`
-              : 'Pick an open problem and apply to solve.'}
+          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA] mt-1">
+            Discover open service requests and connect with people who need your skills.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {firebaseUser && (
             <Button variant="secondary" size="sm" onClick={() => setSuggestOpen(true)}>
               Suggest Category
@@ -205,18 +206,18 @@ export function ExplorePage() {
         </div>
       </div>
 
-      {/* Category interactive segmented buttons */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      {/* Category buttons */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => handleCategoryClick('all')}
           className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
             categoryFilter === 'all'
-              ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-              : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#1F2937] dark:hover:text-[#ECFDF5]'
+              ? 'bg-[#1C7657] text-white dark:bg-[#22936B] dark:text-[#0D1916]'
+              : 'bg-white dark:bg-[#142621] text-[#52675F] dark:text-[#9BB5AA] border border-[#DCE5DF] dark:border-[#264138] hover:text-[#123C32] dark:hover:text-[#EBF5F0]'
           }`}
         >
-          All
+          All Categories
         </button>
         {categories.map((cat) => (
           <button
@@ -225,8 +226,8 @@ export function ExplorePage() {
             onClick={() => handleCategoryClick(cat.id)}
             className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               categoryFilter === cat.id
-                ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#1F2937] dark:hover:text-[#ECFDF5]'
+                ? 'bg-[#1C7657] text-white dark:bg-[#22936B] dark:text-[#0D1916]'
+                : 'bg-white dark:bg-[#142621] text-[#52675F] dark:text-[#9BB5AA] border border-[#DCE5DF] dark:border-[#264138] hover:text-[#123C32] dark:hover:text-[#EBF5F0]'
             }`}
           >
             {language === 'bn' ? cat.nameBn : cat.nameEn}
@@ -234,10 +235,10 @@ export function ExplorePage() {
         ))}
       </div>
 
-      {/* Search & Secondary Filters (No Department Filter by Requirement!) */}
-      <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      {/* Search & Filters */}
+      <div className="bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div className="md:col-span-4 relative">
-          <Search className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#52675F] dark:text-[#9BB5AA] absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
@@ -248,7 +249,7 @@ export function ExplorePage() {
         <div className="md:col-span-2">
           <Select value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} aria-label="Filter by location">
             <option value="all">All locations</option>
-            {CAMPUS_LOCATIONS.map((loc) => (
+            {SERVICE_LOCATIONS.map((loc) => (
               <option key={loc} value={loc}>
                 {loc}
               </option>
@@ -272,9 +273,8 @@ export function ExplorePage() {
           />
         </div>
         <div className="md:col-span-2">
-          <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label="Sort tasks">
-            <option value="relevance">Relevance</option>
-            <option value="newest">Newest</option>
+          <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label="Sort requests">
+            <option value="newest">Newest first</option>
             <option value="budget_high">Highest budget</option>
             <option value="budget_low">Lowest budget</option>
           </Select>
@@ -300,42 +300,39 @@ export function ExplorePage() {
         </div>
       </div>
 
-      {/* Top Solvers Leaderboard */}
-      {topSolvers.length > 0 && (
+      {/* Featured Providers */}
+      {featuredProviders.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5] flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-[#087F5B] dark:text-[#34D399]" />
-              <span>Top Solvers</span>
+            <h2 className="text-base font-semibold text-[#123C32] dark:text-[#EBF5F0] flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#1C7657] dark:text-[#5EC29B]" />
+              <span>Active Providers</span>
             </h2>
-            <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-              Ranked by completed tasks &amp; rating
+            <span className="text-xs text-[#52675F] dark:text-[#9BB5AA]">
+              Based on completed requests &amp; ratings
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {topSolvers.map((solver, index) => (
+            {featuredProviders.map((provider) => (
               <Link
-                key={solver.uid}
-                to={`/users/${solver.uid}`}
-                className="flex items-center gap-3 p-3.5 rounded-xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] hover:border-[#087F5B] dark:hover:border-[#34D399] transition-colors"
+                key={provider.uid}
+                to={`/users/${provider.uid}`}
+                className="flex items-center gap-3 p-3.5 rounded-xl bg-white dark:bg-[#142621] border border-[#DCE5DF] dark:border-[#264138] hover:border-[#1C7657] dark:hover:border-[#5EC29B] transition-colors"
               >
-                <span className="w-6 text-center text-xs font-bold tabular-nums text-[#087F5B] dark:text-[#34D399] shrink-0">
-                  #{index + 1}
-                </span>
-                <Avatar src={solver.photoURL} name={solver.displayName} size="sm" />
+                <Avatar src={provider.photoURL} name={provider.displayName} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5] truncate">
-                      {solver.displayName}
+                    <span className="text-sm font-semibold text-[#13251F] dark:text-[#EBF5F0] truncate">
+                      {provider.displayName}
                     </span>
-                    {(solver.isUniversityVerified || solver.isIdVerified) && <VerifiedLabel />}
+                    {(provider.isUniversityVerified || provider.isIdVerified) && <VerifiedLabel />}
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5 tabular-nums">
-                    <span className="truncate">{solver.department}</span>
+                  <div className="flex items-center gap-2 text-xs text-[#52675F] dark:text-[#9BB5AA] mt-0.5 tabular-nums">
+                    <span className="truncate">{provider.department}</span>
                     <span>·</span>
-                    <RatingInline avg={solver.ratingAvg} count={solver.ratingCount} />
+                    <RatingInline avg={provider.ratingAvg} count={provider.ratingCount} />
                     <span>·</span>
-                    <span className="shrink-0">{solver.completedTasksCount} solved</span>
+                    <span className="shrink-0">{provider.completedTasksCount} done</span>
                   </div>
                 </div>
               </Link>
@@ -357,75 +354,49 @@ export function ExplorePage() {
           title={t.noTasksTitle}
           description={t.noTasksDesc}
           action={
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setKeyword('');
-                setCategoryFilter('all');
-                setLocationFilter('all');
-                setMinBudget('');
-                setMaxBudget('');
-                setShowSavedOnly(false);
-                setOpenOnly(false);
-              }}
-            >
-              Reset filters
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2.5">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setKeyword('');
+                  setCategoryFilter('all');
+                  setLocationFilter('all');
+                  setMinBudget('');
+                  setMaxBudget('');
+                  setShowSavedOnly(false);
+                  setOpenOnly(false);
+                  setSearchParams({}, { replace: true });
+                }}
+              >
+                Reset filters
+              </Button>
+              <Button onClick={() => navigate('/post-task')}>Post a Request</Button>
+            </div>
           }
         />
       ) : (
-        <div className="space-y-10">
-          {ownDeptTasks.length > 0 && (
-            <section className="space-y-4">
-              <h2 className="text-base font-semibold text-[#087F5B] dark:text-[#34D399]">
-                From your department · {profile?.department} ({ownDeptTasks.length})
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {ownDeptTasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    isOwnDepartment
-                    isSaved={savedIds.has(task.id)}
-                    onToggleSave={handleToggleSave}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {otherTasks.length > 0 && (
-            <section className="space-y-4">
-              {ownDeptTasks.length > 0 && (
-                <h2 className="text-base font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
-                  Across other SEU departments ({otherTasks.length})
-                </h2>
-              )}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {otherTasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    isSaved={savedIds.has(task.id)}
-                    onToggleSave={handleToggleSave}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredTasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              isSaved={savedIds.has(task.id)}
+              onToggleSave={handleToggleSave}
+            />
+          ))}
         </div>
       )}
 
-      <Modal open={suggestOpen} title="Suggest a new task category" onClose={() => setSuggestOpen(false)}>
+      <Modal open={suggestOpen} title="Suggest a service category" onClose={() => setSuggestOpen(false)}>
         <form onSubmit={handleSuggest} className="space-y-4">
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-            Admins review category suggestions before adding them to the marketplace.
+          <p className="text-sm text-[#52675F] dark:text-[#9BB5AA]">
+            Admins review category suggestions before adding them to Nirvor.
           </p>
           <Field label="Category name">
             <Input
               value={sugName}
               onChange={(e) => setSugName(e.target.value)}
-              placeholder="e.g., Video Editing, Lab Equipment Rental"
+              placeholder="e.g., Pet Care, Appliance Servicing"
               required
             />
           </Field>
@@ -434,7 +405,7 @@ export function ExplorePage() {
               rows={3}
               value={sugReason}
               onChange={(e) => setSugReason(e.target.value)}
-              placeholder="Briefly describe the types of student tasks..."
+              placeholder="Briefly describe the types of services..."
             />
           </Field>
           <div className="flex justify-end gap-2">
