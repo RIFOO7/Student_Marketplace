@@ -200,18 +200,18 @@ export function MyTasksPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
       {/* DISTINCT INTERFACE HEADER BANNER */}
       {isSolverMode ? (
-        /* SOLVER / PROVIDER WORKSPACE HEADER */
+        /* SOLVER WORKSPACE HEADER */
         <div className="rounded-2xl bg-[#064E3B] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#D1FAE5]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#D1FAE5]">
               <Wrench className="w-3.5 h-3.5" />
-              <span>Solver Workspace</span>
+              <span>Solver Mode</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em]">
-              Your Service Jobs & Proposals
+              Your Jobs & Applications
             </h1>
             <p className="text-sm text-[#D1FAE5]/90">
-              Apply to open requests, manage active jobs, and deliver great work for seekers.
+              Apply to open tasks posted by Seekers and track the jobs you are working on. Solvers cannot post or offer services.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -221,7 +221,7 @@ export function MyTasksPage() {
               className="inline-flex items-center gap-2 rounded-lg bg-[#10B981] hover:bg-[#34D399] text-[#06281E] font-semibold text-sm px-5 py-2.5 min-h-[42px] transition-colors cursor-pointer"
             >
               <Compass className="w-4 h-4" />
-              <span>Find Open Work</span>
+              <span>Browse Open Tasks</span>
             </button>
             <button
               type="button"
@@ -233,18 +233,18 @@ export function MyTasksPage() {
           </div>
         </div>
       ) : (
-        /* SEEKER / REQUESTER WORKSPACE HEADER */
+        /* SEEKER WORKSPACE HEADER */
         <div className="rounded-2xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#064E3B] dark:text-[#D1FAE5]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#064E3B] dark:text-[#D1FAE5]">
               <Briefcase className="w-3.5 h-3.5" />
-              <span>Seeker Workspace</span>
+              <span>Seeker Mode</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#064E3B] dark:text-[#ECFDF5]">
-              Your Posted Requests
+              Your Posted Tasks
             </h1>
             <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-              Post what you need done, compare responses from solvers, and track progress.
+              Post what you need done, pick a solver who applies, and follow progress.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -510,9 +510,9 @@ export function MyTasksPage() {
         postedTasks.length === 0 ? (
           <EmptyState
             icon={<Briefcase className="w-5 h-5" />}
-            title="No requests posted yet"
-            description="Describe what you need and receive proposals from skilled solvers — completely free."
-            action={<Button onClick={() => navigate('/post-task')}>Post your first request</Button>}
+            title="No tasks posted yet"
+            description="Post what you need done and pick a solver who applies — completely free."
+            action={<Button onClick={() => navigate('/post-task')}>Post your first task</Button>}
           />
         ) : (
           <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
@@ -590,12 +590,12 @@ export function MyTasksPage() {
           </div>
         )
       ) : savedTasks.length === 0 ? (
-        <EmptyState
-          icon={<Bookmark className="w-5 h-5" />}
-          title="No saved requests yet"
-          description="Bookmark services while browsing so you can revisit them anytime."
-          action={<Button onClick={() => navigate('/explore')}>Find Services</Button>}
-        />
+          <EmptyState
+            icon={<Bookmark className="w-5 h-5" />}
+            title="No saved tasks yet"
+            description="Bookmark tasks while browsing so you can come back to them anytime."
+            action={<Button onClick={() => navigate('/explore')}>Browse Tasks</Button>}
+          />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {savedTasks.map((task) => (

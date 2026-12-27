@@ -18,6 +18,7 @@ import {
 } from '../lib/firestore-api';
 import { useAuth } from '../lib/auth';
 import type { AppNotification } from '../types/domain';
+import { NotificationIcon } from './TopBarIcons';
 
 type NotifFilter = 'all' | 'unread' | 'tasks';
 
@@ -257,8 +258,8 @@ export function NotificationList({
           </div>
         ) : nonMessageNotifications.length === 0 ? (
           <div className="px-6 py-10 text-center space-y-2">
-            <div className="mx-auto w-10 h-10 rounded-full bg-[#F1F5F2] dark:bg-[#243831] text-[#64748B] dark:text-[#A7B9B0] flex items-center justify-center">
-              <Bell className="w-4 h-4" />
+            <div className="mx-auto w-10 h-10 rounded-full bg-[#F1F5F2] dark:bg-[#243831] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+              <NotificationIcon className="w-5 h-5" />
             </div>
             <p className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
               You&apos;re all caught up
@@ -405,16 +406,21 @@ export function NotificationBellPopover() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Notifications"
+        title="Notifications"
         aria-expanded={open}
-        className={`relative w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+        className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border ${
           open
-            ? 'bg-[#D1FAE5]/70 text-[#064E3B] dark:bg-[#243831] dark:text-[#ECFDF5]'
-            : 'text-[#64748B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/45 dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#243831]'
+            ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981] shadow-xs'
+            : 'bg-[#F4F7F5] text-[#064E3B] border-[#E2E8E5] hover:bg-[#D1FAE5]/70 hover:border-[#087F5B]/35 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40] dark:hover:bg-[#243831]'
         }`}
       >
-        <Bell className="w-4 h-4" />
+        <NotificationIcon
+          active={open}
+          hasUnread={unreadNotifications > 0}
+          className="w-[19px] h-[19px]"
+        />
         {unreadNotifications > 0 && (
-          <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ring-2 ring-white dark:ring-[#0F1A16] bg-[#087F5B] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
             {unreadNotifications > 9 ? '9+' : unreadNotifications}
           </span>
         )}

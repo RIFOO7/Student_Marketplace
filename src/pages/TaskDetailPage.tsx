@@ -20,6 +20,7 @@ import {
   formatBDT,
   formatShortDate,
 } from '../lib/constants';
+import { getDemoTaskById, isDemoTaskId } from '../lib/demo-tasks';
 import { compressTaskImageFile } from '../lib/profile-media';
 import {
   acceptApplicant,
@@ -68,8 +69,9 @@ export function TaskDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { firebaseUser, profile, settings, isAdmin, signInGoogle } = useAuth();
+  const { firebaseUser, profile, settings, isAdmin, authReady, signInGoogle } = useAuth();
   const { setActiveRole, t } = usePreferences();
+  const isDemoTask = isDemoTaskId(taskId);
 
   const applySectionRef = useRef<HTMLDivElement | null>(null);
   const applicationsSectionRef = useRef<HTMLDivElement | null>(null);
@@ -115,7 +117,26 @@ export function TaskDetailPage() {
   const [busy, setBusy] = useState(false);
 
   const loadAll = useCallback(async () => {
-    if (!taskId) return;
+    if (!taskId || !authReady) return;
+    if (isDemoTask) {
+      setTask(getDemoTaskById(taskId));
+      setComments([]);
+      setApplications([]);
+      setMyApplication(null);
+      setSaved(false);
+      setLoading(false);
+      return;
+    }
+    if (!firebaseUser?.uid) {
+      // Real tasks are never loaded before login
+      setTask(null);
+      setComments([]);
+      setApplications([]);
+      setMyApplication(null);
+      setSaved(false);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const tData = await fetchTaskById(taskId);
@@ -123,22 +144,21 @@ export function TaskDetailPage() {
       if (tData) {
         setEditTitle(tData.title);
         setEditDesc(tData.description);
-        const cmts = await fetchTaskComments(taskId);
+        const [cmts, savedIds] = await Promise.all([
+          fetchTaskComments(taskId),
+          fetchSavedTaskIds(firebaseUser.uid),
+        ]);
         setComments(cmts);
+        setSaved(savedIds.includes(taskId));
 
-        if (firebaseUser?.uid) {
-          const savedIds = await fetchSavedTaskIds(firebaseUser.uid);
-          setSaved(savedIds.includes(taskId));
-
-          if (tData.customerId === firebaseUser.uid) {
-            const apps = await fetchApplicationsForTask(taskId, firebaseUser.uid);
-            setApplications(apps);
-            const profMap = await fetchPublicProfiles(apps.map((a) => a.workerId));
-            setSolverProfiles(profMap);
-          } else {
-            const mine = await fetchWorkerApplications(firebaseUser.uid);
-            setMyApplication(mine.find((a) => a.taskId === taskId) || null);
-          }
+        if (tData.customerId === firebaseUser.uid) {
+          const apps = await fetchApplicationsForTask(taskId, firebaseUser.uid);
+          setApplications(apps);
+          const profMap = await fetchPublicProfiles(apps.map((a) => a.workerId));
+          setSolverProfiles(profMap);
+        } else {
+          const mine = await fetchWorkerApplications(firebaseUser.uid);
+          setMyApplication(mine.find((a) => a.taskId === taskId) || null);
         }
       }
     } catch {
@@ -146,7 +166,7 @@ export function TaskDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [taskId, firebaseUser?.uid]);
+  }, [taskId, authReady, isDemoTask, firebaseUser?.uid]);
 
   useEffect(() => {
     void loadAll();
@@ -223,10 +243,29 @@ export function TaskDetailPage() {
     }
   };
 
-  if (loading) {
+  if (loading || !authReady) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
         <div className="h-64 rounded-xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!firebaseUser && !isDemoTask) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16">
+        <EmptyState
+          icon={<Briefcase className="w-5 h-5" />}
+          title="Sign in to view real tasks"
+          description="Real posted tasks are private to logged-in members. Sign in or create a free account to see full details, or explore the demo preview."
+          action={
+            <div className="flex flex-wrap justify-center gap-2.5">
+              <Button onClick={() => navigate('/signup')}>Create free account</Button>
+              <Button variant="secondary" onClick={() => navigate('/login')}>Log in</Button>
+              <Button variant="ghost" onClick={() => navigate('/explore')}>View demo tasks</Button>
+            </div>
+          }
+        />
       </div>
     );
   }
@@ -253,8 +292,8 @@ export function TaskDetailPage() {
     task.applicantCount === 0 &&
     applications.length === 0 &&
     !task.assignedWorkerId;
-  const canDeleteAny = canDelete || isAdmin;
-  const canApply = !isCustomer && !myApplication && ['open', 'in_review'].includes(task.status);
+  const canDeleteAny = !isDemoTask && (canDelete || isAdmin);
+  const canApply = !isDemoTask && !isCustomer && !myApplication && ['open', 'in_review'].includes(task.status);
 
   const handleApply = async (e: FormEvent) => {
     e.preventDefault();
@@ -442,7 +481,7 @@ export function TaskDetailPage() {
         customerId: task.customerId,
         customerName: task.customerName,
         workerId,
-        workerName: workerName || 'Service Provider',
+        workerName: workerName || 'Solver',
       });
       navigate(`/messages?conv=${convId}`);
     } catch {
@@ -553,6 +592,22 @@ export function TaskDetailPage() {
         <span>Back to Explore</span>
       </Link>
 
+      {isDemoTask && (
+        <div className="rounded-xl border border-[#087F5B]/30 dark:border-[#34D399]/30 bg-[#D1FAE5]/35 dark:bg-[#064E3B]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+          <span className="text-[#064E3B] dark:text-[#ECFDF5]">
+            This is a sample demo task only. Sign in to view real posted tasks and apply.
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
+              {t.signIn}
+            </Button>
+            <Button size="sm" onClick={() => navigate('/signup')}>
+              Create free account
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Main Column */}
         <div className="lg:col-span-8 space-y-6">
@@ -563,7 +618,7 @@ export function TaskDetailPage() {
                 <span aria-hidden="true">·</span>
                 <span>{task.department}</span>
                 <span aria-hidden="true">·</span>
-                <span>Posted {formatShortDate(task.createdAt)}</span>
+                <span>{isDemoTask ? 'Demo preview' : `Posted ${formatShortDate(task.createdAt)}`}</span>
                 <span aria-hidden="true">·</span>
                 <StatusText status={task.status} />
               </div>
@@ -768,10 +823,19 @@ export function TaskDetailPage() {
                 </div>
               </div>
 
-              {!firebaseUser ? (
+              {isDemoTask ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                   <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-                    Sign in to apply for this service request.
+                    You cannot apply to a demo preview. Sign in to see real posted tasks.
+                  </p>
+                  <Button onClick={() => navigate('/signup')}>
+                    Create free account
+                  </Button>
+                </div>
+              ) : !firebaseUser ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+                    Sign in to apply for this task.
                   </p>
                   <Button onClick={() => void handleSolverLogin()}>
                     {t.loginAsSolver}
@@ -951,7 +1015,7 @@ export function TaskDetailPage() {
             <h2 className="text-lg font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
               Public questions & comments ({comments.length})
             </h2>
-            {firebaseUser && (
+            {firebaseUser && !isDemoTask && (
               <form onSubmit={handleComment} className="flex gap-2">
                 <Input
                   value={commentText}
@@ -1032,7 +1096,11 @@ export function TaskDetailPage() {
             </div>
 
             {/* Action buttons based on role & state */}
-            {!firebaseUser ? (
+            {isDemoTask ? (
+              <Button className="w-full" onClick={() => navigate('/signup')}>
+                Create free account to see real tasks
+              </Button>
+            ) : !firebaseUser ? (
               <Button className="w-full" onClick={() => void handleSolverLogin()}>
                 {t.loginAsSolver}
               </Button>
@@ -1095,18 +1163,24 @@ export function TaskDetailPage() {
               <Avatar src={task.customerAvatar} name={task.customerName} size="md" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <Link
-                    to={`/users/${task.customerId}`}
-                    className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5] hover:underline truncate"
-                  >
-                    {task.customerName}
-                  </Link>
+                  {isDemoTask ? (
+                    <span className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5] truncate">
+                      {task.customerName}
+                    </span>
+                  ) : (
+                    <Link
+                      to={`/users/${task.customerId}`}
+                      className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5] hover:underline truncate"
+                    >
+                      {task.customerName}
+                    </Link>
+                  )}
                   {task.customerVerified && <VerifiedLabel compact />}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
                   <RatingInline avg={task.customerRating} />
                   <span>·</span>
-                  <span>Customer</span>
+                  <span>{isDemoTask ? 'Demo Preview' : 'Customer'}</span>
                 </div>
               </div>
             </div>

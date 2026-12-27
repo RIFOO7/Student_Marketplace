@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Award, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { Award, Eye, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { DEFAULT_CATEGORIES, SERVICE_LOCATIONS } from '../lib/constants';
+import { DEMO_TASKS } from '../lib/demo-tasks';
 import {
   fetchCategories,
   fetchSavedTaskIds,
@@ -30,8 +31,10 @@ import {
 } from '../components/ui';
 
 export function ExplorePage() {
-  const { profile, firebaseUser } = useAuth();
-  const { t, language } = usePreferences();
+  const { profile, firebaseUser, authReady } = useAuth();
+  const { t, language, activeRole } = usePreferences();
+  const isGuestView = authReady && !firebaseUser;
+  const isSolverMode = Boolean(firebaseUser && activeRole === 'solver');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -62,13 +65,28 @@ export function ExplorePage() {
   }, [searchParams]);
 
   useEffect(() => {
+    if (!authReady) return;
     let active = true;
     const load = async () => {
+      if (!firebaseUser?.uid) {
+        // Signed-out guests only see static demo tasks — never real tasks or user profiles
+        if (active) {
+          setTasks(DEMO_TASKS);
+          setCategories(DEFAULT_CATEGORIES.map((c) => ({ ...c, createdAt: '' })));
+          setFeaturedProviders([]);
+          setSavedIds(new Set());
+          setLoading(false);
+        }
+        return;
+      }
+
+      setLoading(true);
       try {
-        const [taskList, catList, providers] = await Promise.all([
+        const [taskList, catList, providers, ids] = await Promise.all([
           fetchTasks(120),
           fetchCategories(),
           fetchTopSolvers(6),
+          fetchSavedTaskIds(firebaseUser.uid),
         ]);
         if (active) {
           setTasks(taskList.filter((item) => item.status !== 'draft'));
@@ -79,10 +97,7 @@ export function ExplorePage() {
               : DEFAULT_CATEGORIES.map((c) => ({ ...c, createdAt: '' })),
           );
           setFeaturedProviders(providers);
-        }
-        if (firebaseUser?.uid) {
-          const ids = await fetchSavedTaskIds(firebaseUser.uid);
-          if (active) setSavedIds(new Set(ids));
+          setSavedIds(new Set(ids));
         }
       } catch {
         if (active) setToast({ message: 'Failed to load services.', type: 'error' });
@@ -94,7 +109,7 @@ export function ExplorePage() {
     return () => {
       active = false;
     };
-  }, [firebaseUser?.uid]);
+  }, [authReady, firebaseUser?.uid]);
 
   const filteredTasks = useMemo(() => {
     const q = keyword.trim().toLowerCase();
@@ -187,10 +202,14 @@ export function ExplorePage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
-            {t.exploreTasks}
+            {isGuestView ? 'Demo Tasks Preview' : t.exploreTasks}
           </h1>
           <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
-            Discover open service requests and connect with people who need your skills.
+            {isGuestView
+              ? 'These are sample tasks only. Sign in to view real posted tasks and apply.'
+              : isSolverMode
+                ? 'Find tasks people posted and apply to finish them. Solvers do not post or offer services.'
+                : 'Browse open tasks posted by Seekers, or post your own task.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -199,12 +218,35 @@ export function ExplorePage() {
               Suggest Category
             </Button>
           )}
-          <Button size="sm" onClick={() => navigate('/post-task')}>
-            <Plus className="w-4 h-4" />
-            <span>{t.postTask}</span>
-          </Button>
+          {!isSolverMode && (
+            <Button size="sm" onClick={() => navigate(firebaseUser ? '/post-task' : '/signup')}>
+              <Plus className="w-4 h-4" />
+              <span>{firebaseUser ? t.postTask : 'Create free account'}</span>
+            </Button>
+          )}
         </div>
       </div>
+
+      {isGuestView && (
+        <div className="rounded-xl border border-[#087F5B]/30 dark:border-[#34D399]/30 bg-[#D1FAE5]/35 dark:bg-[#064E3B]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+          <div className="flex items-start sm:items-center gap-2.5 text-[#064E3B] dark:text-[#ECFDF5]">
+            <Eye className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0 text-[#087F5B] dark:text-[#34D399]" />
+            <span>
+              {language === 'bn'
+                ? 'এগুলো শুধুই ডেমো কাজ। আসল কাজ দেখতে, আবেদন করতে বা পোস্ট করতে সাইন-ইন করুন।'
+                : 'Demo mode — real posted tasks are hidden until you log in.'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
+              {t.signIn}
+            </Button>
+            <Button size="sm" onClick={() => navigate('/signup')}>
+              {language === 'bn' ? 'অ্যাকাউন্ট খুলুন' : 'Sign up free'}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Category buttons */}
       <div className="flex flex-wrap items-center gap-2">
@@ -306,10 +348,10 @@ export function ExplorePage() {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5] flex items-center gap-2">
               <Award className="w-4 h-4 text-[#087F5B] dark:text-[#34D399]" />
-              <span>Active Providers</span>
+              <span>Top Solvers</span>
             </h2>
             <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-              Based on completed requests &amp; ratings
+              Based on completed tasks &amp; ratings
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -370,7 +412,9 @@ export function ExplorePage() {
               >
                 Reset filters
               </Button>
-              <Button onClick={() => navigate('/post-task')}>Post a Request</Button>
+              {!isSolverMode && (
+                <Button onClick={() => navigate('/post-task')}>{t.postTask}</Button>
+              )}
             </div>
           }
         />
@@ -380,6 +424,7 @@ export function ExplorePage() {
             <TaskCard
               key={task.id}
               task={task}
+              isDemo={isGuestView}
               isSaved={savedIds.has(task.id)}
               onToggleSave={handleToggleSave}
             />
@@ -387,7 +432,7 @@ export function ExplorePage() {
         </div>
       )}
 
-      <Modal open={suggestOpen} title="Suggest a service category" onClose={() => setSuggestOpen(false)}>
+      <Modal open={suggestOpen} title="Suggest a task category" onClose={() => setSuggestOpen(false)}>
         <form onSubmit={handleSuggest} className="space-y-4">
           <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
             Admins review category suggestions before adding them to Nirvor.
@@ -396,7 +441,7 @@ export function ExplorePage() {
             <Input
               value={sugName}
               onChange={(e) => setSugName(e.target.value)}
-              placeholder="e.g., Pet Care, Appliance Servicing"
+              placeholder="e.g., Video Editing, Resume Formatting"
               required
             />
           </Field>

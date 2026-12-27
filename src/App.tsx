@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PreferencesProvider } from './lib/preferences';
-import { AuthProvider } from './lib/auth';
+import { AuthProvider, useAuth } from './lib/auth';
 import { LayoutChrome } from './components/LayoutChrome';
+import { NirvorMark } from './components/NirvorLogo';
+import { LandingSignUpPage } from './pages/LandingSignUpPage';
 import { HomePage } from './pages/HomePage';
 import { ExplorePage } from './pages/ExplorePage';
 import { PostTaskPage } from './pages/PostTaskPage';
@@ -17,6 +19,28 @@ function MarketplaceLayout({ children }: { children: React.ReactNode }) {
   return <LayoutChrome>{children}</LayoutChrome>;
 }
 
+function RootRoute() {
+  const { firebaseUser, isGuest, authReady } = useAuth();
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAF8] dark:bg-[#0F1A16]">
+        <NirvorMark size={40} className="animate-pulse" />
+      </div>
+    );
+  }
+
+  if (firebaseUser || isGuest) {
+    return (
+      <MarketplaceLayout>
+        <HomePage />
+      </MarketplaceLayout>
+    );
+  }
+
+  return <LandingSignUpPage initialMode="signup" />;
+}
+
 export function App() {
   return (
     <PreferencesProvider>
@@ -26,8 +50,13 @@ export function App() {
             {/* Dedicated Admin Panel (strictly gated, independent chrome) */}
             <Route path="/admin/*" element={<AdminDashboardPage />} />
 
+            {/* Dedicated Landing Sign-Up & Introduction Routes */}
+            <Route path="/signup" element={<LandingSignUpPage initialMode="signup" />} />
+            <Route path="/welcome" element={<LandingSignUpPage initialMode="signup" />} />
+            <Route path="/login" element={<LandingSignUpPage initialMode="login" />} />
+
             {/* Public & Authenticated Marketplace Routes */}
-            <Route path="/" element={<MarketplaceLayout><HomePage /></MarketplaceLayout>} />
+            <Route path="/" element={<RootRoute />} />
             <Route path="/explore" element={<MarketplaceLayout><ExplorePage /></MarketplaceLayout>} />
             <Route path="/post-task" element={<MarketplaceLayout><PostTaskPage /></MarketplaceLayout>} />
             <Route path="/tasks/:taskId" element={<MarketplaceLayout><TaskDetailPage /></MarketplaceLayout>} />

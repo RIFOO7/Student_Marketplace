@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Image as ImageIcon, Plus, Trash2, Upload } from 'lucide-react';
+import { FileText, Image as ImageIcon, Plus, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import { SERVICE_LOCATIONS, formatBDT } from '../lib/constants';
 import { createTaskWithFee, fetchCategories } from '../lib/firestore-api';
 import { compressTaskImageFile } from '../lib/profile-media';
@@ -11,13 +11,13 @@ import { Avatar, Button, Field, Input, Select, StatusText, Textarea, VerifiedLab
 
 export function PostTaskPage() {
   const { firebaseUser, isGuest, profile, settings, openSignInModal, signInGoogle } = useAuth();
-  const { t, language } = usePreferences();
+  const { t, language, activeRole, setActiveRole } = usePreferences();
   const navigate = useNavigate();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [categoryId, setCategoryId] = useState('digital-creative');
+  const [categoryId, setCategoryId] = useState('presentation-slides');
   const [budget, setBudget] = useState('500');
   const [deadline, setDeadline] = useState(() => {
     const d = new Date();
@@ -53,12 +53,42 @@ export function PostTaskPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
-          Sign in to post a request
+          Sign in to post a task
         </h1>
         <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-          Create a free account to describe what you need and connect with skilled service providers.
+          Create a free account to describe what you need done and pick a solver who applies.
         </p>
         <Button onClick={() => void signInGoogle()}>Sign in with Google</Button>
+      </div>
+    );
+  }
+
+  if (firebaseUser && activeRole === 'solver') {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-5">
+        <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+          <ShieldAlert className="w-6 h-6" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
+            {language === 'bn'
+              ? 'সলভাররা কোনো কাজ বা সার্ভিস পোস্ট করতে পারেন না'
+              : 'Solvers cannot post or offer services'}
+          </h1>
+          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
+            {language === 'bn'
+              ? 'সলভার মোডে আপনি শুধু অন্যদের পোস্ট করা কাজ দেখে আবেদন করতে পারবেন। নিজের কাজ পোস্ট করতে চাইলে সিকার মোডে যান।'
+              : 'In Solver mode, you can only browse and apply to tasks posted by others. Only Seekers can post a task request.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button onClick={() => navigate('/explore')}>
+            {language === 'bn' ? 'উন্মুক্ত কাজ দেখুন' : 'Browse Open Tasks'}
+          </Button>
+          <Button variant="secondary" onClick={() => setActiveRole('requester')}>
+            {language === 'bn' ? 'সিকার মোডে যান' : 'Switch to Seeker Mode'}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -128,6 +158,10 @@ export function PostTaskPage() {
       openSignInModal('/post-task');
       return;
     }
+    if (activeRole === 'solver') {
+      setError('Solvers cannot post or offer services. Switch to Seeker mode to post a task.');
+      return;
+    }
     const err = validate();
     if (err) {
       setError(err);
@@ -140,6 +174,10 @@ export function PostTaskPage() {
   const handlePublish = async (asDraft = false) => {
     if (!firebaseUser) {
       openSignInModal('/post-task');
+      return;
+    }
+    if (activeRole === 'solver') {
+      setError('Solvers cannot post or offer services. Switch to Seeker mode to post a task.');
       return;
     }
     if (!profile) return;
@@ -178,7 +216,7 @@ export function PostTaskPage() {
       <div>
         <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.postTask}</h1>
         <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
-          Describe what you need and preview how your service request appears to providers. Free to post.
+          Tell people what you need done, set a budget, and pick a solver who applies. Free to post.
         </p>
       </div>
 
@@ -193,7 +231,7 @@ export function PostTaskPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={140}
-              placeholder="e.g., Design a logo for my small café or assemble a bookshelf"
+              placeholder="e.g., Make a 12-slide presentation deck or deliver a parcel to Dhanmondi"
               required
             />
           </Field>
@@ -348,7 +386,7 @@ export function PostTaskPage() {
           {error && <p className="text-sm text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
 
           <div className="rounded-lg bg-[#D1FAE5]/40 dark:bg-[#064E3B]/50 border border-[#E2E8E5] dark:border-[#344A40] p-4 text-xs text-[#064E3B] dark:text-[#D1FAE5]">
-            Posting and applying on Nirvor are completely free during initial launch. You can agree on final terms and compensation directly with your chosen provider.
+            Posting a task and picking a solver are completely free. You agree on final payment directly with the person you choose.
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
@@ -417,10 +455,10 @@ export function PostTaskPage() {
           {confirmOpen && (
             <div className="bg-white dark:bg-[#1C2C26] border border-[#087F5B] dark:border-[#34D399] rounded-xl p-5 space-y-3">
               <h3 className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                Publish this service request?
+                Publish this task?
               </h3>
               <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
-                Publishing is free. You can edit or delete this request before selecting a provider.
+                Publishing is free. You can edit or delete this task before picking a solver.
               </p>
               <div className="flex justify-end gap-2">
                 <Button variant="secondary" size="sm" onClick={() => setConfirmOpen(false)}>

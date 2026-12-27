@@ -8,14 +8,17 @@ import { Avatar, RatingInline, StatusText, VerifiedLabel } from './ui';
 export function TaskCard({
   task,
   isSaved = false,
+  isDemo = false,
   onToggleSave,
 }: {
   task: TaskItem;
   isOwnDepartment?: boolean;
   isSaved?: boolean;
+  isDemo?: boolean;
   onToggleSave?: (taskId: string) => void;
 }) {
   const { t } = usePreferences();
+  const demo = isDemo || task.id.startsWith('demo-');
 
   return (
     <article className="group bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-[#087F5B]/60 dark:hover:border-[#34D399]/60 transition-all duration-150 hover:-translate-y-0.5">
@@ -24,9 +27,9 @@ export function TaskCard({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#64748B] dark:text-[#A7B9B0]">
             <span className="font-medium text-[#087F5B] dark:text-[#34D399]">{task.categoryName}</span>
             <span aria-hidden="true">·</span>
-            <span>{formatShortDate(task.createdAt)}</span>
+            <span>{demo ? 'Demo preview' : formatShortDate(task.createdAt)}</span>
           </div>
-          {onToggleSave && (
+          {!demo && onToggleSave && (
             <button
               type="button"
               onClick={(e) => {

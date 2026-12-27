@@ -480,7 +480,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             userId: uid,
             type: 'admin_notice',
             title: 'Welcome to Nirvor',
-            body: 'Your account is active. You can explore services, post requests, or offer your skills — completely free.',
+            body: 'Your account is ready. Post a task as a Seeker, or browse and apply to open tasks as a Solver — completely free.',
             link: '/explore',
             read: false,
             createdAt: now,

@@ -271,8 +271,8 @@ service cloud.firestore {
     }
 
     match /tasks/{taskId} {
-      allow get: if isValidId(taskId);
-      allow list: if true;
+      allow get: if isValidId(taskId) && isVerified();
+      allow list: if isVerified();
       allow create: if isValidId(taskId)
         && isVerified()
         && isValidTask(incoming())
@@ -316,10 +316,10 @@ service cloud.firestore {
         )
       );
 
-      // Public comments on tasks
+      // Task comments (signed-in users only)
       match /comments/{commentId} {
-        allow get: if isValidId(taskId) && isValidId(commentId);
-        allow list: if isValidId(taskId);
+        allow get: if isValidId(taskId) && isValidId(commentId) && isVerified();
+        allow list: if isValidId(taskId) && isVerified();
         allow create: if isValidId(taskId) && isValidId(commentId) && isVerified()
           && incoming().keys().hasAll(['taskId', 'authorId', 'authorName', 'content'])
           && incoming().taskId == taskId
@@ -512,6 +512,30 @@ service cloud.firestore {
         && (!(uid in inc.reactions) || isStr(inc.reactions[uid], 1, 16));
     }
 
+    function isValidChatAttachment(val) {
+      return val is map
+        && val.keys().hasAll(['name', 'type', 'mimeType', 'sizeLabel', 'url'])
+        && val.keys().hasOnly(['name', 'type', 'mimeType', 'sizeLabel', 'url'])
+        && isStr(val.name, 1, 160)
+        && val.type in ['image', 'file']
+        && isStr(val.mimeType, 1, 100)
+        && isStr(val.sizeLabel, 1, 32)
+        && val.url is string
+        && val.url.size() <= 700000
+        && val.url.matches('^data:(image/(jpeg|jpg|png|webp)|application/(pdf|zip|x-zip-compressed|msword|vnd\\.openxmlformats-officedocument\\.(wordprocessingml\\.document|spreadsheetml\\.sheet|presentationml\\.presentation))|text/(plain|csv));base64,[A-Za-z0-9+/=]+$');
+    }
+
+    function isValidVoiceNote(val) {
+      return val is map
+        && val.keys().hasAll(['mimeType', 'durationSec', 'url'])
+        && val.keys().hasOnly(['mimeType', 'durationSec', 'url'])
+        && isStr(val.mimeType, 1, 64)
+        && val.durationSec is number && val.durationSec >= 1 && val.durationSec <= 120
+        && val.url is string
+        && val.url.size() <= 700000
+        && val.url.matches('^data:audio/(webm|mp4|ogg|mpeg)(;[a-zA-Z0-9=]+)?;base64,[A-Za-z0-9+/=]+$');
+    }
+
     match /conversations/{convId} {
       allow get: if isValidId(convId) && (isAdmin() || (isVerified() && (resource == null || request.auth.uid in existing().participantIds)));
       allow list: if isAdmin() || (isVerified() && request.auth.uid in existing().participantIds);
@@ -552,6 +576,8 @@ service cloud.firestore {
           && incoming().senderId == request.auth.uid
           && isStr(incoming().text, 1, 2000)
           && (!('sharedPhone' in incoming()) || isStr(incoming().sharedPhone, 0, 32))
+          && (!('attachment' in incoming()) || isValidChatAttachment(incoming().attachment))
+          && (!('voiceNote' in incoming()) || isValidVoiceNote(incoming().voiceNote))
           && (!('replyTo' in incoming()) || isValidReplyTo(incoming().replyTo))
           && (!('reactions' in incoming()) || (incoming().reactions is map && incoming().reactions.size() <= 2));
         allow update: if isValidId(convId) && isValidId(msgId) && isVerified()

@@ -120,6 +120,11 @@ export function DeliveryTrackingPage() {
   // Load specific task when taskId is provided
   useEffect(() => {
     if (!taskId || !authReady) return;
+    if (!firebaseUser?.uid) {
+      setLoading(false);
+      setTask(null);
+      return;
+    }
     let active = true;
     const loadTask = async () => {
       setLoading(true);
@@ -134,7 +139,7 @@ export function DeliveryTrackingPage() {
     return () => {
       active = false;
     };
-  }, [taskId, authReady]);
+  }, [taskId, authReady, firebaseUser?.uid]);
 
   const isParticipant = Boolean(
     firebaseUser?.uid &&

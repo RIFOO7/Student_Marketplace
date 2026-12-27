@@ -23,6 +23,7 @@ import {
   calculateFee,
   DEFAULT_CATEGORIES,
   isValidUsernameHandle,
+  LEGACY_DEFAULT_CATEGORY_IDS,
   normalizeUsername,
 } from './constants';
 import type {
@@ -61,7 +62,9 @@ export async function fetchCategories(): Promise<Category[]> {
     if (snap.empty) {
       return DEFAULT_CATEGORIES.map((c) => ({ ...c, createdAt: null }));
     }
-    const existing = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Category, 'id'>) }));
+    const existing = snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as Omit<Category, 'id'>) }))
+      .filter((c) => !LEGACY_DEFAULT_CATEGORY_IDS.has(c.id));
     const existingIds = new Set(existing.map((c) => c.id));
     const missing = DEFAULT_CATEGORIES.filter((c) => !existingIds.has(c.id)).map((c) => ({
       ...c,
@@ -831,6 +834,18 @@ export async function sendChatMessage(input: {
   senderName: string;
   text: string;
   sharedPhone?: string;
+  attachment?: {
+    name: string;
+    type: 'image' | 'file';
+    mimeType: string;
+    sizeLabel: string;
+    url: string;
+  };
+  voiceNote?: {
+    mimeType: string;
+    durationSec: number;
+    url: string;
+  };
   replyTo?: { id: string; senderName: string; text: string };
 }): Promise<void> {
   const { conversation, senderId } = input;
@@ -844,6 +859,26 @@ export async function sendChatMessage(input: {
       senderName: input.senderName,
       text: input.text.trim(),
       ...(input.sharedPhone ? { sharedPhone: input.sharedPhone.trim() } : {}),
+      ...(input.attachment
+        ? {
+            attachment: {
+              name: input.attachment.name.slice(0, 160),
+              type: input.attachment.type,
+              mimeType: input.attachment.mimeType.slice(0, 100),
+              sizeLabel: input.attachment.sizeLabel.slice(0, 32),
+              url: input.attachment.url,
+            },
+          }
+        : {}),
+      ...(input.voiceNote
+        ? {
+            voiceNote: {
+              mimeType: input.voiceNote.mimeType.slice(0, 64),
+              durationSec: Math.min(120, Math.max(1, Math.round(input.voiceNote.durationSec))),
+              url: input.voiceNote.url,
+            },
+          }
+        : {}),
       ...(input.replyTo
         ? {
             replyTo: {

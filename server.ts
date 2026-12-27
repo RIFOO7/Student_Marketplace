@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response } from 'express';
+import { GoogleGenAI } from '@google/genai';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 
@@ -39,6 +40,28 @@ interface IpRateEntry {
 
 const otpStore = new Map<string, OtpRecord>();
 const ipRateStore = new Map<string, IpRateEntry>();
+const moderateRateStore = new Map<string, IpRateEntry>();
+
+function getGeminiClient(): GoogleGenAI | null {
+  const key = cleanEnv(process.env.GEMINI_API_KEY);
+  if (!key) return null;
+  return new GoogleGenAI({
+    apiKey: key,
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
+}
+
+function checkModerateRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const existing = moderateRateStore.get(ip);
+  if (!existing || existing.resetAt <= now) {
+    moderateRateStore.set(ip, { count: 1, resetAt: now + IP_WINDOW_MS });
+    return true;
+  }
+  if (existing.count >= 40) return false;
+  existing.count += 1;
+  return true;
+}
 
 const cleanupTimer = setInterval(() => {
   const now = Date.now();
@@ -47,6 +70,9 @@ const cleanupTimer = setInterval(() => {
   }
   for (const [ip, entry] of ipRateStore.entries()) {
     if (entry.resetAt <= now) ipRateStore.delete(ip);
+  }
+  for (const [ip, entry] of moderateRateStore.entries()) {
+    if (entry.resetAt <= now) moderateRateStore.delete(ip);
   }
 }, 60 * 1000);
 cleanupTimer.unref();
@@ -244,6 +270,122 @@ async function createApp() {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
+
+  const moderateSchema = z.object({
+    mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+    dataBase64: z.string().min(16).max(1_500_000).regex(/^[A-Za-z0-9+/=]+$/),
+  });
+
+  // Route-scoped higher limit solely for image moderation payloads
+  app.post(
+    '/api/moderate-image',
+    express.json({ limit: '2mb' }),
+    async (req: Request, res: Response) => {
+      const ip = getClientIp(req);
+      if (!checkModerateRateLimit(ip)) {
+        res.status(429).json({
+          error: 'Too many image checks. Please wait a few minutes and try again.',
+        });
+        return;
+      }
+
+      const parsed = moderateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Invalid image payload.' });
+        return;
+      }
+
+      const ai = getGeminiClient();
+      if (!ai) {
+        res.status(503).json({
+          error:
+            'Image safety scanning is unavailable right now because the Gemini API key is not configured.',
+        });
+        return;
+      }
+
+      try {
+        const interaction = await ai.interactions.create({
+          model: 'gemini-helium',
+          store: false,
+          generation_config: { thinking_level: 'minimal' },
+          system_instruction:
+            'You are a strict chat image safety moderator for a student and local services marketplace. ' +
+            'Inspect the image carefully and decide whether it is safe to send in private chat. ' +
+            'Set allowed=false if the image contains ANY of the following: ' +
+            '(1) nudity_or_explicit: nudity, partial/full intimate body exposure, lingerie/underwear focus, or sexually explicit/suggestive content; ' +
+            '(2) personal_sensitive_info: personal identity documents (NID card, passport, driver license, student ID with personal numbers), bank/debit/credit cards, OTP codes, passwords, private medical records, or sensitive personal financial info; ' +
+            '(3) violence_or_harm: graphic violence, blood, gore, self-harm, abuse, or weapons used threateningly; ' +
+            '(4) harassment_or_hate: hate speech, slurs, harassment, or threatening screenshots. ' +
+            'Otherwise set allowed=true, category="safe", and reason="Safe to share." ' +
+            'When uncertain about explicit content or private ID cards, prefer allowed=false to protect users.',
+          input: [
+            {
+              type: 'image',
+              mime_type: parsed.data.mimeType,
+              data: parsed.data.dataBase64,
+            },
+            {
+              type: 'text',
+              text: 'Analyze this image for chat safety and return JSON matching the schema.',
+            },
+          ],
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: {
+              type: 'object',
+              properties: {
+                allowed: { type: 'boolean' },
+                category: {
+                  type: 'string',
+                  enum: [
+                    'safe',
+                    'nudity_or_explicit',
+                    'personal_sensitive_info',
+                    'violence_or_harm',
+                    'harassment_or_hate',
+                  ],
+                },
+                reason: { type: 'string' },
+              },
+              required: ['allowed', 'category', 'reason'],
+            },
+          },
+        });
+
+        const raw = (interaction.output_text || '').trim();
+        const result = JSON.parse(raw) as {
+          allowed?: unknown;
+          category?: unknown;
+          reason?: unknown;
+        };
+
+        if (typeof result.allowed !== 'boolean' || typeof result.category !== 'string') {
+          res.status(502).json({
+            error: 'Could not verify image safety right now. Image was not sent.',
+          });
+          return;
+        }
+
+        res.json({
+          allowed: result.allowed,
+          category: result.category,
+          reason:
+            typeof result.reason === 'string' && result.reason.trim()
+              ? result.reason.trim().slice(0, 220)
+              : result.allowed
+                ? 'Safe to share.'
+                : 'Blocked by safety filter.',
+        });
+      } catch (err) {
+        console.error('Image moderation failed:', err instanceof Error ? err.message : 'unknown');
+        res.status(502).json({
+          error: 'Could not verify image safety right now. Image was not sent.',
+        });
+      }
+    },
+  );
 
   app.use(express.json({ limit: '16kb' }));
 

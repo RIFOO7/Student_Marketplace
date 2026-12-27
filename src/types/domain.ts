@@ -215,6 +215,20 @@ export interface MessageReplyRef {
   text: string;
 }
 
+export interface ChatAttachment {
+  name: string;
+  type: 'image' | 'file';
+  mimeType: string;
+  sizeLabel: string;
+  url: string;
+}
+
+export interface VoiceNote {
+  mimeType: string;
+  durationSec: number;
+  url: string;
+}
+
 export interface ChatMessage {
   id: string;
   conversationId: string;
@@ -222,6 +236,8 @@ export interface ChatMessage {
   senderName: string;
   text: string;
   sharedPhone?: string;
+  attachment?: ChatAttachment;
+  voiceNote?: VoiceNote;
   replyTo?: MessageReplyRef;
   reactions?: Record<string, string>;
   createdAt: unknown;

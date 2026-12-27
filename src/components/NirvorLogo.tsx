@@ -93,7 +93,7 @@ export function NirvorLogo({
         </span>
         {showSubtitle && (
           <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0] tracking-normal mt-1">
-            {language === 'bn' ? 'সার্ভিস মার্কেটপ্লেস' : 'Everyday service marketplace'}
+            {language === 'bn' ? 'কাজ পোস্ট করুন। সাহায্য পান।' : 'Post tasks. Get help.'}
           </span>
         )}
       </span>

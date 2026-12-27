@@ -29,6 +29,7 @@ import {
 } from '../lib/constants';
 import { NirvorLogo } from './NirvorLogo';
 import { NotificationBellPopover } from './NotificationCenter';
+import { MessageIcon } from './TopBarIcons';
 import { Button, Field, Input, Select, Textarea } from './ui';
 
 export function SignInModal() {
@@ -143,12 +144,12 @@ export function SignInModal() {
           </button>
 
           <p className="text-[11px] text-center text-[#64748B] dark:text-[#A7B9B0]">
-            Uses Google Sign-In · Free during initial launch · No card required
+            Free to use · Only Seekers post tasks · Solvers apply to posted tasks
           </p>
 
           <div className="flex items-center gap-3 py-1">
             <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#344A40]" />
-            <span className="text-[11px] uppercase tracking-wider text-[#64748B] dark:text-[#A7B9B0]">
+            <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
               {t.orDivider}
             </span>
             <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#344A40]" />
@@ -313,14 +314,6 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               <NavLink to="/my-tasks" className={linkCls}>
                 My Jobs
               </NavLink>
-              <NavLink to="/messages" className={({ isActive }) => `${linkCls({ isActive })} inline-flex items-center gap-1.5`}>
-                <span>{t.navMessages}</span>
-                {unreadMessages > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold inline-flex items-center justify-center tabular-nums">
-                    {unreadMessages > 9 ? '9+' : unreadMessages}
-                  </span>
-                )}
-              </NavLink>
               <NavLink to="/delivery" className={linkCls}>
                 {t.navDelivery}
               </NavLink>
@@ -336,18 +329,10 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
           ) : (
             <nav className="hidden lg:flex items-center gap-5">
               <NavLink to="/my-tasks" className={linkCls}>
-                My Requests
+                My Tasks
               </NavLink>
               <NavLink to="/explore" className={linkCls}>
-                Find Services
-              </NavLink>
-              <NavLink to="/messages" className={({ isActive }) => `${linkCls({ isActive })} inline-flex items-center gap-1.5`}>
-                <span>{t.navMessages}</span>
-                {unreadMessages > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold inline-flex items-center justify-center tabular-nums">
-                    {unreadMessages > 9 ? '9+' : unreadMessages}
-                  </span>
-                )}
+                Browse Tasks
               </NavLink>
               <NavLink to="/delivery" className={linkCls}>
                 {t.navDelivery}
@@ -406,7 +391,32 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                   </button>
                 </div>
 
-                <NotificationBellPopover />
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    to="/messages"
+                    aria-label="Messages"
+                    title="Messages"
+                    className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all border ${
+                      location.pathname.startsWith('/messages')
+                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981] shadow-xs'
+                        : 'bg-[#F4F7F5] text-[#064E3B] border-[#E2E8E5] hover:bg-[#D1FAE5]/70 hover:border-[#087F5B]/35 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40] dark:hover:bg-[#243831]'
+                    }`}
+                  >
+                    <MessageIcon
+                      active={location.pathname.startsWith('/messages')}
+                      cutout={location.pathname.startsWith('/messages')}
+                      hasUnread={unreadMessages > 0}
+                      className="w-[19px] h-[19px]"
+                    />
+                    {unreadMessages > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ring-2 ring-white dark:ring-[#0F1A16] bg-[#087F5B] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                        {unreadMessages > 9 ? '9+' : unreadMessages}
+                      </span>
+                    )}
+                  </Link>
+
+                  <NotificationBellPopover />
+                </div>
 
                 {isProviderMode ? (
                   <Button size="sm" onClick={() => navigate('/explore')} className="hidden xl:inline-flex">
@@ -432,10 +442,10 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               </>
             ) : (
               <div className="hidden sm:flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={() => openSignInModal()}>
+                <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
                   {t.signIn}
                 </Button>
-                <Button size="sm" onClick={() => openSignInModal('/explore')}>
+                <Button size="sm" onClick={() => navigate('/signup')}>
                   {t.getStarted}
                 </Button>
               </div>
@@ -479,10 +489,10 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                     {t.navAbout}
                   </NavLink>
                   <div className="pt-3 mt-2 border-t border-[#E2E8E5] dark:border-[#344A40] flex flex-col sm:flex-row gap-2">
-                    <Button variant="secondary" className="w-full" onClick={() => { setMobileMenuOpen(false); openSignInModal(); }}>
+                    <Button variant="secondary" className="w-full" onClick={() => { setMobileMenuOpen(false); navigate('/login'); }}>
                       {t.signIn}
                     </Button>
-                    <Button className="w-full" onClick={() => { setMobileMenuOpen(false); openSignInModal('/explore'); }}>
+                    <Button className="w-full" onClick={() => { setMobileMenuOpen(false); navigate('/signup'); }}>
                       {t.getStarted}
                     </Button>
                   </div>
@@ -525,13 +535,13 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                   ) : (
                     <>
                       <NavLink to="/my-tasks" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
-                        My Requests
+                        My Tasks
                       </NavLink>
                       <NavLink to="/post-task" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
                         {t.postTask}
                       </NavLink>
                       <NavLink to="/explore" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
-                        Find Services
+                        Browse Tasks
                       </NavLink>
                     </>
                   )}
@@ -618,7 +628,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
 
             <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 text-sm">
               <div className="space-y-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#064E3B] dark:text-[#ECFDF5]">
+                <h3 className="text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                   Marketplace
                 </h3>
                 <ul className="space-y-2 text-[#64748B] dark:text-[#A7B9B0]">
@@ -641,7 +651,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               </div>
 
               <div className="space-y-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#064E3B] dark:text-[#ECFDF5]">
+                <h3 className="text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                   Support
                 </h3>
                 <ul className="space-y-2 text-[#64748B] dark:text-[#A7B9B0]">
@@ -664,7 +674,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               </div>
 
               <div className="space-y-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#064E3B] dark:text-[#ECFDF5]">
+                <h3 className="text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                   Policies
                 </h3>
                 <ul className="space-y-2 text-[#64748B] dark:text-[#A7B9B0]">
@@ -772,7 +782,11 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                 }`}
               >
                 <span className="relative inline-flex">
-                  <Icon className="w-5 h-5" />
+                  {item.to === '/messages' ? (
+                    <MessageIcon hasUnread={unreadMessages > 0} className="w-5 h-5" />
+                  ) : (
+                    <Icon className="w-5 h-5" />
+                  )}
                   {item.to === '/messages' && unreadMessages > 0 && (
                     <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#087F5B] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
                       {unreadMessages > 9 ? '9+' : unreadMessages}
@@ -869,14 +883,14 @@ function OnboardingModal() {
             Complete your profile
           </h2>
           <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-            One free account lets you both request and offer services anytime.
+            Seekers post tasks with a budget. Solvers browse and apply to complete them.
           </p>
         </div>
 
-        {/* Starting intention (does not lock role) */}
+        {/* Starting mode */}
         <div className="space-y-1.5">
           <span className="block text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
-            What would you like to do first?
+            How do you want to start?
           </span>
           <div className="grid grid-cols-2 gap-2.5">
             <button
@@ -889,10 +903,10 @@ function OnboardingModal() {
               }`}
             >
               <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                Find a service
+                Post a task
               </span>
               <span className="block text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
-                Post or browse help
+                Seeker mode
               </span>
             </button>
             <button
@@ -905,15 +919,15 @@ function OnboardingModal() {
               }`}
             >
               <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                Offer a service
+                Do posted tasks
               </span>
               <span className="block text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
-                Share your skills
+                Solver mode
               </span>
             </button>
           </div>
           <p className="text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
-            You can switch between both anytime inside your account.
+            Only Seekers post tasks. Solvers apply to posted tasks and cannot offer services.
           </p>
         </div>
 
@@ -993,7 +1007,7 @@ function OnboardingModal() {
         </Field>
 
         <Field label="Short bio (optional)">
-          <Textarea rows={2} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What do you need help with or what skills can you offer?" />
+          <Textarea rows={2} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="A short note about the tasks you post or like to help with" />
         </Field>
 
         {error && <p className="text-xs text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
