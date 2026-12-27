@@ -306,28 +306,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           getDoc(doc(db, 'users_private', uid)),
           getDoc(doc(db, 'wallets', uid)),
         ]);
+        const prevHandle = existingProfile.exists()
+          ? normalizeUsername(String(existingProfile.data()?.username || ''))
+          : '';
+        if (prevHandle && nextHandle && prevHandle !== nextHandle) {
+          throw new Error('Your username is permanent and cannot be changed.');
+        }
+        const fixedHandle = prevHandle || nextHandle;
+        const resolvedHideRealName = Boolean(payload.hideRealName && fixedHandle);
+        const resolvedPublicName = (resolvedHideRealName ? `@${fixedHandle}` : safeFullName || (fixedHandle ? `@${fixedHandle}` : publicDisplayName)).slice(0, 100);
+
         const batch = writeBatch(db);
 
-        if (nextHandle) {
-          const prevHandle = existingProfile.exists()
-            ? normalizeUsername(String(existingProfile.data()?.username || ''))
-            : '';
-          if (prevHandle && prevHandle !== nextHandle) {
-            batch.delete(doc(db, 'usernames', prevHandle));
-          }
-          if (prevHandle !== nextHandle) {
-            batch.set(doc(db, 'usernames', nextHandle), {
-              uid,
-              updatedAt: now,
-            });
-          }
+        if (fixedHandle && !prevHandle) {
+          batch.set(doc(db, 'usernames', fixedHandle), {
+            uid,
+            updatedAt: now,
+          });
         }
 
         if (existingProfile.exists()) {
           batch.update(doc(db, 'users', uid), {
-            displayName: publicDisplayName,
-            username: nextHandle,
-            hideRealName,
+            displayName: resolvedPublicName,
+            username: fixedHandle,
+            hideRealName: resolvedHideRealName,
             photoURL: safePhotoURL,
             department: safeDepartment,
             semester: safeSemester,
@@ -338,9 +340,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           const newProfile: UserProfile = {
             uid,
-            displayName: publicDisplayName,
-            username: nextHandle,
-            hideRealName,
+            displayName: resolvedPublicName,
+            username: fixedHandle,
+            hideRealName: resolvedHideRealName,
             photoURL: safePhotoURL,
             department: safeDepartment,
             semester: safeSemester,

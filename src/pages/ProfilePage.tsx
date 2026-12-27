@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { Ban, Bell, Camera, ExternalLink, EyeOff, LogOut, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Ban, Bell, Camera, ExternalLink, EyeOff, Lock, LogOut, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import {
   SEU_DEPARTMENTS,
@@ -582,26 +582,47 @@ export function ProfilePage() {
                 />
               </Field>
 
-              <Field
-                label="Username (optional)"
-                hint="3–30 characters: lowercase letters, numbers, and underscores only."
-                error={
-                  username.trim() && !isValidUsernameHandle(normalizeUsername(username))
-                    ? 'Use at least 3 lowercase letters, numbers, or underscores.'
-                    : undefined
-                }
-              >
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#64748B] dark:text-[#A7B9B0] select-none">@</span>
-                  <Input
-                    value={username}
-                    onChange={(e) => setUsername(normalizeUsername(e.target.value))}
-                    placeholder="e.g., rahim_cse"
-                    maxLength={30}
-                    className="pl-8"
-                  />
-                </div>
-              </Field>
+              {(() => {
+                const hasFixedUsername = Boolean(shown?.username && shown.username.trim());
+                return (
+                  <Field
+                    label={hasFixedUsername ? 'Username (fixed)' : 'Username (optional)'}
+                    hint={
+                      hasFixedUsername
+                        ? 'Your username is permanent and cannot be changed.'
+                        : '3–30 characters (lowercase letters, numbers, underscores). Permanent once saved — cannot be changed later.'
+                    }
+                    error={
+                      !hasFixedUsername && username.trim() && !isValidUsernameHandle(normalizeUsername(username))
+                        ? 'Use at least 3 lowercase letters, numbers, or underscores.'
+                        : undefined
+                    }
+                  >
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#64748B] dark:text-[#A7B9B0] select-none">@</span>
+                      <Input
+                        value={hasFixedUsername ? shown.username || '' : username}
+                        onChange={(e) => {
+                          if (!hasFixedUsername) {
+                            setUsername(normalizeUsername(e.target.value));
+                          }
+                        }}
+                        disabled={hasFixedUsername}
+                        readOnly={hasFixedUsername}
+                        placeholder="e.g., rahim_cse"
+                        maxLength={30}
+                        className={`pl-8 ${hasFixedUsername ? 'pr-9 bg-[#F1F5F2] dark:bg-[#16241F] text-[#64748B] dark:text-[#A7B9B0] cursor-not-allowed opacity-85' : ''}`}
+                      />
+                      {hasFixedUsername && (
+                        <Lock
+                          className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-label="Username locked"
+                        />
+                      )}
+                    </div>
+                  </Field>
+                );
+              })()}
 
               <label className="flex items-start gap-3 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] p-3.5 cursor-pointer">
                 <input

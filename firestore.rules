@@ -138,6 +138,12 @@ service cloud.firestore {
           && incoming().uid == existing().uid
           && incoming().isIdVerified == existing().isIdVerified
           && incoming().isSuspended == existing().isSuspended
+          && (
+            !('username' in existing())
+            || !(existing().username is string)
+            || existing().username == ''
+            || (('username' in incoming()) && incoming().username == existing().username)
+          )
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'username', 'hideRealName', 'photoURL', 'department', 'semester', 'bio',
             'skills', 'experience', 'portfolio', 'onboardingCompleted',
@@ -178,7 +184,7 @@ service cloud.firestore {
         && incoming().uid == request.auth.uid
         && !exists(/databases/$(database)/documents/usernames/$(handle));
       allow update: if false;
-      allow delete: if isValidUsername(handle) && (isAdmin() || (isVerified() && existing().uid == request.auth.uid));
+      allow delete: if isValidUsername(handle) && isAdmin();
     }
 
     // ---- Private User PII (Email, Real Name, Phone, Student ID) ----

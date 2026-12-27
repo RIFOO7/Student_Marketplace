@@ -1525,7 +1525,13 @@ export async function saveUserProfileWithIdentity(payload: {
   }
 
   const prevHandle = normalizeUsername(payload.previousUsername || '');
-  const nextHandle = payload.username.trim() ? normalizeUsername(payload.username) : '';
+  const requestedHandle = payload.username.trim() ? normalizeUsername(payload.username) : '';
+
+  if (prevHandle && requestedHandle !== prevHandle) {
+    throw new Error('Your username is permanent and cannot be changed.');
+  }
+
+  const nextHandle = prevHandle || requestedHandle;
 
   if (nextHandle && !isValidUsernameHandle(nextHandle)) {
     throw new Error('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
@@ -1537,8 +1543,8 @@ export async function saveUserProfileWithIdentity(payload: {
   const publicDisplayName = (payload.hideRealName && nextHandle ? `@${nextHandle}` : safeFullName).slice(0, 100);
   const now = serverTimestamp();
 
-  // Check username reservation outside batch for fast, friendly error message
-  if (nextHandle && nextHandle !== prevHandle) {
+  // Check username reservation outside batch for fast, friendly error message (only on first-time claim)
+  if (nextHandle && !prevHandle) {
     const resSnap = await getDoc(doc(db, 'usernames', nextHandle));
     if (resSnap.exists() && resSnap.data()?.uid !== payload.uid) {
       throw new Error(`Username @${nextHandle} is already taken. Try another one.`);
@@ -1548,15 +1554,7 @@ export async function saveUserProfileWithIdentity(payload: {
   try {
     const batch = writeBatch(db);
 
-    if (prevHandle && prevHandle !== nextHandle) {
-      const oldRef = doc(db, 'usernames', prevHandle);
-      const oldSnap = await getDoc(oldRef);
-      if (oldSnap.exists() && oldSnap.data()?.uid === payload.uid) {
-        batch.delete(oldRef);
-      }
-    }
-
-    if (nextHandle && nextHandle !== prevHandle) {
+    if (nextHandle && !prevHandle) {
       batch.set(doc(db, 'usernames', nextHandle), {
         uid: payload.uid,
         updatedAt: now,

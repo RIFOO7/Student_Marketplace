@@ -801,7 +801,7 @@ function OnboardingModal() {
 
         <Field
           label="Username (optional)"
-          hint="3–30 characters: lowercase letters, numbers, underscores."
+          hint="3–30 characters (lowercase letters, numbers, underscores). Permanent once saved — cannot be changed later."
         >
           <div className="relative">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#64748B] dark:text-[#A7B9B0] select-none">
