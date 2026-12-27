@@ -54,7 +54,7 @@ export function SignInModal() {
     try {
       await signInGoogle();
       closeSignInModal();
-      navigate(signInModalRedirect || (role === 'requester' ? '/post-task' : '/explore'));
+      navigate(signInModalRedirect || '/my-tasks');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Sign-in was cancelled or blocked.';
       setError(msg.replace(/^Firebase:\s*/i, ''));
@@ -196,7 +196,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
     exitGuestMode,
     logOutUser,
   } = useAuth();
-  const { t, language, setLanguage, theme, setTheme, resolvedTheme } = usePreferences();
+  const { t, language, setLanguage, theme, setTheme, resolvedTheme, activeRole, setActiveRole } = usePreferences();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -247,6 +247,15 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
   };
 
   const isAuthSignedIn = Boolean(firebaseUser);
+  const isProviderMode = activeRole === 'solver';
+
+  const switchMode = (nextRole: ActiveRole) => {
+    setActiveRole(nextRole);
+    setMobileMenuOpen(false);
+    if (location.pathname === '/post-task' && nextRole === 'solver') {
+      navigate('/explore');
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#1F2937] dark:text-[#ECFDF5]">
@@ -296,13 +305,36 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                 {t.navAbout}
               </NavLink>
             </nav>
-          ) : (
+          ) : isProviderMode ? (
             <nav className="hidden lg:flex items-center gap-5">
               <NavLink to="/explore" className={linkCls}>
-                {t.navExplore}
+                Find Work
               </NavLink>
               <NavLink to="/my-tasks" className={linkCls}>
-                {t.navMyTasks}
+                My Jobs
+              </NavLink>
+              <NavLink to="/messages" className={linkCls}>
+                {t.navMessages}
+              </NavLink>
+              <NavLink to="/delivery" className={linkCls}>
+                {t.navDelivery}
+              </NavLink>
+              <NavLink to="/profile" className={linkCls}>
+                {t.navProfile}
+              </NavLink>
+              {isAdmin && (
+                <NavLink to="/admin" className={linkCls}>
+                  {t.navAdmin}
+                </NavLink>
+              )}
+            </nav>
+          ) : (
+            <nav className="hidden lg:flex items-center gap-5">
+              <NavLink to="/my-tasks" className={linkCls}>
+                My Requests
+              </NavLink>
+              <NavLink to="/explore" className={linkCls}>
+                Find Services
               </NavLink>
               <NavLink to="/messages" className={linkCls}>
                 {t.navMessages}
@@ -334,6 +366,36 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
 
             {isAuthSignedIn ? (
               <>
+                {/* Role Mode Switcher (single account, two distinct interfaces) */}
+                <div
+                  role="group"
+                  aria-label="Switch workspace mode"
+                  className="hidden sm:inline-flex items-center p-0.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F1F5F2] dark:bg-[#16241F]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => switchMode('requester')}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                      !isProviderMode
+                        ? 'bg-[#064E3B] text-white dark:bg-[#D1FAE5] dark:text-[#064E3B] shadow-2xs'
+                        : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
+                    }`}
+                  >
+                    Seeker
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchMode('solver')}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                      isProviderMode
+                        ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E] shadow-2xs'
+                        : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
+                    }`}
+                  >
+                    Solver
+                  </button>
+                </div>
+
                 <Link
                   to="/profile"
                   aria-label="Notifications"
@@ -346,10 +408,19 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                     </span>
                   )}
                 </Link>
-                <Button size="sm" onClick={() => navigate('/post-task')} className="hidden sm:inline-flex">
-                  <Plus className="w-4 h-4" />
-                  <span>{t.postTask}</span>
-                </Button>
+
+                {isProviderMode ? (
+                  <Button size="sm" onClick={() => navigate('/explore')} className="hidden xl:inline-flex">
+                    <Compass className="w-4 h-4" />
+                    <span>Find Work</span>
+                  </Button>
+                ) : (
+                  <Button size="sm" onClick={() => navigate('/post-task')} className="hidden xl:inline-flex bg-[#064E3B] hover:bg-[#087F5B] dark:bg-[#D1FAE5] dark:text-[#064E3B] dark:hover:bg-white">
+                    <Plus className="w-4 h-4" />
+                    <span>{t.postTask}</span>
+                  </Button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => void handleLogOut()}
@@ -419,15 +490,52 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                 </>
               ) : (
                 <>
-                  <NavLink to="/explore" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
-                    {t.navExplore}
-                  </NavLink>
-                  <NavLink to="/post-task" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
-                    {t.postTask}
-                  </NavLink>
-                  <NavLink to="/my-tasks" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
-                    {t.navMyTasks}
-                  </NavLink>
+                  <div className="mb-2 grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#F1F5F2] dark:bg-[#16241F] border border-[#E2E8E5] dark:border-[#344A40]">
+                    <button
+                      type="button"
+                      onClick={() => switchMode('requester')}
+                      className={`py-2 rounded-md text-xs font-semibold cursor-pointer ${
+                        !isProviderMode
+                          ? 'bg-[#064E3B] text-white dark:bg-[#D1FAE5] dark:text-[#064E3B]'
+                          : 'text-[#64748B] dark:text-[#A7B9B0]'
+                      }`}
+                    >
+                      Seeker Mode
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchMode('solver')}
+                      className={`py-2 rounded-md text-xs font-semibold cursor-pointer ${
+                        isProviderMode
+                          ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
+                          : 'text-[#64748B] dark:text-[#A7B9B0]'
+                      }`}
+                    >
+                      Solver Mode
+                    </button>
+                  </div>
+                  {isProviderMode ? (
+                    <>
+                      <NavLink to="/explore" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
+                        Find Work
+                      </NavLink>
+                      <NavLink to="/my-tasks" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
+                        My Jobs & Proposals
+                      </NavLink>
+                    </>
+                  ) : (
+                    <>
+                      <NavLink to="/my-tasks" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
+                        My Requests
+                      </NavLink>
+                      <NavLink to="/post-task" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
+                        {t.postTask}
+                      </NavLink>
+                      <NavLink to="/explore" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
+                        Find Services
+                      </NavLink>
+                    </>
+                  )}
                   <NavLink to="/messages" className="px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#D1FAE5]/40 dark:hover:bg-[#243831]">
                     {t.navMessages}
                   </NavLink>
@@ -626,16 +734,25 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      {/* Mobile bottom navigation for signed-in users */}
+      {/* Mobile bottom navigation — tailored to Seeker vs Solver mode */}
       {isAuthSignedIn && (
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-white/95 dark:bg-[#0F1A16]/95 backdrop-blur border-t border-[#E2E8E5] dark:border-[#344A40] grid grid-cols-5">
-          {[
-            { to: '/explore', label: 'Explore', icon: Compass },
-            { to: '/my-tasks', label: 'Activity', icon: Briefcase },
-            { to: '/post-task', label: 'Post', icon: Plus },
-            { to: '/messages', label: 'Messages', icon: MessageSquare },
-            { to: '/profile', label: 'Profile', icon: User },
-          ].map((item) => {
+          {(isProviderMode
+            ? [
+                { to: '/explore', label: 'Find Work', icon: Compass },
+                { to: '/my-tasks', label: 'My Jobs', icon: Wrench },
+                { to: '/messages', label: 'Messages', icon: MessageSquare },
+                { to: '/delivery', label: 'Tracking', icon: Briefcase },
+                { to: '/profile', label: 'Profile', icon: User },
+              ]
+            : [
+                { to: '/my-tasks', label: 'Requests', icon: Briefcase },
+                { to: '/explore', label: 'Browse', icon: Search },
+                { to: '/post-task', label: 'Post', icon: Plus },
+                { to: '/messages', label: 'Messages', icon: MessageSquare },
+                { to: '/profile', label: 'Profile', icon: User },
+              ]
+          ).map((item) => {
             const Icon = item.icon;
             const active = location.pathname === item.to;
             return (
@@ -644,7 +761,9 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                 to={item.to}
                 className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
                   active
-                    ? 'text-[#087F5B] dark:text-[#34D399]'
+                    ? isProviderMode
+                      ? 'text-[#087F5B] dark:text-[#34D399]'
+                      : 'text-[#064E3B] dark:text-[#D1FAE5]'
                     : 'text-[#64748B] dark:text-[#A7B9B0]'
                 }`}
               >
