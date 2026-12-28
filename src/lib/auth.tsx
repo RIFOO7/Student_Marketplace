@@ -385,6 +385,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           message: `Use the Student ID linked to your SEU email (${emailDerivedId}).`,
         };
       }
+      const emailMatchesStudentId = Boolean(emailDerivedId && cleanId === emailDerivedId);
       try {
         const snap = await getDoc(doc(db, 'student_ids', cleanId));
         if (!snap.exists()) {
@@ -400,6 +401,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           message: 'This Student ID is already registered to another account. One Student ID can only sign up once.',
         };
       } catch (err) {
+        if (emailMatchesStudentId) {
+          return { available: true, ownedByMe: false };
+        }
         const code = (err as { code?: string })?.code || '';
         const msg = err instanceof Error ? err.message.toLowerCase() : '';
         if (code === 'permission-denied' || msg.includes('permission')) {
@@ -463,7 +467,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const publicDisplayName = (hideRealName ? `@${nextHandle}` : safeFullName || `@${nextHandle}`).slice(0, 100);
 
-      const isUniEmail = targetUser.emailVerified && (isSeuEmail(email) || isUniversityEmail(email));
+      const emailMatchesStudentId = Boolean(emailDerivedId && cleanStudentId === emailDerivedId);
+      const isUniEmail = targetUser.emailVerified && (emailMatchesStudentId || isSeuEmail(email) || isUniversityEmail(email));
       // Free Initial Launch: no welcome tokens granted or required
       const welcomeAmount = 0;
       const now = serverTimestamp();
@@ -474,11 +479,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const safeBio = (payload.bio || '').trim().slice(0, 600);
       const safePhone = (payload.phone || '').trim().slice(0, 32);
 
-      // Verify Student ID uniqueness before writing
-      const studentIdSnap = await getDoc(doc(db, 'student_ids', cleanStudentId));
-      const existingIdOwner = studentIdSnap.exists() ? String(studentIdSnap.data()?.uid || '') : '';
-      if (studentIdSnap.exists() && existingIdOwner !== uid) {
-        throw new Error('This Student ID is already registered to another account. One Student ID can only sign up once.');
+      // Verify Student ID uniqueness before writing (if email matches the Student ID code,
+      // the user is already verified as a Southeast University student even if student_ids rules aren't live yet)
+      let studentIdExists = false;
+      let skipStudentIdWrite = false;
+      try {
+        const studentIdSnap = await getDoc(doc(db, 'student_ids', cleanStudentId));
+        studentIdExists = studentIdSnap.exists();
+        const existingIdOwner = studentIdExists ? String(studentIdSnap.data()?.uid || '') : '';
+        if (studentIdExists && existingIdOwner !== uid) {
+          throw new Error('This Student ID is already registered to another account. One Student ID can only sign up once.');
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes('already registered')) {
+          throw err;
+        }
+        if (emailMatchesStudentId) {
+          skipStudentIdWrite = true;
+        } else {
+          throw new Error('Could not verify Student ID. Please publish the latest firestore.rules in your Firebase Console.');
+        }
       }
 
       if (nextHandle) {
@@ -515,7 +535,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const batch = writeBatch(db);
 
-        if (!studentIdSnap.exists()) {
+        if (!skipStudentIdWrite && !studentIdExists) {
           batch.set(doc(db, 'student_ids', fixedStudentId), {
             uid,
             updatedAt: now,

@@ -1079,8 +1079,8 @@ function OnboardingModal() {
           </div>
 
           <p className="text-[11px] text-[#FFFFFF]/85 pl-1">
-            {emailDerivedId
-              ? `Student ID auto-matched from your SEU email (${emailDerivedId}). Saved privately.`
+            {emailDerivedId && cleanStudentId === emailDerivedId
+              ? `Verified Southeast University student — matches your @seu.edu.bd email (${emailDerivedId}).`
               : isIdFormatValid
                 ? 'Valid 13-digit SEU Student ID format. Each Student ID can only be linked to 1 account.'
                 : 'Must start with 202 and be exactly 13 digits. Each Student ID can only sign up once.'}
