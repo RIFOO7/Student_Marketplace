@@ -399,7 +399,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ownedByMe: false,
           message: 'This Student ID is already registered to another account. One Student ID can only sign up once.',
         };
-      } catch {
+      } catch (err) {
+        const code = (err as { code?: string })?.code || '';
+        const msg = err instanceof Error ? err.message.toLowerCase() : '';
+        if (code === 'permission-denied' || msg.includes('permission')) {
+          return {
+            available: false,
+            ownedByMe: false,
+            message: 'Student ID check was blocked by Firestore rules. Please publish the latest firestore.rules in your Firebase Console.',
+          };
+        }
         return {
           available: false,
           ownedByMe: false,

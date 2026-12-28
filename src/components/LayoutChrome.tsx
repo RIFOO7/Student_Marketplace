@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Briefcase,
-  Check,
   Compass,
   Eye,
   FileText,
@@ -837,7 +836,6 @@ function OnboardingModal() {
   const [username, setUsername] = useState('');
   const [studentId, setStudentId] = useState('');
   const [phone, setPhone] = useState('');
-  const [agreed, setAgreed] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -896,18 +894,18 @@ function OnboardingModal() {
       setError('Please enter a valid phone number.');
       return;
     }
-    if (!agreed) {
-      setError('Please agree to the Terms of Service and Privacy Policy.');
-      return;
-    }
 
     setSaving(true);
     try {
-      const idCheck = await checkStudentIdAvailability(cleanStudentId);
-      if (!idCheck.available) {
-        setError(idCheck.message || 'This Student ID is already registered to another account.');
-        setSaving(false);
-        return;
+      const alreadyOwnsId =
+        hasValidExistingId && cleanStudentId === normalizeStudentId(privateInfo?.studentIdNumber || '');
+      if (!alreadyOwnsId) {
+        const idCheck = await checkStudentIdAvailability(cleanStudentId);
+        if (!idCheck.available) {
+          setError(idCheck.message || 'This Student ID is already registered to another account.');
+          setSaving(false);
+          return;
+        }
       }
 
       await completeOnboarding({
@@ -932,15 +930,15 @@ function OnboardingModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#062420]/70 backdrop-blur-[4px] overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-label="Complete your first-time Nirvor profile"
+      aria-label="Profile information"
     >
       <div className="relative w-full max-w-[600px] my-auto rounded-[28px] overflow-hidden shadow-[0_28px_70px_rgba(4,40,36,0.45)] bg-[#146F65] dark:bg-[#0D4E47]">
-        {/* Deep Teal-Emerald First Login Form */}
+        {/* Deep Teal-Emerald Profile Information Form */}
         <form
           onSubmit={handleSubmit}
           className="relative px-6 py-7 sm:px-10 sm:py-10 text-white flex flex-col justify-center space-y-5"
         >
-          {/* Professional Setup Header */}
+          {/* Profile Information Header */}
           <div className="space-y-1">
             <h2
               className="text-2xl sm:text-[26px] font-bold leading-tight tracking-[-0.02em]"
@@ -948,12 +946,12 @@ function OnboardingModal() {
             >
               {isOtherEmail && !hasValidExistingId
                 ? 'Submit your Student ID'
-                : 'Complete your sign up'}
+                : 'Profile information'}
             </h2>
             <p className="text-sm text-[#FFFFFF]/90">
               {isOtherEmail && !hasValidExistingId
-                ? 'You signed in with another email. Enter your 13-digit SEU Student ID (starts with 202) to continue.'
-                : 'One-time setup using your Southeast University details.'}
+                ? 'You signed in with another email. Enter your 13-digit SEU Student ID (starts with 202) and profile details to continue.'
+                : 'Complete your profile details to get started.'}
             </p>
           </div>
 
@@ -984,7 +982,7 @@ function OnboardingModal() {
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-white/30" />
             <span className="text-xs font-medium text-[#FFFFFF]">
-              One-time setup
+              Profile details
             </span>
             <span className="h-px flex-1 bg-white/30" />
           </div>
@@ -1088,36 +1086,6 @@ function OnboardingModal() {
                 : 'Must start with 202 and be exactly 13 digits. Each Student ID can only sign up once.'}
           </p>
 
-          {/* Agree checkbox */}
-          <label className="flex items-center gap-3 cursor-pointer select-none pl-1">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="sr-only"
-            />
-            <span
-              className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                agreed
-                  ? 'border-[#D1FAE5] bg-[#D1FAE5] text-[#064E3B]'
-                  : 'border-white/65 bg-transparent'
-              }`}
-            >
-              {agreed && <Check className="w-4 h-4 stroke-[2.5]" />}
-            </span>
-            <span className="text-xs text-[#FFFFFF]/95 leading-relaxed">
-              I agree to the{' '}
-              <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#FFFFFF]">
-                Terms of Service
-              </Link>{' '}
-              and{' '}
-              <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#FFFFFF]">
-                Privacy Policy
-              </Link>
-              .
-            </span>
-          </label>
-
           {error && (
             <p role="alert" className="text-xs font-medium text-[#FEE2E2] bg-[#7F1D1D]/55 border border-[#FCA5A5]/40 rounded-xl px-3.5 py-2">
               {error}
@@ -1131,11 +1099,7 @@ function OnboardingModal() {
               disabled={saving}
               className="w-full sm:w-48 h-12 rounded-full bg-gradient-to-r from-[#A7ECC9] to-[#E6F9DC] hover:from-[#BCEFD5] hover:to-[#F2FDE9] text-[#0B3B34] font-bold text-sm shadow-md transition-all cursor-pointer disabled:opacity-60"
             >
-              {saving
-                ? 'Saving...'
-                : isOtherEmail && !hasValidExistingId
-                  ? 'Submit & Continue'
-                  : 'Sign Up'}
+              {saving ? 'Saving...' : 'Save Profile'}
             </button>
           </div>
         </form>
