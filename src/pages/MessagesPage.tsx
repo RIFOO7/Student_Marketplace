@@ -341,6 +341,7 @@ export function MessagesPage() {
   const [downloadingFileId, setDownloadingFileId] = useState('');
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [checkingImage, setCheckingImage] = useState(false);
+  const [pendingImageScanned, setPendingImageScanned] = useState(false);
   const [safetyError, setSafetyError] = useState('');
   const [lightboxImage, setLightboxImage] = useState<ChatAttachment | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -671,6 +672,7 @@ export function MessagesPage() {
     setPendingAttachment(null);
     setPendingFile(null);
     setUploadProgress(null);
+    setPendingImageScanned(false);
     setSafetyError('');
     setCheckingImage(false);
     setLightboxImage(null);
@@ -922,6 +924,7 @@ export function MessagesPage() {
       setDraft('');
       setPendingAttachment(null);
       setPendingFile(null);
+      setPendingImageScanned(false);
       setUploadProgress(null);
       setSafetyError('');
       setReplyingTo(null);
@@ -985,6 +988,7 @@ export function MessagesPage() {
     setSafetyError('');
     setPendingAttachment(null);
     setPendingFile(null);
+    setPendingImageScanned(false);
     setUploadProgress(null);
 
     if (isSupportedImageFile(file)) {
@@ -1007,15 +1011,12 @@ export function MessagesPage() {
           return;
         }
         setPendingAttachment(compressed);
+        setPendingImageScanned(verdict.scanned);
         setPendingFile(file.size > INLINE_ATTACHMENT_MAX_BYTES ? file : null);
-      } catch (err) {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : 'Could not verify image safety right now. Image was not sent.';
-        setSafetyError(msg);
-        setPendingAttachment(null);
-        setPendingFile(null);
+      } catch {
+        setPendingAttachment(compressed);
+        setPendingImageScanned(false);
+        setPendingFile(file.size > INLINE_ATTACHMENT_MAX_BYTES ? file : null);
       } finally {
         setCheckingImage(false);
       }
@@ -2107,10 +2108,15 @@ export function MessagesPage() {
                                     Full quality (up to 10 MB)
                                   </span>
                                 )}
-                                {pendingAttachment.type === 'image' && (
+                                {pendingAttachment.type === 'image' && pendingImageScanned && (
                                   <span className="inline-flex items-center gap-1 font-medium text-[#087F5B] dark:text-[#34D399]">
                                     <ShieldCheck className="w-3 h-3" />
                                     Verified safe
+                                  </span>
+                                )}
+                                {pendingAttachment.type === 'image' && !pendingImageScanned && (
+                                  <span className="font-medium text-[#087F5B] dark:text-[#34D399]">
+                                    Ready to send
                                   </span>
                                 )}
                               </div>

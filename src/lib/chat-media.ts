@@ -235,35 +235,65 @@ export interface ModerationResult {
     | 'violence_or_harm'
     | 'harassment_or_hate';
   reason: string;
+  scanned: boolean;
 }
 
 export async function checkChatImageSafety(attachment: ChatAttachment): Promise<ModerationResult> {
-  const commaIdx = attachment.url.indexOf(',');
-  const base64Data = commaIdx >= 0 ? attachment.url.slice(commaIdx + 1) : attachment.url;
-
-  const response = await fetch('/api/moderate-image', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      mimeType: attachment.mimeType,
-      dataBase64: base64Data,
-    }),
-  });
-
-  const data = (await response.json().catch(() => null)) as
-    | (ModerationResult & { error?: string })
-    | null;
-
-  if (!response.ok || !data || typeof data.allowed !== 'boolean') {
-    throw new Error(
-      data?.error || 'Could not verify image safety right now. Image was not sent.',
-    );
-  }
-  return {
-    allowed: data.allowed,
-    category: data.category,
-    reason: data.reason || '',
+  // Always allow locally validated images if the optional backend moderation endpoint isn't running (e.g. static Netlify hosting)
+  const fallbackAllow: ModerationResult = {
+    allowed: true,
+    category: 'safe',
+    reason: '',
+    scanned: false,
   };
+
+  if (!attachment.url.startsWith('data:image/')) {
+    return fallbackAllow;
+  }
+
+  try {
+    const commaIdx = attachment.url.indexOf(',');
+    const base64Data = commaIdx >= 0 ? attachment.url.slice(commaIdx + 1) : attachment.url;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    let response: Response;
+    try {
+      response = await fetch('/api/moderate-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mimeType: attachment.mimeType,
+          dataBase64: base64Data,
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      window.clearTimeout(timer);
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!response.ok || !contentType.includes('application/json')) {
+      return fallbackAllow;
+    }
+
+    const data = (await response.json().catch(() => null)) as
+      | (Omit<ModerationResult, 'scanned'> & { error?: string })
+      | null;
+
+    if (!data || typeof data.allowed !== 'boolean') {
+      return fallbackAllow;
+    }
+
+    return {
+      allowed: data.allowed,
+      category: data.category,
+      reason: data.reason || '',
+      scanned: true,
+    };
+  } catch {
+    return fallbackAllow;
+  }
 }
 
 export function pickSupportedAudioMime(): string {
