@@ -1011,22 +1011,31 @@ export async function sendChatMessage(input: {
       lastMessage: input.text.trim().slice(0, 120),
       lastMessageAt: serverTimestamp(),
       lastSenderId: senderId,
+    });
+    await batch.commit();
+
+    // Update read/delivered/typing metadata separately so older published rules never block message delivery
+    void updateDoc(doc(db, 'conversations', conversation.id), {
       [`lastReadAt.${senderId}`]: serverTimestamp(),
       [`lastDeliveredAt.${senderId}`]: serverTimestamp(),
       ...(conversation.typingAt?.[senderId] ? { [`typingAt.${senderId}`]: deleteField() } : {}),
+    }).catch(() => {
+      // ignore if latest conversation metadata rules are not published yet
     });
+
     if (recipientId) {
-      batch.set(doc(collection(db, 'notifications')), {
+      void addDoc(collection(db, 'notifications'), {
         userId: recipientId,
         type: 'message',
-        title: `New message from ${input.senderName}`,
+        title: `New message from ${input.senderName}`.slice(0, 140),
         body: input.text.trim().slice(0, 100),
         link: `/messages?conv=${conversation.id}`,
         read: false,
         createdAt: serverTimestamp(),
+      }).catch(() => {
+        // ignore notification errors so the message itself stays sent
       });
     }
-    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `conversations/${conversation.id}/messages`);
   }
