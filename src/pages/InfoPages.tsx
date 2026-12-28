@@ -83,7 +83,7 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
                 key={item.title}
                 className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 space-y-3"
               >
-                <span className="inline-flex w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] items-center justify-center">
+                <span className="inline-flex w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] items-center justify-center">
                   <Icon className="w-5 h-5" />
                 </span>
                 <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
@@ -97,7 +97,7 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
           })}
         </div>
 
-        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#D1FAE5]/45 dark:bg-[#064E3B]/50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#D1FAE5]/45 dark:bg-[#1C2C26]/50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
               No posting or application fees
@@ -287,7 +287,7 @@ export function InfoPages({ page }: { page: InfoPageKind }) {
       {page === 'contact' && (
         <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0">
               <Mail className="w-5 h-5" />
             </span>
             <div>

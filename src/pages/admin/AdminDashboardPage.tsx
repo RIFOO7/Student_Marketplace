@@ -171,7 +171,7 @@ export function AdminDashboardPage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8FAF8] dark:bg-[#0F1A16] text-sm text-[#64748B]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAF8] dark:bg-[#0F1A16] text-sm text-[#087F5B]">
         Checking administrator permissions...
       </div>
     );
@@ -187,7 +187,7 @@ export function AdminDashboardPage() {
             Sign in with an authorized administrator account to manage users, services, categories, reviews, and moderation.
           </p>
           <Button className="w-full" onClick={() => void signInGoogle()}>Sign in with Google</Button>
-          <Link to="/" className="block text-xs text-[#64748B] hover:underline">Back to marketplace</Link>
+          <Link to="/" className="block text-xs text-[#087F5B] hover:underline">Back to marketplace</Link>
         </div>
       </div>
     );
@@ -322,9 +322,9 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#1F2937] dark:text-[#ECFDF5]">
+    <div className="min-h-screen flex bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#064E3B] dark:text-[#ECFDF5]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#16241F]">
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26]">
         <div className="h-14 px-5 flex items-center justify-between border-b border-[#E2E8E5] dark:border-[#344A40]">
           <span className="font-bold text-[#064E3B] dark:text-[#ECFDF5]" style={{ fontFamily: 'var(--font-display)' }}>
             NIRVOR Admin
@@ -341,8 +341,8 @@ export function AdminDashboardPage() {
                 onClick={() => setTab(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#D1FAE5]'
-                    : 'text-[#64748B] hover:text-[#064E3B] hover:bg-[#F8FAF8] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#1C2C26]'
+                    ? 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#1C2C26] dark:text-[#ECFDF5]'
+                    : 'text-[#087F5B] hover:text-[#064E3B] hover:bg-[#F8FAF8] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#064E3B]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -352,7 +352,7 @@ export function AdminDashboardPage() {
           })}
         </nav>
         <div className="p-4 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-2 text-xs">
-          <div className="font-medium text-[#1F2937] dark:text-[#ECFDF5] truncate">{adminEmail}</div>
+          <div className="font-medium text-[#064E3B] dark:text-[#ECFDF5] truncate">{adminEmail}</div>
           <div className="text-[#64748B] dark:text-[#A7B9B0] capitalize">
             {(adminRecord?.adminRole || 'super_admin').replace(/_/g, ' ')}
           </div>
@@ -365,7 +365,7 @@ export function AdminDashboardPage() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 px-4 sm:px-6 border-b border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#16241F] flex items-center justify-between gap-4">
+        <header className="h-14 px-4 sm:px-6 border-b border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Select
               value={tab}
@@ -575,7 +575,7 @@ export function AdminDashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                   {applications.length === 0 ? (
-                    <tr><td colSpan={4} className="p-6 text-center text-[#64748B]">No applications recorded yet.</td></tr>
+                    <tr><td colSpan={4} className="p-6 text-center text-[#087F5B]">No applications recorded yet.</td></tr>
                   ) : (
                     applications.map((app) => (
                       <tr key={app.id}>
@@ -596,13 +596,13 @@ export function AdminDashboardPage() {
           ) : tab === 'reviews' ? (
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {reviews.length === 0 ? (
-                <div className="p-6 text-sm text-[#64748B]">No reviews posted yet.</div>
+                <div className="p-6 text-sm text-[#087F5B]">No reviews posted yet.</div>
               ) : (
                 reviews.map((rev) => (
                   <div key={rev.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                        <span className="font-medium text-[#1F2937] dark:text-[#ECFDF5]">{rev.reviewerName}</span>
+                        <span className="font-medium text-[#064E3B] dark:text-[#ECFDF5]">{rev.reviewerName}</span>
                         <span>·</span>
                         <RatingInline avg={rev.rating} />
                         <span>·</span>
@@ -623,16 +623,16 @@ export function AdminDashboardPage() {
           ) : tab === 'reports' ? (
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {reports.length === 0 ? (
-                <div className="p-6 text-sm text-[#64748B]">No reports in inbox.</div>
+                <div className="p-6 text-sm text-[#087F5B]">No reports in inbox.</div>
               ) : (
                 reports.map((r) => (
                   <div key={r.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-xs text-[#64748B]">
+                      <div className="flex items-center gap-2 text-xs text-[#087F5B]">
                         <span className="capitalize">{r.targetType}</span> · <StatusText status={r.status} /> · {formatShortDate(r.createdAt)}
                       </div>
                       <div className="font-medium">{r.reason} — {r.targetLabel}</div>
-                      <div className="text-xs text-[#64748B]">{r.details}</div>
+                      <div className="text-xs text-[#087F5B]">{r.details}</div>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <Button variant="secondary" size="sm" onClick={async () => { await adminUpdateReportStatus(r.id, 'investigating', 'Under review', adminUid, adminEmail); await loadData(); }}>
@@ -649,7 +649,7 @@ export function AdminDashboardPage() {
           ) : tab === 'disputes' ? (
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {disputes.length === 0 ? (
-                <div className="p-6 text-sm text-[#64748B]">No disputes open.</div>
+                <div className="p-6 text-sm text-[#087F5B]">No disputes open.</div>
               ) : (
                 disputes.map((d) => (
                   <div key={d.id} className="p-5 space-y-3">
@@ -658,7 +658,7 @@ export function AdminDashboardPage() {
                       <StatusText status={d.status} />
                     </div>
                     <div className="text-sm">{d.reason}</div>
-                    <div className="text-xs text-[#64748B]">{d.evidenceNote}</div>
+                    <div className="text-xs text-[#087F5B]">{d.evidenceNote}</div>
                     {['open', 'investigating'].includes(d.status) && (
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" onClick={async () => { await adminResolveDispute(d, 'resolved_worker', 'Work verified; completed for provider', adminUid, adminEmail); await loadData(); }}>
@@ -681,7 +681,7 @@ export function AdminDashboardPage() {
               <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="font-semibold">Active categories ({categories.length})</h2>
-                  <p className="text-xs text-[#64748B]">Initialize or sync the 8 default Nirvor service categories in Firestore.</p>
+                  <p className="text-xs text-[#087F5B]">Initialize or sync the 8 default Nirvor service categories in Firestore.</p>
                 </div>
                 <Button variant="secondary" size="sm" onClick={async () => { await seedDefaultCategories(); setToast({ message: 'Default service categories synced.', type: 'success' }); await loadData(); }}>
                   Sync defaults
@@ -689,13 +689,13 @@ export function AdminDashboardPage() {
               </div>
               <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
                 {suggestions.length === 0 ? (
-                  <div className="p-6 text-sm text-[#64748B]">No pending category suggestions.</div>
+                  <div className="p-6 text-sm text-[#087F5B]">No pending category suggestions.</div>
                 ) : (
                   suggestions.map((s) => (
                     <div key={s.id} className="p-5 flex items-center justify-between gap-4">
                       <div>
                         <div className="font-medium">{s.name}</div>
-                        <div className="text-xs text-[#64748B]">{s.reason} · by {s.suggestedByName}</div>
+                        <div className="text-xs text-[#087F5B]">{s.reason} · by {s.suggestedByName}</div>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusText status={s.status} />
@@ -718,13 +718,13 @@ export function AdminDashboardPage() {
           ) : tab === 'verification' ? (
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
               {verifications.length === 0 ? (
-                <div className="p-6 text-sm text-[#64748B]">No identity verification submissions.</div>
+                <div className="p-6 text-sm text-[#087F5B]">No identity verification submissions.</div>
               ) : (
                 verifications.map((v) => (
                   <div key={v.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="font-semibold">{v.userName} · ID {v.studentIdNumber}</div>
-                      <div className="text-xs text-[#64748B]">{v.department} · {v.semester} · <StatusText status={v.status} /></div>
+                      <div className="text-xs text-[#087F5B]">{v.department} · {v.semester} · <StatusText status={v.status} /></div>
                       {v.note && <div className="text-xs">{v.note}</div>}
                     </div>
                     {v.status === 'pending' && (
@@ -768,7 +768,7 @@ export function AdminDashboardPage() {
                   <div key={a.uid} className="p-4 flex items-center justify-between">
                     <div>
                       <div className="font-medium">{a.displayName}</div>
-                      <div className="text-xs text-[#64748B]">{a.email}</div>
+                      <div className="text-xs text-[#087F5B]">{a.email}</div>
                     </div>
                     <span className="text-xs font-medium capitalize text-[#087F5B] dark:text-[#34D399]">
                       {a.adminRole.replace(/_/g, ' ')}
@@ -780,7 +780,7 @@ export function AdminDashboardPage() {
           ) : tab === 'audit' ? (
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B]">
+                <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#087F5B]">
                   <tr>
                     <th className="py-3 px-4 font-medium">Action</th>
                     <th className="py-3 px-4 font-medium">Admin</th>
@@ -844,7 +844,7 @@ export function AdminDashboardPage() {
       {/* Suspend modal */}
       <Modal open={Boolean(suspendTarget)} title={suspendTarget?.isSuspended ? 'Restore user' : 'Suspend user'} onClose={() => setSuspendTarget(null)}>
         <form onSubmit={handleConfirmSuspend} className="space-y-4">
-          <p className="text-sm text-[#64748B]">Target: <strong>{suspendTarget?.displayName}</strong></p>
+          <p className="text-sm text-[#087F5B]">Target: <strong>{suspendTarget?.displayName}</strong></p>
           <Field label="Audit log reason">
             <Textarea rows={3} value={suspendReason} onChange={(e) => setSuspendReason(e.target.value)} required />
           </Field>

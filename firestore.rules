@@ -190,6 +190,24 @@ service cloud.firestore {
       allow delete: if isValidUsername(handle) && isAdmin();
     }
 
+    // ---- Unique Southeast University Student ID Reservations (1 ID = 1 Account) ----
+    function isValidSeuStudentId(val) {
+      return val is string && val.matches('^202[0-9]{10}$');
+    }
+
+    match /student_ids/{studentId} {
+      allow get: if isValidSeuStudentId(studentId) && isVerified();
+      allow list: if false;
+      allow create: if isValidSeuStudentId(studentId)
+        && isVerified()
+        && incoming().keys().hasAll(['uid'])
+        && incoming().keys().hasOnly(['uid', 'updatedAt'])
+        && incoming().uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/student_ids/$(studentId));
+      allow update: if false;
+      allow delete: if isValidSeuStudentId(studentId) && isAdmin();
+    }
+
     // ---- Private User PII (Email, Real Name, Phone, Student ID) ----
     function isValidUserPrivate(data, uid) {
       return data.keys().hasAll(['uid', 'email'])
@@ -197,14 +215,41 @@ service cloud.firestore {
         && isStr(data.email, 3, 160)
         && (!('fullName' in data) || isStr(data.fullName, 0, 100))
         && (!('phone' in data) || isStr(data.phone, 0, 32))
-        && (!('studentIdNumber' in data) || isStr(data.studentIdNumber, 0, 40));
+        && (!('studentIdNumber' in data) || data.studentIdNumber == '' || isValidSeuStudentId(data.studentIdNumber));
     }
 
     match /users_private/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
-      allow create: if isValidId(userId) && isOwner(userId) && isValidUserPrivate(incoming(), userId);
-      allow update: if isValidId(userId) && (isOwner(userId) || isAdmin()) && isValidUserPrivate(incoming(), userId) && incoming().uid == existing().uid;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivate(incoming(), userId)
+        && (
+          !('studentIdNumber' in incoming())
+          || incoming().studentIdNumber == ''
+          || getAfter(/databases/$(database)/documents/student_ids/$(incoming().studentIdNumber)).data.uid == userId
+        );
+      allow update: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserPrivate(incoming(), userId)
+        && incoming().uid == existing().uid
+        && (
+          isAdmin()
+          || (
+            (
+              !('studentIdNumber' in existing())
+              || !(existing().studentIdNumber is string)
+              || !isValidSeuStudentId(existing().studentIdNumber)
+              || (('studentIdNumber' in incoming()) && incoming().studentIdNumber == existing().studentIdNumber)
+            )
+            && (
+              !('studentIdNumber' in incoming())
+              || incoming().studentIdNumber == ''
+              || (('studentIdNumber' in existing()) && incoming().studentIdNumber == existing().studentIdNumber)
+              || getAfter(/databases/$(database)/documents/student_ids/$(incoming().studentIdNumber)).data.uid == userId
+            )
+          )
+        );
       allow delete: if false;
     }
 
@@ -344,7 +389,7 @@ service cloud.firestore {
     match /applications/{appId} {
       allow get: if isValidId(appId) && (
         isAdmin() ||
-        (isVerified() && (existing().workerId == request.auth.uid || existing().customerId == request.auth.uid))
+        (isVerified() && (resource == null || existing().workerId == request.auth.uid || existing().customerId == request.auth.uid))
       );
       allow list: if isAdmin() || (
         isVerified() && (existing().workerId == request.auth.uid || existing().customerId == request.auth.uid)
@@ -480,7 +525,13 @@ service cloud.firestore {
     function isOwnMapTimestampUpdate(inc, ex, field, uid) {
       return !inc.diff(ex).affectedKeys().hasAny([field])
         || (
-          inc[field] is map
+          !(field in inc)
+          && field in ex
+          && ex[field].keys().hasOnly([uid])
+        )
+        || (
+          field in inc
+          && inc[field] is map
           && inc[field].size() <= 2
           && (
             !(field in ex)
@@ -541,8 +592,18 @@ service cloud.firestore {
       allow list: if isAdmin() || (isVerified() && request.auth.uid in existing().participantIds);
       allow create: if isValidId(convId) && isVerified() && isValidConversation(incoming())
         && request.auth.uid in incoming().participantIds
-        && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.assignedWorkerId == incoming().workerId
-        && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.customerId == incoming().customerId;
+        && getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.customerId == incoming().customerId
+        && (
+          (
+            'assignedWorkerId' in getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data &&
+            getAfter(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.assignedWorkerId == incoming().workerId
+          ) ||
+          (
+            existsAfter(/databases/$(database)/documents/applications/$(incoming().taskId + '_' + incoming().workerId)) &&
+            getAfter(/databases/$(database)/documents/applications/$(incoming().taskId + '_' + incoming().workerId)).data.workerId == incoming().workerId &&
+            getAfter(/databases/$(database)/documents/applications/$(incoming().taskId + '_' + incoming().workerId)).data.customerId == incoming().customerId
+          )
+        );
       allow update: if isValidId(convId) && isVerified() && isValidConversation(incoming())
         && (
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([

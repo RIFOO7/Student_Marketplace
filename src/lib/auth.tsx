@@ -20,8 +20,12 @@ import { auth, db, googleProvider, handleFirestoreError, OperationType } from '.
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   DEFAULT_SETTINGS,
+  extractSeuStudentIdFromEmail,
+  isSeuEmail,
   isUniversityEmail,
+  isValidSeuStudentId,
   isValidUsernameHandle,
+  normalizeStudentId,
   normalizeUsername,
 } from './constants';
 import { markConversationDelivered, updateUserPresence } from './firestore-api';
@@ -43,6 +47,7 @@ interface AuthContextValue {
   isAdmin: boolean;
   authReady: boolean;
   profileLoaded: boolean;
+  privateInfoLoaded: boolean;
   unreadNotifications: number;
   unreadMessages: number;
   unreadMessageConvIds: string[];
@@ -54,9 +59,24 @@ interface AuthContextValue {
   enterGuestMode: () => void;
   exitGuestMode: () => void;
   signInGoogle: () => Promise<void>;
+  signInWithProfile: (payload: {
+    displayName: string;
+    studentIdNumber: string;
+    username: string;
+    phone: string;
+    department?: string;
+    semester?: string;
+  }) => Promise<{ status: 'completed' | 'existing' }>;
+  completingSignup: boolean;
   logOutUser: () => Promise<void>;
+  checkStudentIdAvailability: (rawId: string) => Promise<{
+    available: boolean;
+    ownedByMe: boolean;
+    message?: string;
+  }>;
   completeOnboarding: (payload: {
     displayName: string;
+    studentIdNumber: string;
     username?: string;
     hideRealName?: boolean;
     department: string;
@@ -81,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [unreadMessageConvIds, setUnreadMessageConvIds] = useState<string[]>([]);
   const [authReady, setAuthReady] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [privateInfoLoaded, setPrivateInfoLoaded] = useState(false);
   const [isGuest, setIsGuest] = useState<boolean>(() => {
     try {
       return window.sessionStorage.getItem('nirvor-guest') === '1';
@@ -90,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   const [signInModalOpen, setSignInModalOpen] = useState(false);
   const [signInModalRedirect, setSignInModalRedirect] = useState<string | null>(null);
+  const [completingSignup, setCompletingSignup] = useState(false);
   const deliveredNotifKeysRef = useRef<Set<string>>(new Set());
 
   // Load platform settings once (public read)
@@ -115,12 +137,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const [profSnap, privSnap, admSnap] = await Promise.all([
         getDoc(doc(db, 'users', user.uid)),
-        getDoc(doc(db, 'users_private', user.uid)).catch(() => null),
+        getDoc(doc(db, 'users_private', user.uid))
+          .then((s) => ({ ok: true as const, snap: s }))
+          .catch(() => ({ ok: false as const, snap: null })),
         getDoc(doc(db, 'admins', user.uid)).catch(() => null),
       ]);
 
       setProfile(profSnap.exists() ? (profSnap.data() as UserProfile) : null);
-      setPrivateInfo(privSnap && privSnap.exists() ? (privSnap.data() as UserPrivateInfo) : null);
+      if (privSnap.ok) {
+        setPrivateInfo(privSnap.snap.exists() ? (privSnap.snap.data() as UserPrivateInfo) : null);
+        setPrivateInfoLoaded(true);
+      } else {
+        setPrivateInfo(null);
+        setPrivateInfoLoaded(false);
+      }
       if (admSnap && admSnap.exists() && admSnap.data().active) {
         setAdminRecord(admSnap.data() as AdminRecord);
       } else if (
@@ -149,12 +179,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (user) {
         setProfileLoaded(false);
+        setPrivateInfoLoaded(false);
         setFirebaseUser(user);
         await loadUserRecords(user);
       } else {
         setFirebaseUser(null);
         setProfile(null);
         setProfileLoaded(false);
+        setPrivateInfoLoaded(false);
         setPrivateInfo(null);
         setWallet(null);
         setAdminRecord(null);
@@ -332,11 +364,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [firebaseUser, loadUserRecords]);
 
+  const checkStudentIdAvailability = useCallback(
+    async (rawId: string) => {
+      if (!firebaseUser) {
+        return { available: false, ownedByMe: false, message: 'Please sign in first.' };
+      }
+      const cleanId = normalizeStudentId(rawId);
+      if (!isValidSeuStudentId(cleanId)) {
+        return {
+          available: false,
+          ownedByMe: false,
+          message: 'Student ID must start with 202 and be exactly 13 digits.',
+        };
+      }
+      const emailDerivedId = extractSeuStudentIdFromEmail(firebaseUser.email);
+      if (emailDerivedId && cleanId !== emailDerivedId) {
+        return {
+          available: false,
+          ownedByMe: false,
+          message: `Use the Student ID linked to your SEU email (${emailDerivedId}).`,
+        };
+      }
+      try {
+        const snap = await getDoc(doc(db, 'student_ids', cleanId));
+        if (!snap.exists()) {
+          return { available: true, ownedByMe: false };
+        }
+        const ownerUid = String(snap.data()?.uid || '');
+        if (ownerUid === firebaseUser.uid) {
+          return { available: true, ownedByMe: true };
+        }
+        return {
+          available: false,
+          ownedByMe: false,
+          message: 'This Student ID is already registered to another account. One Student ID can only sign up once.',
+        };
+      } catch {
+        return {
+          available: false,
+          ownedByMe: false,
+          message: 'Could not verify Student ID right now. Please try again.',
+        };
+      }
+    },
+    [firebaseUser],
+  );
+
   const runOnboardingForUser = useCallback(
     async (
       targetUser: User,
       payload: {
         displayName: string;
+        studentIdNumber: string;
         username?: string;
         hideRealName?: boolean;
         department: string;
@@ -353,6 +432,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (email.length < 3) {
         throw new Error('A valid email address is required to complete signup.');
       }
+
+      const emailDerivedId = extractSeuStudentIdFromEmail(email);
+      const cleanStudentId = normalizeStudentId(payload.studentIdNumber || emailDerivedId);
+      if (!isValidSeuStudentId(cleanStudentId)) {
+        throw new Error('Enter your valid 13-digit Southeast University Student ID (starts with 202).');
+      }
+      if (emailDerivedId && cleanStudentId !== emailDerivedId) {
+        throw new Error(`Please use the Student ID matching your SEU email (${emailDerivedId}).`);
+      }
+
       const safeFullName = payload.displayName.trim().slice(0, 100);
       const rawHandle = (payload.username || '').trim();
       const nextHandle = rawHandle ? normalizeUsername(rawHandle) : '';
@@ -365,7 +454,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const publicDisplayName = (hideRealName ? `@${nextHandle}` : safeFullName || `@${nextHandle}`).slice(0, 100);
 
-      const isUniEmail = targetUser.emailVerified && isUniversityEmail(email);
+      const isUniEmail = targetUser.emailVerified && (isSeuEmail(email) || isUniversityEmail(email));
       // Free Initial Launch: no welcome tokens granted or required
       const welcomeAmount = 0;
       const now = serverTimestamp();
@@ -375,6 +464,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const safeSemester = (payload.semester || 'New to Nirvor').trim().slice(0, 40);
       const safeBio = (payload.bio || '').trim().slice(0, 600);
       const safePhone = (payload.phone || '').trim().slice(0, 32);
+
+      // Verify Student ID uniqueness before writing
+      const studentIdSnap = await getDoc(doc(db, 'student_ids', cleanStudentId));
+      const existingIdOwner = studentIdSnap.exists() ? String(studentIdSnap.data()?.uid || '') : '';
+      if (studentIdSnap.exists() && existingIdOwner !== uid) {
+        throw new Error('This Student ID is already registered to another account. One Student ID can only sign up once.');
+      }
 
       if (nextHandle) {
         const resSnap = await getDoc(doc(db, 'usernames', nextHandle));
@@ -395,11 +491,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (prevHandle && nextHandle && prevHandle !== nextHandle) {
           throw new Error('Your username is permanent and cannot be changed.');
         }
+        const prevStudentIdRaw = existingPrivate.exists()
+          ? normalizeStudentId(String(existingPrivate.data()?.studentIdNumber || ''))
+          : '';
+        const prevValidStudentId = isValidSeuStudentId(prevStudentIdRaw) ? prevStudentIdRaw : '';
+        if (prevValidStudentId && cleanStudentId !== prevValidStudentId) {
+          throw new Error('Your Student ID is permanently linked to this account and cannot be changed.');
+        }
+        const fixedStudentId = prevValidStudentId || cleanStudentId;
+
         const fixedHandle = prevHandle || nextHandle;
         const resolvedHideRealName = Boolean(payload.hideRealName && fixedHandle);
         const resolvedPublicName = (resolvedHideRealName ? `@${fixedHandle}` : safeFullName || (fixedHandle ? `@${fixedHandle}` : publicDisplayName)).slice(0, 100);
 
         const batch = writeBatch(db);
+
+        if (!studentIdSnap.exists()) {
+          batch.set(doc(db, 'student_ids', fixedStudentId), {
+            uid,
+            updatedAt: now,
+          });
+        }
 
         if (fixedHandle && !prevHandle) {
           batch.set(doc(db, 'usernames', fixedHandle), {
@@ -452,6 +564,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email,
             fullName: safeFullName,
             phone: safePhone,
+            studentIdNumber: fixedStudentId,
             updatedAt: now,
           });
         } else {
@@ -460,7 +573,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email,
             fullName: safeFullName,
             phone: safePhone,
-            studentIdNumber: '',
+            studentIdNumber: fixedStudentId,
             updatedAt: now,
           });
         }
@@ -499,6 +612,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const completeOnboarding = useCallback(
     async (payload: {
       displayName: string;
+      studentIdNumber: string;
       username?: string;
       hideRealName?: boolean;
       department: string;
@@ -510,6 +624,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await runOnboardingForUser(firebaseUser, payload);
     },
     [firebaseUser, runOnboardingForUser],
+  );
+
+  const signInWithProfile = useCallback(
+    async (payload: {
+      displayName: string;
+      studentIdNumber: string;
+      username: string;
+      phone: string;
+      department?: string;
+      semester?: string;
+    }): Promise<{ status: 'completed' | 'existing' }> => {
+      setCompletingSignup(true);
+      try {
+        const signedInUser = auth.currentUser ?? (await signInWithPopup(auth, googleProvider)).user;
+        setIsGuest(false);
+        try {
+          window.sessionStorage.removeItem('nirvor-guest');
+        } catch {
+          // ignore storage errors
+        }
+
+        // If this Google account already finished onboarding with a valid SEU Student ID,
+        // keep their existing profile untouched and never ask again.
+        const [profSnap, privSnap] = await Promise.all([
+          getDoc(doc(db, 'users', signedInUser.uid)).catch(() => null),
+          getDoc(doc(db, 'users_private', signedInUser.uid)).catch(() => null),
+        ]);
+        const existingDone = Boolean(profSnap && profSnap.exists() && profSnap.data()?.onboardingCompleted);
+        const existingStudentId =
+          privSnap && privSnap.exists() ? String(privSnap.data()?.studentIdNumber || '') : '';
+        if (existingDone && isValidSeuStudentId(existingStudentId)) {
+          await loadUserRecords(signedInUser);
+          return { status: 'existing' };
+        }
+
+        await runOnboardingForUser(signedInUser, {
+          displayName: payload.displayName,
+          studentIdNumber: payload.studentIdNumber,
+          username: payload.username,
+          hideRealName: false,
+          department: payload.department || 'General / Everyday Services',
+          semester: payload.semester || 'New to Nirvor',
+          phone: payload.phone,
+          bio: '',
+        });
+        return { status: 'completed' };
+      } finally {
+        setCompletingSignup(false);
+      }
+    },
+    [loadUserRecords, runOnboardingForUser],
   );
 
 
@@ -531,6 +696,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin,
         authReady,
         profileLoaded,
+        privateInfoLoaded,
         unreadNotifications,
         unreadMessages,
         unreadMessageConvIds,
@@ -542,7 +708,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         enterGuestMode,
         exitGuestMode,
         signInGoogle,
+        signInWithProfile,
+        completingSignup,
         logOutUser,
+        checkStudentIdAvailability,
         completeOnboarding,
         refreshProfile,
       }}

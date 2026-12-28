@@ -38,10 +38,20 @@
         "email": { "type": "string", "maxLength": 160 },
         "fullName": { "type": "string", "maxLength": 100 },
         "phone": { "type": "string", "maxLength": 32 },
-        "studentIdNumber": { "type": "string", "maxLength": 40 },
+        "studentIdNumber": { "type": "string", "maxLength": 40, "pattern": "^202[0-9]{10}$" },
         "updatedAt": { "type": "string" }
       },
       "required": ["uid", "email"]
+    },
+    "StudentIdReservation": {
+      "title": "StudentIdReservation",
+      "description": "Unique 13-digit Southeast University Student ID reservation mapped to a single owner uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid"]
     },
     "UsernameReservation": {
       "title": "UsernameReservation",
@@ -251,6 +261,7 @@
     "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Public student profiles" },
     "/users/{userId}/blocked_users/{blockedUid}": { "schema": { "$ref": "#/entities/BlockedUser" }, "description": "Private user block list" },
     "/users_private/{userId}": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Private PII (email, fullName, phone, student ID)" },
+    "/student_ids/{studentId}": { "schema": { "$ref": "#/entities/StudentIdReservation" }, "description": "Unique 13-digit SEU student ID reservations (1 ID = 1 account)" },
     "/usernames/{handle}": { "schema": { "$ref": "#/entities/UsernameReservation" }, "description": "Unique username reservations" },
     "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Authorized admin role records" },
     "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Task categories" },

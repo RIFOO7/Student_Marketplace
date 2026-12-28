@@ -66,7 +66,7 @@ export function PostTaskPage() {
   if (firebaseUser && activeRole === 'solver') {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-5">
-        <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+        <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
           <ShieldAlert className="w-6 h-6" />
         </div>
         <div className="space-y-2">
@@ -293,7 +293,7 @@ export function PostTaskPage() {
           <div className="space-y-3 pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
+                <h3 className="text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">
                   Optional photos &amp; reference links (max 3 photos)
                 </h3>
                 <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
@@ -353,7 +353,7 @@ export function PostTaskPage() {
                 {attachments.map((att, idx) => (
                   <li
                     key={`${att.name}-${idx}`}
-                    className="flex items-center justify-between gap-2 text-xs text-[#1F2937] dark:text-[#ECFDF5] py-1.5 border-b border-[#E2E8E5] dark:border-[#344A40] last:border-b-0"
+                    className="flex items-center justify-between gap-2 text-xs text-[#064E3B] dark:text-[#ECFDF5] py-1.5 border-b border-[#E2E8E5] dark:border-[#344A40] last:border-b-0"
                   >
                     <span className="flex items-center gap-2 truncate">
                       {att.type === 'image' && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(att.url) ? (
@@ -385,7 +385,7 @@ export function PostTaskPage() {
 
           {error && <p className="text-sm text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
 
-          <div className="rounded-lg bg-[#D1FAE5]/40 dark:bg-[#064E3B]/50 border border-[#E2E8E5] dark:border-[#344A40] p-4 text-xs text-[#064E3B] dark:text-[#D1FAE5]">
+          <div className="rounded-lg bg-[#D1FAE5]/40 dark:bg-[#1C2C26]/50 border border-[#E2E8E5] dark:border-[#344A40] p-4 text-xs text-[#064E3B] dark:text-[#ECFDF5]">
             Posting a task and picking a solver are completely free. You agree on final payment directly with the person you choose.
           </div>
 
@@ -414,7 +414,7 @@ export function PostTaskPage() {
               <span aria-hidden="true">·</span>
               <StatusText status="open" />
             </div>
-            <h2 className="text-xl font-semibold text-[#1F2937] dark:text-[#ECFDF5] break-words">
+            <h2 className="text-xl font-semibold text-[#064E3B] dark:text-[#ECFDF5] break-words">
               {title.trim() || 'Your request title will appear here'}
             </h2>
             <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] whitespace-pre-line leading-relaxed break-words">
@@ -434,7 +434,7 @@ export function PostTaskPage() {
               <div className="flex items-center gap-2.5">
                 <Avatar src={profile?.photoURL} name={profile?.displayName || 'You'} size="sm" />
                 <div>
-                  <div className="flex items-center gap-1.5 text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
+                  <div className="flex items-center gap-1.5 text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">
                     <span>{profile?.displayName || 'You'}</span>
                     {(profile?.isUniversityVerified || profile?.isIdVerified) && <VerifiedLabel compact />}
                   </div>

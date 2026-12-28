@@ -73,10 +73,10 @@ export function MessageIcon({
   className?: string;
 }) {
   const lineCls = cutout
-    ? 'stroke-[#087F5B] dark:stroke-[#10B981]'
+    ? 'stroke-[#087F5B] dark:stroke-[#34D399]'
     : 'stroke-current';
   const dotCls = cutout
-    ? 'fill-[#087F5B] dark:fill-[#10B981]'
+    ? 'fill-[#087F5B] dark:fill-[#34D399]'
     : 'fill-current';
 
   return (

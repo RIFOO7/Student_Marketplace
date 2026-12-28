@@ -175,7 +175,7 @@ export function ProfilePage() {
         <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
           <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Appearance &amp; language</h2>
           <div className="flex flex-wrap items-center gap-4">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFF3F0] dark:bg-[#16241F]">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
               {(['en', 'bn'] as const).map((lang) => (
                 <button
                   key={lang}
@@ -183,7 +183,7 @@ export function ProfilePage() {
                   onClick={() => setLanguage(lang)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
                     language === lang
-                      ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white shadow-xs'
                       : 'text-[#64748B] dark:text-[#A7B9B0]'
                   }`}
                 >
@@ -191,7 +191,7 @@ export function ProfilePage() {
                 </button>
               ))}
             </div>
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFF3F0] dark:bg-[#16241F]">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
               {(['light', 'dark', 'system'] as const).map((mode) => (
                 <button
                   key={mode}
@@ -199,7 +199,7 @@ export function ProfilePage() {
                   onClick={() => setTheme(mode)}
                   className={`px-3 py-1.5 text-xs font-medium capitalize rounded-md cursor-pointer ${
                     theme === mode
-                      ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white shadow-xs'
                       : 'text-[#64748B] dark:text-[#A7B9B0]'
                   }`}
                 >
@@ -466,7 +466,7 @@ export function ProfilePage() {
                   title={pInfo.label}
                   aria-label={pInfo.label}
                   className={`absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-[#1C2C26] ${
-                    pInfo.isActive ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                    pInfo.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
                   }`}
                 />
               );
@@ -496,7 +496,7 @@ export function ProfilePage() {
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-[#1F2937] dark:text-[#ECFDF5]">{shown.displayName}</h1>
+              <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{shown.displayName}</h1>
               {(shown.isUniversityVerified || shown.isIdVerified) && <VerifiedLabel />}
               {isOwn && shown.hideRealName && (
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">
@@ -518,7 +518,7 @@ export function ProfilePage() {
                 <div className="inline-flex items-center gap-1.5 text-xs font-medium">
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
-                      pInfo.isActive ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                      pInfo.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
                     }`}
                   />
                   <span
@@ -582,13 +582,13 @@ export function ProfilePage() {
               onSubmit={handleSaveProfile}
               className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4"
             >
-              <h2 className="text-lg font-semibold text-[#1F2937] dark:text-[#ECFDF5]">Edit profile</h2>
+              <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Edit profile</h2>
 
               {/* Profile Photo Upload */}
               <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-[#E2E8E5] dark:border-[#344A40]">
                 <Avatar src={photoURL} name={fullName || shown.displayName} size="lg" />
                 <div className="space-y-1.5">
-                  <div className="text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">Profile photo</div>
+                  <div className="text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">Profile photo</div>
                   <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">JPG, PNG, or WebP. Automatically cropped &amp; resized.</p>
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <Button
@@ -658,7 +658,7 @@ export function ProfilePage() {
                         readOnly={hasFixedUsername}
                         placeholder="e.g., rahim_cse"
                         maxLength={30}
-                        className={`pl-8 ${hasFixedUsername ? 'pr-9 bg-[#F1F5F2] dark:bg-[#16241F] text-[#64748B] dark:text-[#A7B9B0] cursor-not-allowed opacity-85' : ''}`}
+                        className={`pl-8 ${hasFixedUsername ? 'pr-9 bg-[#F8FAF8] dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] cursor-not-allowed opacity-85' : ''}`}
                       />
                       {hasFixedUsername && (
                         <Lock
@@ -671,7 +671,7 @@ export function ProfilePage() {
                 );
               })()}
 
-              <label className="flex items-start gap-3 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] p-3.5 cursor-pointer">
+              <label className="flex items-start gap-3 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] p-3.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={hideRealName}
@@ -679,7 +679,7 @@ export function ProfilePage() {
                   className="mt-0.5 h-4 w-4 accent-[#087F5B] rounded"
                 />
                 <span className="space-y-0.5 text-sm">
-                  <span className="block font-medium text-[#1F2937] dark:text-[#ECFDF5]">
+                  <span className="block font-medium text-[#064E3B] dark:text-[#ECFDF5]">
                     Hide my real name publicly
                   </span>
                   <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
@@ -726,20 +726,20 @@ export function ProfilePage() {
             </form>
           ) : (
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-              <h2 className="text-lg font-semibold text-[#1F2937] dark:text-[#ECFDF5]">About</h2>
+              <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">About</h2>
               <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] whitespace-pre-line">
                 {shown.bio || 'No bio added yet.'}
               </p>
               {shown.skills && shown.skills.length > 0 && (
                 <div className="pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
                   <div className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0] mb-1">Skills</div>
-                  <p className="text-sm text-[#1F2937] dark:text-[#ECFDF5]">{shown.skills.join(' · ')}</p>
+                  <p className="text-sm text-[#064E3B] dark:text-[#ECFDF5]">{shown.skills.join(' · ')}</p>
                 </div>
               )}
               {shown.experience && (
                 <div className="pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
                   <div className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0] mb-1">Experience</div>
-                  <p className="text-sm text-[#1F2937] dark:text-[#ECFDF5] whitespace-pre-line">{shown.experience}</p>
+                  <p className="text-sm text-[#064E3B] dark:text-[#ECFDF5] whitespace-pre-line">{shown.experience}</p>
                 </div>
               )}
             </div>
@@ -748,7 +748,7 @@ export function ProfilePage() {
           {/* Portfolio Cards */}
           <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+              <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                 Portfolio ({(isOwn ? portfolioItems : shown.portfolio || []).length}/10)
               </h2>
             </div>
@@ -764,7 +764,7 @@ export function ProfilePage() {
                 {(isOwn ? portfolioItems : shown.portfolio || []).map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] p-3.5 flex flex-col justify-between gap-2"
+                    className="rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] p-3.5 flex flex-col justify-between gap-2"
                   >
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-2">
@@ -782,7 +782,7 @@ export function ProfilePage() {
                             type="button"
                             onClick={() => void handleRemovePortfolioItem(item.id)}
                             aria-label={`Remove ${item.title}`}
-                            className="text-[#64748B] hover:text-red-600 dark:text-[#A7B9B0] dark:hover:text-red-400 cursor-pointer shrink-0"
+                            className="text-[#087F5B] hover:text-red-600 dark:text-[#A7B9B0] dark:hover:text-red-400 cursor-pointer shrink-0"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -804,7 +804,7 @@ export function ProfilePage() {
 
             {isOwn && portfolioItems.length < 10 && (
               <div className="pt-4 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-3">
-                <div className="text-xs font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+                <div className="text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                   Add portfolio item
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -839,7 +839,7 @@ export function ProfilePage() {
 
           {/* Reviews */}
           <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+            <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
               Reviews ({reviews.length})
             </h2>
             {reviews.length === 0 ? (
@@ -849,7 +849,7 @@ export function ProfilePage() {
                 {reviews.map((rev) => (
                   <div key={rev.id} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
+                      <span className="text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">
                         {rev.reviewerName}
                       </span>
                       <RatingInline avg={rev.rating} />
@@ -858,7 +858,7 @@ export function ProfilePage() {
                       {rev.taskTitle} · {formatShortDate(rev.createdAt)}
                     </div>
                     {rev.comment && (
-                      <p className="text-sm text-[#1F2937]/90 dark:text-[#ECFDF5]/90 pt-1">{rev.comment}</p>
+                      <p className="text-sm text-[#064E3B]/90 dark:text-[#A7B9B0]/90 pt-1">{rev.comment}</p>
                     )}
                   </div>
                 ))}
@@ -879,10 +879,10 @@ export function ProfilePage() {
             </div>
 
             <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-              <h2 className="text-base font-semibold text-[#1F2937] dark:text-[#ECFDF5]">Appearance & language</h2>
+              <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Appearance & language</h2>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-[#64748B] dark:text-[#A7B9B0]">Theme</span>
-                <div className="inline-flex p-1 rounded-lg bg-[#EFF3F0] dark:bg-[#16241F]">
+                <div className="inline-flex p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
                   {(['light', 'dark', 'system'] as const).map((m) => (
                     <button
                       key={m}
@@ -890,7 +890,7 @@ export function ProfilePage() {
                       onClick={() => setTheme(m)}
                       className={`px-2.5 py-1 text-xs font-medium capitalize rounded-md cursor-pointer ${
                         theme === m
-                          ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white'
+                          ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white'
                           : 'text-[#64748B] dark:text-[#A7B9B0]'
                       }`}
                     >
@@ -901,12 +901,12 @@ export function ProfilePage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-[#64748B] dark:text-[#A7B9B0]">Language</span>
-                <div className="inline-flex p-1 rounded-lg bg-[#EFF3F0] dark:bg-[#16241F]">
+                <div className="inline-flex p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
                   <button
                     type="button"
                     onClick={() => setLanguage('en')}
                     className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                      language === 'en' ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white' : 'text-[#64748B]'
+                      language === 'en' ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white' : 'text-[#087F5B]'
                     }`}
                   >
                     English
@@ -915,7 +915,7 @@ export function ProfilePage() {
                     type="button"
                     onClick={() => setLanguage('bn')}
                     className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                      language === 'bn' ? 'bg-white dark:bg-[#087F5B] text-[#1F2937] dark:text-white' : 'text-[#64748B]'
+                      language === 'bn' ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white' : 'text-[#087F5B]'
                     }`}
                   >
                     বাংলা

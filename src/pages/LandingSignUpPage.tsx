@@ -79,7 +79,7 @@ export function LandingSignUpPage({ initialMode = 'signup' }: { initialMode?: 's
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#1F2937] dark:text-[#ECFDF5]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#064E3B] dark:text-[#ECFDF5]">
       {/* Minimal Top Bar */}
       <header className="h-16 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto h-full flex items-center justify-between gap-4">
@@ -108,177 +108,152 @@ export function LandingSignUpPage({ initialMode = 'signup' }: { initialMode?: 's
         </div>
       </header>
 
-      {/* Focused Single-Screen Intro + Create Free Account Box */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-14">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left: Minimal Introduction */}
-          <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
-            <h1
-              className="font-extrabold tracking-[-0.03em] leading-[1.08] text-[#064E3B] dark:text-[#ECFDF5] text-balance"
-              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)' }}
-            >
-              {isBn
-                ? 'কাজ পোস্ট করুন। সাহায্যকারী বেছে নিন। সম্পন্ন করুন।'
-                : 'Post a task. Pick a helper. Get it done.'}
-            </h1>
+      {/* Simple Intro + Google-Only Sign-Up Card */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 sm:py-12 gap-8">
+        {/* Exact Short Introduction */}
+        <div className="max-w-2xl mx-auto text-center space-y-3">
+          <h1
+            className="font-extrabold tracking-[-0.03em] leading-[1.1] text-[#064E3B] dark:text-[#ECFDF5] text-balance"
+            style={{ fontSize: 'clamp(1.9rem, 3.8vw, 2.85rem)' }}
+          >
+            {isBn
+              ? 'কাজ পোস্ট করুন। সাহায্যকারী বেছে নিন। সম্পন্ন করুন।'
+              : 'Post a task. Pick a helper. Get it done.'}
+          </h1>
 
-            <p className="text-base sm:text-lg text-[#64748B] dark:text-[#A7B9B0] max-w-lg mx-auto lg:mx-0 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#475569] dark:text-[#A7B9B0] leading-relaxed">
+            {isBn
+              ? 'নির্ভর একটি সহজ প্ল্যাটফর্ম যেখানে দৈনন্দিন কাজ করানো যায় অথবা অন্যদের সাহায্য করে আয় করা যায়। সাহায্য দরকার? বাজেটসহ কাজ পোস্ট করুন। আয় করতে চান? পোস্ট করা কাজে আবেদন করুন।'
+              : 'Nirvor is a straightforward place to get everyday tasks done or earn by helping others. Need help? Post your task with a budget. Want to earn? Apply to tasks already posted.'}
+          </p>
+        </div>
+
+        {/* Clean Professional Google Sign-In Card */}
+        <div className="w-full max-w-[460px] rounded-[28px] overflow-hidden shadow-[0_24px_64px_rgba(6,58,48,0.22)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.48)] bg-[#146F65] dark:bg-[#0E514A] px-6 py-8 sm:px-9 sm:py-9 text-white space-y-5">
+          <div className="space-y-1 text-center">
+            <h2
+              className="text-2xl font-bold leading-tight tracking-[-0.02em]"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {initialMode === 'login'
+                ? isBn
+                  ? 'লগইন করুন'
+                  : 'Sign in'
+                : isBn
+                  ? 'অ্যাকাউন্ট তৈরি করুন'
+                  : 'Sign up'}
+            </h2>
+            <p className="text-sm text-[#D1FAE5]/90">
               {isBn
-                ? 'নির্ভর একটি সহজ প্ল্যাটফর্ম যেখানে দৈনন্দিন কাজ করানো যায় অথবা অন্যদের সাহায্য করে আয় করা যায়। সাহায্য দরকার? বাজেটসহ কাজ পোস্ট করুন। আয় করতে চান? পোস্ট করা কাজে আবেদন করুন।'
-                : 'Nirvor is a straightforward place to get everyday tasks done or earn by helping others. Need help? Post your task with a budget. Want to earn? Apply to tasks already posted.'}
+                ? 'শুরুর ধরন বেছে নিয়ে গুগল দিয়ে চালিয়ে যান।'
+                : 'Choose how you want to start and continue with Google.'}
             </p>
           </div>
 
-          {/* Right: Create Your Free Account Box */}
-          <div className="lg:col-span-6 w-full max-w-md mx-auto lg:ml-auto lg:mr-0">
-            <div className="rounded-2xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 sm:p-8 shadow-sm space-y-5">
-              <div className="space-y-1">
-                <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#064E3B] dark:text-[#ECFDF5]">
-                  {initialMode === 'login'
-                    ? isBn
-                      ? 'নির্ভরে লগইন করুন'
-                      : 'Log in to Nirvor'
-                    : isBn
-                      ? 'আপনার ফ্রি অ্যাকাউন্ট খুলুন'
-                      : 'Create your free account'}
-                </h2>
-                <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-                  {isBn
-                    ? 'শুরুর ধরন বেছে নিয়ে গুগল দিয়ে চালিয়ে যান।'
-                    : 'Choose how you want to start and continue with Google.'}
-                </p>
-              </div>
+          {/* Seeker / Solver Choice */}
+          <div
+            className="grid grid-cols-2 gap-2.5"
+            role="radiogroup"
+            aria-label={isBn ? 'শুরুর ধরন বেছে নিন' : 'Choose how to start'}
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedRole === 'requester'}
+              onClick={() => setSelectedRole('requester')}
+              className={`h-11 px-3 rounded-full border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                selectedRole === 'requester'
+                  ? 'border-[#D1FAE5] bg-[#D1FAE5]/22 text-white'
+                  : 'border-white/45 bg-transparent text-white/80 hover:border-white hover:text-white'
+              }`}
+            >
+              <Search className="w-4 h-4 shrink-0" />
+              <span>{isBn ? 'সিকার' : 'Seeker'}</span>
+            </button>
 
-              {/* Role Selector */}
-              <div className="space-y-2.5" role="radiogroup" aria-label={isBn ? 'শুরুর ধরন বেছে নিন' : 'Choose how to start'}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedRole === 'requester'}
-                  onClick={() => setSelectedRole('requester')}
-                  className={`w-full flex items-start gap-3 p-4 rounded-xl border text-left transition-colors cursor-pointer ${
-                    selectedRole === 'requester'
-                      ? 'border-[#087F5B] bg-[#D1FAE5]/35 dark:border-[#34D399] dark:bg-[#064E3B]/55'
-                      : 'border-[#E2E8E5] bg-[#F8FAF8] hover:border-[#087F5B]/50 dark:border-[#344A40] dark:bg-[#16241F] dark:hover:border-[#34D399]/50'
-                  }`}
-                >
-                  <span
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                      selectedRole === 'requester'
-                        ? 'bg-[#064E3B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                        : 'bg-[#D1FAE5] text-[#087F5B] dark:bg-[#243831] dark:text-[#34D399]'
-                    }`}
-                  >
-                    <Search className="w-4 h-4" />
-                  </span>
-                  <span className="min-w-0 space-y-0.5">
-                    <span className="block text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
-                      {isBn ? 'সিকার — আমার একটি কাজ করানো দরকার' : 'Seeker — I need a task done'}
-                    </span>
-                    <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                      {isBn
-                        ? 'বাজেটসহ কাজ পোস্ট করুন এবং সাহায্যকারী বেছে নিন।'
-                        : 'Post a task with a budget and pick a helper.'}
-                    </span>
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedRole === 'solver'}
-                  onClick={() => setSelectedRole('solver')}
-                  className={`w-full flex items-start gap-3 p-4 rounded-xl border text-left transition-colors cursor-pointer ${
-                    selectedRole === 'solver'
-                      ? 'border-[#087F5B] bg-[#D1FAE5]/35 dark:border-[#34D399] dark:bg-[#064E3B]/55'
-                      : 'border-[#E2E8E5] bg-[#F8FAF8] hover:border-[#087F5B]/50 dark:border-[#344A40] dark:bg-[#16241F] dark:hover:border-[#34D399]/50'
-                  }`}
-                >
-                  <span
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                      selectedRole === 'solver'
-                        ? 'bg-[#064E3B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                        : 'bg-[#D1FAE5] text-[#087F5B] dark:bg-[#243831] dark:text-[#34D399]'
-                    }`}
-                  >
-                    <Wrench className="w-4 h-4" />
-                  </span>
-                  <span className="min-w-0 space-y-0.5">
-                    <span className="block text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
-                      {isBn ? 'সলভার — আমি কাজ করতে চাই' : 'Solver — I want to do tasks'}
-                    </span>
-                    <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                      {isBn
-                        ? 'পোস্ট করা কাজে আবেদন করুন। সার্ভিস অফার করা যাবে না।'
-                        : 'Apply to posted tasks. Cannot offer services.'}
-                    </span>
-                  </span>
-                </button>
-              </div>
-
-              {/* Primary Google Sign-Up Button */}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleGoogleContinue()}
-                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#064E3B] hover:bg-[#087F5B] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#06281E] font-semibold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0">
-                  <GoogleMark />
-                </span>
-                <span>
-                  {busy
-                    ? isBn
-                      ? 'সাইন-ইন হচ্ছে...'
-                      : 'Signing in...'
-                    : isBn
-                      ? 'গুগল দিয়ে চালিয়ে যান'
-                      : 'Continue with Google'}
-                </span>
-              </button>
-
-              {error && (
-                <p role="alert" className="text-xs text-[#DC2626] dark:text-[#FCA5A5] text-center">
-                  {error}
-                </p>
-              )}
-
-              <div className="flex items-center gap-3">
-                <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#344A40]" />
-                <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
-                  {isBn ? 'অথবা' : 'or'}
-                </span>
-                <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#344A40]" />
-              </div>
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={handleGuestBrowse}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-transparent hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#F8FAF8] dark:hover:bg-[#16241F] text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <Eye className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0]" />
-                <span>{isBn ? 'গেস্ট হিসেবে কাজ ঘুরে দেখুন' : 'Browse open tasks as Guest'}</span>
-              </button>
-
-              <p className="text-xs text-center text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
-                {isBn ? 'এগিয়ে যাওয়ার মাধ্যমে আপনি আমাদের ' : 'By continuing, you agree to our '}
-                <Link to="/terms" className="text-[#087F5B] dark:text-[#34D399] hover:underline">
-                  {isBn ? 'শর্তাবলী' : 'Terms'}
-                </Link>
-                {isBn ? ' ও ' : ' and '}
-                <Link to="/privacy" className="text-[#087F5B] dark:text-[#34D399] hover:underline">
-                  {isBn ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
-                </Link>
-                {isBn ? ' মেনে নিচ্ছেন।' : '.'}
-              </p>
-            </div>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedRole === 'solver'}
+              onClick={() => setSelectedRole('solver')}
+              className={`h-11 px-3 rounded-full border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                selectedRole === 'solver'
+                  ? 'border-[#D1FAE5] bg-[#D1FAE5]/22 text-white'
+                  : 'border-white/45 bg-transparent text-white/80 hover:border-white hover:text-white'
+              }`}
+            >
+              <Wrench className="w-4 h-4 shrink-0" />
+              <span>{isBn ? 'সলভার' : 'Solver'}</span>
+            </button>
           </div>
+
+          {/* Google Sign-In Button */}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleGoogleContinue()}
+            className="w-full h-12 px-5 rounded-full bg-gradient-to-r from-[#A7ECC9] to-[#E6F9DC] hover:from-[#BCEFD5] hover:to-[#F2FDE9] text-[#0B3B34] font-bold text-sm shadow-md inline-flex items-center justify-center gap-3 transition-all cursor-pointer disabled:opacity-60"
+          >
+            <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0">
+              <GoogleMark />
+            </span>
+            <span>
+              {busy
+                ? isBn
+                  ? 'সাইন-ইন হচ্ছে...'
+                  : 'Signing in...'
+                : isBn
+                  ? 'গুগল দিয়ে চালিয়ে যান'
+                  : 'Continue with Google'}
+            </span>
+          </button>
+
+          <p className="text-xs text-center text-[#D1FAE5]/85 leading-relaxed">
+            {isBn
+              ? 'শুধুমাত্র SEU শিক্ষার্থীদের জন্য — ইউনিভার্সিটি ইমেইল দিয়ে সাইন আপ করুন।'
+              : 'SEU students only — sign up with your university email.'}
+          </p>
+
+          {error && (
+            <p role="alert" className="text-xs font-medium text-[#FEE2E2] bg-[#7F1D1D]/55 border border-[#FCA5A5]/40 rounded-xl px-3.5 py-2 text-center">
+              {error}
+            </p>
+          )}
+
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-white/25" />
+            <span className="text-xs font-medium text-[#D1FAE5]">
+              {isBn ? 'অথবা' : 'Or'}
+            </span>
+            <span className="h-px flex-1 bg-white/25" />
+          </div>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleGuestBrowse}
+            className="w-full h-11 px-4 rounded-full border border-white/45 hover:border-white hover:bg-white/10 text-sm font-medium text-white inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <Eye className="w-4 h-4 shrink-0" />
+            <span>{isBn ? 'গেস্ট হিসেবে ডেমো কাজ দেখুন' : 'Browse demo tasks as Guest'}</span>
+          </button>
+
+          <p className="text-xs text-center text-[#D1FAE5]/85 leading-relaxed">
+            {isBn ? 'এগিয়ে যাওয়ার মাধ্যমে আপনি ' : 'By continuing, you agree to the '}
+            <Link to="/terms" className="underline underline-offset-2 hover:text-white">
+              {isBn ? 'শর্তাবলী' : 'Terms of Service'}
+            </Link>
+            {isBn ? ' এবং ' : ' and '}
+            <Link to="/privacy" className="underline underline-offset-2 hover:text-white">
+              {isBn ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
+            </Link>
+            {isBn ? 'তে সম্মত হচ্ছেন।' : '.'}
+          </p>
         </div>
       </main>
 
       {/* Quiet Single-Line Footer */}
-      <footer className="px-4 sm:px-6 py-5">
+      <footer className="px-4 sm:px-6 py-4">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B] dark:text-[#A7B9B0]">
           <span>© {new Date().getFullYear()} Nirvor</span>
           <nav className="flex items-center gap-5">

@@ -49,7 +49,7 @@ export function TaskCard({
         </div>
 
         <Link to={`/tasks/${task.id}`} className="block space-y-1.5">
-          <h3 className="text-base font-semibold text-[#1F2937] dark:text-[#ECFDF5] group-hover:text-[#087F5B] dark:group-hover:text-[#34D399] transition-colors line-clamp-2">
+          <h3 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#087F5B] dark:group-hover:text-[#34D399] transition-colors line-clamp-2">
             {task.title}
           </h3>
           <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] line-clamp-2 leading-relaxed">
@@ -76,7 +76,7 @@ export function TaskCard({
             <Avatar src={task.customerAvatar} name={task.customerName} size="sm" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium text-[#1F2937] dark:text-[#ECFDF5] truncate">
+                <span className="text-xs font-medium text-[#064E3B] dark:text-[#ECFDF5] truncate">
                   {task.customerName}
                 </span>
                 {task.customerVerified && <VerifiedLabel compact />}
@@ -99,7 +99,7 @@ export function TaskCard({
           return (
             <Link
               to={isOpen ? `/tasks/${task.id}?apply=1` : `/tasks/${task.id}`}
-              className="inline-flex items-center justify-between w-full text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:text-[#064E3B] dark:hover:text-[#D1FAE5] pt-0.5"
+              className="inline-flex items-center justify-between w-full text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:text-[#064E3B] dark:hover:text-[#ECFDF5] pt-0.5"
             >
               <span>{isOpen ? t.applyToSolve : t.viewDetails}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />

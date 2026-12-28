@@ -7,10 +7,33 @@ export const MEDIA_ASSETS = {
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = '2025100000266@seu.edu.bd';
 export const SEU_EMAIL_DOMAIN = '@seu.edu.bd';
+export const SEU_STUDENT_ID_REGEX = /^202\d{10}$/;
 
 export function isUniversityEmail(email?: string | null): boolean {
   if (!email) return false;
   return /@([a-z0-9-]+\.)*(edu|ac)(\.[a-z]{2,})?$/i.test(email.trim());
+}
+
+export function isSeuEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return /@seu\.edu\.bd$/i.test(email.trim());
+}
+
+export function normalizeStudentId(raw: string): string {
+  return raw.replace(/\D/g, '').slice(0, 13);
+}
+
+export function isValidSeuStudentId(raw?: string | null): boolean {
+  if (!raw) return false;
+  return SEU_STUDENT_ID_REGEX.test(raw.trim());
+}
+
+export function extractSeuStudentIdFromEmail(email?: string | null): string {
+  if (!email) return '';
+  const trimmed = email.trim().toLowerCase();
+  if (!trimmed.endsWith(SEU_EMAIL_DOMAIN)) return '';
+  const localPart = trimmed.slice(0, -SEU_EMAIL_DOMAIN.length);
+  return SEU_STUDENT_ID_REGEX.test(localPart) ? localPart : '';
 }
 
 export const USERNAME_REGEX = /^[a-z0-9_]{3,30}$/;

@@ -228,7 +228,7 @@ export function ExplorePage() {
       </div>
 
       {isGuestView && (
-        <div className="rounded-xl border border-[#087F5B]/30 dark:border-[#34D399]/30 bg-[#D1FAE5]/35 dark:bg-[#064E3B]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+        <div className="rounded-xl border border-[#087F5B]/30 dark:border-[#34D399]/30 bg-[#D1FAE5]/35 dark:bg-[#1C2C26]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
           <div className="flex items-start sm:items-center gap-2.5 text-[#064E3B] dark:text-[#ECFDF5]">
             <Eye className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0 text-[#087F5B] dark:text-[#34D399]" />
             <span>
@@ -255,7 +255,7 @@ export function ExplorePage() {
           onClick={() => handleCategoryClick('all')}
           className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
             categoryFilter === 'all'
-              ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#0F1A16]'
+              ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
               : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
           }`}
         >
@@ -268,7 +268,7 @@ export function ExplorePage() {
             onClick={() => handleCategoryClick(cat.id)}
             className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               categoryFilter === cat.id
-                ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#0F1A16]'
+                ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
                 : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
             }`}
           >
@@ -364,7 +364,7 @@ export function ExplorePage() {
                 <Avatar src={provider.photoURL} name={provider.displayName} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5] truncate">
+                    <span className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5] truncate">
                       {provider.displayName}
                     </span>
                     {(provider.isUniversityVerified || provider.isIdVerified) && <VerifiedLabel />}

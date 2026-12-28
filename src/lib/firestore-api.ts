@@ -497,18 +497,25 @@ export async function applyToTaskWithFee(input: {
   task: TaskItem;
   profile: UserProfile;
   message: string;
-}): Promise<void> {
+}): Promise<string> {
   const { task, profile } = input;
   const appId = `${task.id}_${profile.uid}`;
+  const convId = `${task.id}_${profile.uid}`;
   const appRef = doc(db, 'applications', appId);
+  const convRef = doc(db, 'conversations', convId);
   const taskRef = doc(db, 'tasks', task.id);
   const pitch = input.message.trim();
 
   try {
+    const existingConvSnap = await getDoc(convRef).catch(() => null);
     await runTransaction(db, async (tx) => {
       const existingApp = await tx.get(appRef);
       if (existingApp.exists()) {
         throw new Error('You have already requested to solve this task.');
+      }
+      const existingTask = await tx.get(taskRef);
+      if (existingTask.exists() && existingTask.data()?.assignedWorkerId) {
+        throw new Error('A solver has already been picked for this task.');
       }
       tx.set(appRef, {
         taskId: task.id,
@@ -533,20 +540,49 @@ export async function applyToTaskWithFee(input: {
         applicantCount: increment(1),
         updatedAt: serverTimestamp(),
       });
+      if (!existingConvSnap || !existingConvSnap.exists()) {
+        tx.set(convRef, {
+          taskId: task.id,
+          taskTitle: task.title,
+          participantIds: [task.customerId, profile.uid],
+          participantNames: {
+            [task.customerId]: task.customerName,
+            [profile.uid]: profile.displayName,
+          },
+          customerId: task.customerId,
+          workerId: profile.uid,
+          lastMessage: pitch.slice(0, 200),
+          lastSenderId: profile.uid,
+          lastMessageAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+        });
+      }
       tx.set(doc(collection(db, 'notifications')), {
         userId: task.customerId,
         type: 'application',
-        title: `New application on "${task.title}"`.slice(0, 140),
-        body: `${profile.displayName} applied to help with this request. Select them to start messaging.`.slice(0, 400),
-        link: `/tasks/${task.id}`,
+        title: `New request on "${task.title}"`.slice(0, 140),
+        body: `${profile.displayName} sent a request (not approved yet). Open Messages to review and approve.`.slice(0, 400),
+        link: `/messages?conv=${convId}`,
         read: false,
         createdAt: serverTimestamp(),
       });
     });
+
+    // Add the solver's request pitch as a chat message right after the conversation is committed
+    await addDoc(collection(db, 'conversations', convId, 'messages'), {
+      conversationId: convId,
+      senderId: profile.uid,
+      senderName: profile.displayName,
+      text: pitch.slice(0, 2000),
+      createdAt: serverTimestamp(),
+    }).catch(() => undefined);
+
+    return convId;
   } catch (error) {
     if (
       error instanceof Error &&
       (error.message.includes('already requested') ||
+        error.message.includes('already been picked') ||
         error.message.includes('already applied') ||
         error.message.includes('Insufficient tokens') ||
         error.message.includes('Wallet not found'))
@@ -610,11 +646,21 @@ export async function acceptApplicant(
           status: 'rejected',
           updatedAt: serverTimestamp(),
         });
+        batch.set(doc(collection(db, 'notifications')), {
+          userId: app.workerId,
+          type: 'admin_notice',
+          title: 'A solver was already picked',
+          body: `A solver has already been picked for "${task.title}".`.slice(0, 400),
+          link: `/tasks/${task.id}`,
+          read: false,
+          createdAt: serverTimestamp(),
+        });
       }
     }
     if (existingConv.exists()) {
       batch.update(convRef, {
-        lastMessage: 'Task assigned! Start coordinating here.',
+        lastMessage: 'Solver approved! You can coordinate details here.',
+        lastSenderId: task.customerId,
         lastMessageAt: serverTimestamp(),
       });
     } else {
@@ -628,7 +674,8 @@ export async function acceptApplicant(
         },
         customerId: task.customerId,
         workerId: selected.workerId,
-        lastMessage: 'Task assigned. Start coordinating here.',
+        lastMessage: 'Solver approved! Start coordinating here.',
+        lastSenderId: task.customerId,
         lastMessageAt: serverTimestamp(),
         createdAt: serverTimestamp(),
       });
@@ -636,8 +683,8 @@ export async function acceptApplicant(
     batch.set(doc(collection(db, 'notifications')), {
       userId: selected.workerId,
       type: 'accepted',
-      title: 'Application accepted',
-      body: `You were selected for "${task.title}". Open chat to coordinate.`,
+      title: 'Solver request approved',
+      body: `You were approved and picked for "${task.title}". Open chat to coordinate.`,
       link: `/messages?conv=${convId}`,
       read: false,
       createdAt: serverTimestamp(),
@@ -648,10 +695,80 @@ export async function acceptApplicant(
         conversationId: convId,
         senderId: task.customerId,
         senderName: task.customerName,
-        text: 'Task assigned! You can continue coordinating here.',
+        text: 'Solver approved! You have been picked for this task. Let’s coordinate the details here.',
         createdAt: serverTimestamp(),
       });
     }
+    return convId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `tasks/${task.id}`);
+  }
+}
+
+export async function approveSolverFromChat(
+  task: TaskItem,
+  workerId: string,
+  workerName: string,
+): Promise<string> {
+  if (task.assignedWorkerId && task.assignedWorkerId !== workerId) {
+    throw new Error('A solver has already been picked for this task.');
+  }
+  const allApps = await fetchApplicationsForTask(task.id, task.customerId);
+  const targetApp = allApps.find((a) => a.workerId === workerId);
+  if (targetApp) {
+    return acceptApplicant(task, targetApp, allApps);
+  }
+
+  // Fallback if the conversation was started directly without a formal application doc
+  const convId = `${task.id}_${workerId}`;
+  const convRef = doc(db, 'conversations', convId);
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'tasks', task.id), {
+      status: 'assigned',
+      assignedWorkerId: workerId,
+      assignedWorkerName: workerName,
+      updatedAt: serverTimestamp(),
+    });
+    for (const app of allApps) {
+      if (app.status === 'pending') {
+        batch.update(doc(db, 'applications', app.id), {
+          status: 'rejected',
+          updatedAt: serverTimestamp(),
+        });
+        batch.set(doc(collection(db, 'notifications')), {
+          userId: app.workerId,
+          type: 'admin_notice',
+          title: 'A solver was already picked',
+          body: `A solver has already been picked for "${task.title}".`.slice(0, 400),
+          link: `/tasks/${task.id}`,
+          read: false,
+          createdAt: serverTimestamp(),
+        });
+      }
+    }
+    batch.update(convRef, {
+      lastMessage: 'Solver approved! You can coordinate details here.',
+      lastSenderId: task.customerId,
+      lastMessageAt: serverTimestamp(),
+    });
+    batch.set(doc(collection(db, 'notifications')), {
+      userId: workerId,
+      type: 'accepted',
+      title: 'Solver request approved',
+      body: `You were approved and picked for "${task.title}". Open chat to coordinate.`,
+      link: `/messages?conv=${convId}`,
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+    await batch.commit();
+    await addDoc(collection(db, 'conversations', convId, 'messages'), {
+      conversationId: convId,
+      senderId: task.customerId,
+      senderName: task.customerName,
+      text: 'Solver approved! You have been picked for this task. Let’s coordinate the details here.',
+      createdAt: serverTimestamp(),
+    });
     return convId;
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `tasks/${task.id}`);
@@ -896,7 +1013,7 @@ export async function sendChatMessage(input: {
       lastSenderId: senderId,
       [`lastReadAt.${senderId}`]: serverTimestamp(),
       [`lastDeliveredAt.${senderId}`]: serverTimestamp(),
-      [`typingAt.${senderId}`]: deleteField(),
+      ...(conversation.typingAt?.[senderId] ? { [`typingAt.${senderId}`]: deleteField() } : {}),
     });
     if (recipientId) {
       batch.set(doc(collection(db, 'notifications')), {

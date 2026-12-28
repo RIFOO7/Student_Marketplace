@@ -78,7 +78,7 @@ export function LiveDeliveryMap({
       const courierIcon = L.divIcon({
         className: 'nirvor-courier-icon',
         html: `<div style="width:22px;height:22px;border-radius:9999px;background:${
-          isSharing ? '#10B981' : '#64748B'
+          isSharing ? '#34D399' : '#087F5B'
         };border:3px solid #ffffff;box-shadow:0 2px 10px rgba(6,78,59,0.45);"></div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11],
@@ -99,7 +99,7 @@ export function LiveDeliveryMap({
           accuracyCircleRef.current = L.circle([courier.lat, courier.lng], {
             radius: accuracy,
             color: '#087F5B',
-            fillColor: '#10B981',
+            fillColor: '#34D399',
             fillOpacity: 0.12,
             weight: 1,
           }).addTo(map);

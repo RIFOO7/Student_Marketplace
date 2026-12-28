@@ -86,7 +86,7 @@ function getTypeMeta(type: AppNotification['type']) {
     case 'application':
       return {
         icon: Briefcase,
-        tone: 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#6EE7B7]',
+        tone: 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#1C2C26] dark:text-[#6EE7B7]',
         category: 'tasks' as const,
       };
     case 'accepted':
@@ -117,13 +117,13 @@ function getTypeMeta(type: AppNotification['type']) {
     case 'admin_notice':
       return {
         icon: Megaphone,
-        tone: 'bg-[#F1F5F2] text-[#064E3B] dark:bg-[#243831] dark:text-[#D1FAE5]',
+        tone: 'bg-[#F8FAF8] text-[#064E3B] dark:bg-[#243831] dark:text-[#ECFDF5]',
         category: 'tasks' as const,
       };
     default:
       return {
         icon: Bell,
-        tone: 'bg-[#F1F5F2] text-[#087F5B] dark:bg-[#243831] dark:text-[#34D399]',
+        tone: 'bg-[#F8FAF8] text-[#087F5B] dark:bg-[#243831] dark:text-[#34D399]',
         category: 'tasks' as const,
       };
   }
@@ -232,7 +232,7 @@ export function NotificationList({
                 className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#064E3B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                    : 'text-[#64748B] dark:text-[#A7B9B0] hover:bg-[#F1F5F2] dark:hover:bg-[#243831]'
+                    : 'text-[#64748B] dark:text-[#A7B9B0] hover:bg-[#F8FAF8] dark:hover:bg-[#243831]'
                 }`}
               >
                 {tab.label}
@@ -248,20 +248,20 @@ export function NotificationList({
           <div className="p-4 space-y-3 animate-pulse">
             {[1, 2, 3].map((k) => (
               <div key={k} className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#E2E8E5] dark:bg-[#344A40] shrink-0" />
+                <div className="w-9 h-9 rounded-lg bg-[#E2E8E5] dark:bg-[#087F5B] shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-3.5 w-2/3 rounded bg-[#E2E8E5] dark:bg-[#344A40]" />
-                  <div className="h-3 w-full rounded bg-[#F1F5F2] dark:bg-[#243831]" />
+                  <div className="h-3.5 w-2/3 rounded bg-[#E2E8E5] dark:bg-[#087F5B]" />
+                  <div className="h-3 w-full rounded bg-[#F8FAF8] dark:bg-[#243831]" />
                 </div>
               </div>
             ))}
           </div>
         ) : nonMessageNotifications.length === 0 ? (
           <div className="px-6 py-10 text-center space-y-2">
-            <div className="mx-auto w-10 h-10 rounded-full bg-[#F1F5F2] dark:bg-[#243831] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+            <div className="mx-auto w-10 h-10 rounded-full bg-[#F8FAF8] dark:bg-[#243831] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
               <NotificationIcon className="w-5 h-5" />
             </div>
-            <p className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+            <p className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
               You&apos;re all caught up
             </p>
             <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
@@ -270,7 +270,7 @@ export function NotificationList({
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-6 py-8 text-center space-y-1">
-            <p className="text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
+            <p className="text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">
               No matching notifications
             </p>
             <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
@@ -280,7 +280,7 @@ export function NotificationList({
         ) : (
           grouped.map((group) => (
             <div key={group.label}>
-              <div className="px-4 py-1.5 bg-[#F8FAF8] dark:bg-[#16241F] border-y border-[#E2E8E5]/60 dark:border-[#344A40]/60 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A7B9B0]">
+              <div className="px-4 py-1.5 bg-[#F8FAF8] dark:bg-[#1C2C26] border-y border-[#E2E8E5]/60 dark:border-[#344A40]/60 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A7B9B0]">
                 {group.label}
               </div>
               <div className="divide-y divide-[#E2E8E5]/60 dark:divide-[#344A40]/60">
@@ -295,7 +295,7 @@ export function NotificationList({
                       className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
                         item.read
                           ? 'bg-white dark:bg-[#1C2C26] hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/60'
-                          : 'bg-[#F0FAF5] dark:bg-[#193026] hover:bg-[#E4F6EC] dark:hover:bg-[#203D31]'
+                          : 'bg-[#F8FAF8] dark:bg-[#193026] hover:bg-[#D1FAE5] dark:hover:bg-[#203D31]'
                       }`}
                     >
                       <span
@@ -309,7 +309,7 @@ export function NotificationList({
                           <span
                             className={`text-sm leading-snug ${
                               item.read
-                                ? 'font-medium text-[#1F2937]/85 dark:text-[#ECFDF5]/80'
+                                ? 'font-medium text-[#064E3B]/85 dark:text-[#A7B9B0]'
                                 : 'font-semibold text-[#064E3B] dark:text-[#ECFDF5]'
                             }`}
                           >
@@ -321,7 +321,7 @@ export function NotificationList({
                             </span>
                             {!item.read && (
                               <span
-                                className="w-2 h-2 rounded-full bg-[#087F5B] dark:bg-[#34D399]"
+                                className="w-2 h-2 rounded-full bg-[#087F5B] dark:bg-[#10B981]"
                                 aria-label="Unread"
                               />
                             )}
@@ -410,8 +410,8 @@ export function NotificationBellPopover() {
         aria-expanded={open}
         className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer border ${
           open
-            ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981] shadow-xs'
-            : 'bg-[#F4F7F5] text-[#064E3B] border-[#E2E8E5] hover:bg-[#D1FAE5]/70 hover:border-[#087F5B]/35 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40] dark:hover:bg-[#243831]'
+            ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399] shadow-xs'
+            : 'bg-[#F8FAF8] text-[#064E3B] border-[#E2E8E5] hover:bg-[#D1FAE5]/70 hover:border-[#087F5B]/35 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40] dark:hover:bg-[#243831]'
         }`}
       >
         <NotificationIcon
@@ -436,7 +436,7 @@ export function NotificationBellPopover() {
             onMarkAllRead={handleMarkAllRead}
             onNavigate={() => setOpen(false)}
           />
-          <div className="px-4 py-2.5 border-t border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] text-center">
+          <div className="px-4 py-2.5 border-t border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] text-center">
             <Link
               to="/profile"
               onClick={() => setOpen(false)}

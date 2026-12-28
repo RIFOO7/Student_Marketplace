@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import {
+  approveSolverFromChat,
   blockUser,
   fetchBlockedUserIds,
   markConversationDelivered,
@@ -65,6 +66,7 @@ import type {
   ChatMessage,
   Conversation,
   MessageReplyRef,
+  TaskItem,
   VoiceNote,
 } from '../types/domain';
 import { Button, Toast } from '../components/ui';
@@ -238,8 +240,8 @@ function VoiceMessagePlayer({
         aria-label={playing ? 'Pause voice message' : 'Play voice message'}
         className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
           mine
-            ? 'bg-white/20 hover:bg-white/30 text-white dark:bg-[#06281E]/20 dark:hover:bg-[#06281E]/30 dark:text-[#06281E]'
-            : 'bg-[#D1FAE5] hover:bg-[#A7F3D0] text-[#064E3B] dark:bg-[#064E3B] dark:hover:bg-[#087F5B] dark:text-[#ECFDF5]'
+            ? 'bg-white/20 hover:bg-white/30 text-white dark:bg-[#1C2C26]/20 dark:hover:bg-[#064E3B]/30 dark:text-[#06281E]'
+            : 'bg-[#D1FAE5] hover:bg-[#E2E8E5] text-[#064E3B] dark:bg-[#1C2C26] dark:hover:bg-[#087F5B] dark:text-[#ECFDF5]'
         }`}
       >
         {playing ? (
@@ -252,15 +254,15 @@ function VoiceMessagePlayer({
         <div
           className={`relative h-1.5 rounded-full overflow-hidden ${
             mine
-              ? 'bg-white/30 dark:bg-[#06281E]/25'
-              : 'bg-[#E2E8E5] dark:bg-[#344A40]'
+              ? 'bg-white/30 dark:bg-[#1C2C26]/25'
+              : 'bg-[#E2E8E5] dark:bg-[#087F5B]'
           }`}
         >
           <div
             className={`absolute inset-y-0 left-0 rounded-full transition-all ${
               mine
-                ? 'bg-white dark:bg-[#06281E]'
-                : 'bg-[#087F5B] dark:bg-[#34D399]'
+                ? 'bg-white dark:bg-[#1C2C26]'
+                : 'bg-[#087F5B] dark:bg-[#10B981]'
             }`}
             style={{ width: `${progress}%` }}
           />
@@ -314,6 +316,8 @@ export function MessagesPage() {
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
   const [sending, setSending] = useState(false);
+  const [activeTask, setActiveTask] = useState<TaskItem | null>(null);
+  const [approvingSolver, setApprovingSolver] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState('');
@@ -514,6 +518,52 @@ export function MessagesPage() {
     [activeConvForEffects, firebaseUser?.uid],
   );
 
+  // Live subscription to the task linked to this conversation (for Approve Solver / already picked notice)
+  const activeTaskIdForListener = activeConvForEffects?.taskId || '';
+  useEffect(() => {
+    if (!activeTaskIdForListener || !firebaseUser?.uid) {
+      setActiveTask(null);
+      return;
+    }
+    const unsub = onSnapshot(
+      doc(db, 'tasks', activeTaskIdForListener),
+      (snap) => {
+        if (snap.exists()) {
+          setActiveTask({ id: snap.id, ...(snap.data() as Omit<TaskItem, 'id'>) });
+        } else {
+          setActiveTask(null);
+        }
+      },
+      () => {
+        setActiveTask(null);
+      },
+    );
+    return unsub;
+  }, [activeTaskIdForListener, firebaseUser?.uid]);
+
+  const handleApproveSolver = async () => {
+    if (!activeConvForEffects || !activeTask || !firebaseUser?.uid) return;
+    if (activeTask.customerId !== firebaseUser.uid) return;
+    if (activeTask.assignedWorkerId && activeTask.assignedWorkerId !== activeConvForEffects.workerId) {
+      setToast({ message: 'A solver has already been picked for this task.', type: 'error' });
+      return;
+    }
+    const targetWorkerName =
+      activeConvForEffects.participantNames?.[activeConvForEffects.workerId] || 'Solver';
+    setApprovingSolver(true);
+    try {
+      await approveSolverFromChat(activeTask, activeConvForEffects.workerId, targetWorkerName);
+      setToast({ message: `${targetWorkerName} approved for this task.`, type: 'success' });
+    } catch (err) {
+      setToast({
+        message: err instanceof Error ? err.message : 'Could not approve solver right now.',
+        type: 'error',
+      });
+    } finally {
+      setApprovingSolver(false);
+    }
+  };
+
   // Single live presence listener for the currently open chat partner
   useEffect(() => {
     if (!activeOtherIdForEffects || !firebaseUser?.uid) return;
@@ -673,11 +723,42 @@ export function MessagesPage() {
     });
   }, [conversations, search, firebaseUser?.uid]);
 
+  const activeOtherIdForMemo = useMemo(
+    () =>
+      activeConvForEffects && firebaseUser?.uid
+        ? activeConvForEffects.participantIds.find((id) => id !== firebaseUser.uid) || ''
+        : '',
+    [activeConvForEffects, firebaseUser?.uid],
+  );
+  const activeOtherLastReadForMemo =
+    activeConvForEffects && activeOtherIdForMemo
+      ? toDateObj(activeConvForEffects.lastReadAt?.[activeOtherIdForMemo])
+      : null;
+
+  const lastMyMessageId = useMemo(() => {
+    if (!firebaseUser?.uid) return '';
+    const mineMsgs = messages.filter((m) => m.senderId === firebaseUser.uid);
+    return mineMsgs.length > 0 ? mineMsgs[mineMsgs.length - 1].id : '';
+  }, [messages, firebaseUser?.uid]);
+
+  const lastSeenMyMessageId = useMemo(() => {
+    if (!firebaseUser?.uid || !activeOtherLastReadForMemo) return '';
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      const m = messages[i];
+      if (m.senderId !== firebaseUser.uid) continue;
+      const d = toDateObj(m.createdAt);
+      if (d && d.getTime() <= activeOtherLastReadForMemo.getTime()) {
+        return m.id;
+      }
+    }
+    return '';
+  }, [messages, firebaseUser?.uid, activeOtherLastReadForMemo]);
+
   if (!firebaseUser) {
     if (isGuest) {
       return (
         <div className="max-w-xl mx-auto px-4 py-14 text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
             <MessageSquare className="w-5 h-5" />
           </div>
           <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">Messages</h1>
@@ -723,24 +804,6 @@ export function MessagesPage() {
   const activeOtherPresence = activeOtherId
     ? getPresenceInfo(presenceMap[activeOtherId], nowTick)
     : null;
-
-  const lastMyMessageId = useMemo(() => {
-    const mineMsgs = messages.filter((m) => m.senderId === firebaseUser.uid);
-    return mineMsgs.length > 0 ? mineMsgs[mineMsgs.length - 1].id : '';
-  }, [messages, firebaseUser.uid]);
-
-  const lastSeenMyMessageId = useMemo(() => {
-    if (!activeOtherLastRead) return '';
-    for (let i = messages.length - 1; i >= 0; i -= 1) {
-      const m = messages[i];
-      if (m.senderId !== firebaseUser.uid) continue;
-      const d = toDateObj(m.createdAt);
-      if (d && d.getTime() <= activeOtherLastRead.getTime()) {
-        return m.id;
-      }
-    }
-    return '';
-  }, [messages, firebaseUser.uid, activeOtherLastRead]);
 
   const handleToggleBlock = async () => {
     if (!activeOtherId) return;
@@ -1082,13 +1145,13 @@ export function MessagesPage() {
 
       {conversations.length === 0 ? (
         <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-10 text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
             <MessageSquare className="w-5 h-5" />
           </div>
           <div className="space-y-1">
             <h1 className="text-xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">No messages yet</h1>
             <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] max-w-sm mx-auto">
-              Once a Seeker picks a Solver for a task, your private chat appears here.
+              When a Solver sends a request on a task, your private chat appears here so you can talk and approve.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -1125,14 +1188,14 @@ export function MessagesPage() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search chats..."
                   aria-label="Search chats"
-                  className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F1F5F2] dark:bg-[#16241F] text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:ring-2 focus:ring-[#087F5B]/25"
+                  className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F8FAF8] dark:bg-[#1C2C26] text-sm text-[#064E3B] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:ring-2 focus:ring-[#087F5B]/25"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#1F2937] dark:text-[#A7B9B0] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1185,29 +1248,29 @@ export function MessagesPage() {
                       onClick={() => setSearchParams({ conv: conv.id })}
                       className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#E8F5EE] dark:bg-[#243831]'
+                          ? 'bg-[#D1FAE5] dark:bg-[#243831]'
                           : hasUnread
-                            ? 'bg-[#F0FAF5] dark:bg-[#193026] hover:bg-[#E4F6EC] dark:hover:bg-[#203D31]'
-                            : 'hover:bg-[#F8FAF8] dark:hover:bg-[#16241F]'
+                            ? 'bg-[#F8FAF8] dark:bg-[#193026] hover:bg-[#D1FAE5] dark:hover:bg-[#203D31]'
+                            : 'hover:bg-[#F8FAF8] dark:hover:bg-[#064E3B]'
                       }`}
                     >
                       <span className="relative w-10 h-10 shrink-0 inline-flex">
-                        <span className="w-10 h-10 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-xs font-bold inline-flex items-center justify-center">
+                        <span className="w-10 h-10 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-xs font-bold inline-flex items-center justify-center">
                           {getInitials(otherName)}
                         </span>
                         {rowPresence.label && (
                           <span
                             title={rowPresence.label}
                             aria-label={rowPresence.label}
-                            className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#1C2C26] ${
-                              rowPresence.isActive ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                            className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#064E3B] ${
+                              rowPresence.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
                             }`}
                           />
                         )}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className={`text-sm truncate flex items-center gap-1.5 ${hasUnread ? 'font-bold text-[#064E3B] dark:text-[#ECFDF5]' : 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]'}`}>
+                          <span className={`text-sm truncate flex items-center gap-1.5 ${hasUnread ? 'font-bold text-[#064E3B] dark:text-[#ECFDF5]' : 'font-semibold text-[#064E3B] dark:text-[#ECFDF5]'}`}>
                             <span className="truncate">{otherName}</span>
                             {blocked && <Ban className="w-3 h-3 text-red-500 shrink-0" />}
                           </span>
@@ -1217,7 +1280,7 @@ export function MessagesPage() {
                             </span>
                             {hasUnread && (
                               <span
-                                className="w-2.5 h-2.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] shrink-0"
+                                className="w-2.5 h-2.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] shrink-0"
                                 aria-label="Unread message"
                               />
                             )}
@@ -1231,7 +1294,7 @@ export function MessagesPage() {
                             <span
                               className={`shrink-0 ${
                                 rowPresence.isActive
-                                  ? 'font-semibold text-[#10B981]'
+                                  ? 'font-semibold text-[#34D399]'
                                   : 'text-[#64748B] dark:text-[#A7B9B0]'
                               }`}
                             >
@@ -1249,7 +1312,7 @@ export function MessagesPage() {
                             </span>
                           </div>
                         ) : (
-                          <div className={`text-xs truncate mt-0.5 flex items-center gap-1 ${hasUnread ? 'font-semibold text-[#1F2937] dark:text-[#ECFDF5]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
+                          <div className={`text-xs truncate mt-0.5 flex items-center gap-1 ${hasUnread ? 'font-semibold text-[#064E3B] dark:text-[#ECFDF5]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
                             {rowLastMine && (
                               rowLastSeen ? (
                                 <CheckCheck className="w-3.5 h-3.5 text-[#087F5B] dark:text-[#34D399] shrink-0" aria-label="Seen" />
@@ -1285,27 +1348,27 @@ export function MessagesPage() {
                       type="button"
                       onClick={() => setSearchParams({})}
                       aria-label="Back to chats"
-                      className="md:hidden p-1.5 -ml-1.5 rounded-lg text-[#064E3B] dark:text-[#ECFDF5] hover:bg-[#F1F5F2] dark:hover:bg-[#243831] cursor-pointer"
+                      className="md:hidden p-1.5 -ml-1.5 rounded-lg text-[#064E3B] dark:text-[#ECFDF5] hover:bg-[#F8FAF8] dark:hover:bg-[#243831] cursor-pointer"
                     >
                       <ArrowLeft className="w-5 h-5" />
                     </button>
                     <span className="relative w-9 h-9 shrink-0 inline-flex">
-                      <span className="w-9 h-9 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-xs font-bold inline-flex items-center justify-center">
+                      <span className="w-9 h-9 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-xs font-bold inline-flex items-center justify-center">
                         {getInitials(activeOtherName)}
                       </span>
                       {activeOtherPresence?.label && (
                         <span
                           title={activeOtherPresence.label}
                           aria-label={activeOtherPresence.label}
-                          className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#1C2C26] ${
-                            activeOtherPresence.isActive ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                          className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#064E3B] ${
+                            activeOtherPresence.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
                           }`}
                         />
                       )}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 min-w-0">
-                        <h2 className="text-sm font-bold text-[#1F2937] dark:text-[#ECFDF5] truncate">
+                        <h2 className="text-sm font-bold text-[#064E3B] dark:text-[#ECFDF5] truncate">
                           {activeOtherName}
                         </h2>
                         {activeOtherTyping ? (
@@ -1322,7 +1385,7 @@ export function MessagesPage() {
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
-                                activeOtherPresence.isActive ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                                activeOtherPresence.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
                               }`}
                             />
                             {activeOtherPresence.label}
@@ -1354,7 +1417,7 @@ export function MessagesPage() {
                         variant={activeOtherBlocked ? 'secondary' : 'ghost'}
                         size="sm"
                         onClick={() => void handleToggleBlock()}
-                        className={activeOtherBlocked ? '' : 'text-[#64748B] hover:text-red-600'}
+                        className={activeOtherBlocked ? '' : 'text-[#087F5B] hover:text-red-600'}
                       >
                         <Ban className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">
@@ -1364,6 +1427,83 @@ export function MessagesPage() {
                     )}
                   </div>
                 </header>
+
+                {/* Live Task Solver Approval / Already Picked Banner */}
+                {activeTask && firebaseUser && (() => {
+                  const isTaskSeeker = activeTask.customerId === firebaseUser.uid;
+                  const pickedWorkerId = activeTask.assignedWorkerId || '';
+                  const isThisSolverPicked = Boolean(pickedWorkerId && pickedWorkerId === activeConv.workerId);
+                  const isAnotherSolverPicked = Boolean(pickedWorkerId && pickedWorkerId !== activeConv.workerId);
+                  const isOpenForSelection = !pickedWorkerId && ['open', 'in_review'].includes(activeTask.status);
+
+                  if (isThisSolverPicked) {
+                    return (
+                      <div className="px-4 py-2.5 bg-[#D1FAE5]/45 dark:bg-[#064E3B]/45 border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between gap-3 shrink-0">
+                        <div className="flex items-center gap-2 text-xs text-[#064E3B] dark:text-[#ECFDF5] min-w-0">
+                          <ShieldCheck className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+                          <span className="truncate">
+                            <strong>{isTaskSeeker ? 'Solver approved' : 'Approved — you were picked'}</strong>
+                            {' · '}
+                            {isTaskSeeker
+                              ? `${activeTask.assignedWorkerName || activeOtherName} is assigned to this task.`
+                              : 'You are assigned to this task.'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (isAnotherSolverPicked) {
+                    return (
+                      <div className="px-4 py-2.5 bg-[#FEF3C7]/65 dark:bg-[#451A03]/45 border-b border-[#FCD34D]/50 dark:border-[#92400E]/50 flex items-center justify-between gap-3 shrink-0">
+                        <div className="flex items-center gap-2 text-xs text-[#92400E] dark:text-[#FCD34D] min-w-0">
+                          <ShieldAlert className="w-4 h-4 shrink-0" />
+                          <span className="truncate">
+                            <strong>A solver has already been picked</strong> for this task.
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (isOpenForSelection && isTaskSeeker) {
+                    return (
+                      <div className="px-4 py-2.5 bg-white dark:bg-[#1C2C26] border-b border-[#E2E8E5] dark:border-[#344A40] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                        <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0] min-w-0">
+                          <Clock className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+                          <span>
+                            <strong className="text-[#064E3B] dark:text-[#ECFDF5]">Pending request</strong> — not approved yet.
+                          </span>
+                        </div>
+                        <Button
+                          size="sm"
+                          disabled={approvingSolver}
+                          onClick={() => void handleApproveSolver()}
+                        >
+                          {approvingSolver ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Check className="w-3.5 h-3.5" />
+                          )}
+                          <span>{approvingSolver ? 'Approving...' : 'Approve Solver'}</span>
+                        </Button>
+                      </div>
+                    );
+                  }
+
+                  if (isOpenForSelection && !isTaskSeeker) {
+                    return (
+                      <div className="px-4 py-2.5 bg-[#F8FAF8] dark:bg-[#16241F] border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0] shrink-0">
+                        <Clock className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+                        <span>
+                          <strong className="text-[#064E3B] dark:text-[#ECFDF5]">Pending approval</strong> — your request is sent, not approved until the seeker picks you.
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  return null;
+                })()}
 
                 {/* Messages */}
                 <div
@@ -1375,7 +1515,7 @@ export function MessagesPage() {
                   {messages.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center gap-3 py-8">
                       <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-                        Say hello to <strong className="text-[#1F2937] dark:text-[#ECFDF5]">{activeOtherName}</strong> to start discussing this task.
+                        Say hello to <strong className="text-[#064E3B] dark:text-[#ECFDF5]">{activeOtherName}</strong> to start discussing this task.
                       </p>
                       <div className="flex flex-wrap justify-center gap-2">
                         {['Hi! Are you available?', 'Let’s discuss the details.', 'When can we start?'].map(
@@ -1387,7 +1527,7 @@ export function MessagesPage() {
                                 handleDraftChange(q);
                                 inputRef.current?.focus();
                               }}
-                              className="px-3 py-1.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-xs font-medium text-[#1F2937] dark:text-[#ECFDF5] hover:border-[#087F5B] cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-xs font-medium text-[#064E3B] dark:text-[#ECFDF5] hover:border-[#087F5B] cursor-pointer"
                             >
                               {q}
                             </button>
@@ -1479,11 +1619,11 @@ export function MessagesPage() {
                             {/* Reply quote */}
                             {msg.replyTo && (
                               <div
-                                className={`mb-1 max-w-[76%] px-3 py-1.5 rounded-xl bg-[#EEF3F0] dark:bg-[#192822] border border-[#E2E8E5] dark:border-[#344A40] text-[11px] text-[#64748B] dark:text-[#A7B9B0] ${
+                                className={`mb-1 max-w-[76%] px-3 py-1.5 rounded-xl bg-[#D1FAE5] dark:bg-[#192822] border border-[#E2E8E5] dark:border-[#344A40] text-[11px] text-[#64748B] dark:text-[#A7B9B0] ${
                                   mine ? 'mr-0' : 'ml-8'
                                 }`}
                               >
-                                <div className="font-semibold text-[#1F2937]/80 dark:text-[#ECFDF5]/80">
+                                <div className="font-semibold text-[#064E3B]/80 dark:text-[#A7B9B0]">
                                   Replied to {msg.replyTo.senderName}
                                 </div>
                                 <div className="truncate">{msg.replyTo.text}</div>
@@ -1499,7 +1639,7 @@ export function MessagesPage() {
                               {!mine && (
                                 <span className="w-6 h-6 shrink-0 inline-flex items-center justify-center">
                                   {!groupedWithNext && (
-                                    <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center">
+                                    <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center">
                                       {getInitials(activeOtherName)}
                                     </span>
                                   )}
@@ -1519,8 +1659,8 @@ export function MessagesPage() {
                                   <div
                                     className={`px-3.5 py-2.5 flex items-center gap-3 border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981]'
-                                        : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
+                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
                                     }`}
                                   >
                                     <Phone className="w-4 h-4 shrink-0" />
@@ -1551,8 +1691,8 @@ export function MessagesPage() {
                                   <div
                                     className={`overflow-hidden border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981]'
-                                        : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
+                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
                                     }`}
                                   >
                                     <button
@@ -1580,16 +1720,16 @@ export function MessagesPage() {
                                   <div
                                     className={`px-3.5 py-2.5 space-y-2 border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981]'
-                                        : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
+                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
                                     }`}
                                   >
                                     <div className="flex items-center gap-2.5">
                                       <span
                                         className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                                           mine
-                                            ? 'bg-white/20 dark:bg-[#06281E]/15'
-                                            : 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#064E3B] dark:text-[#34D399]'
+                                            ? 'bg-white/20 dark:bg-[#1C2C26]/15'
+                                            : 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#1C2C26] dark:text-[#34D399]'
                                         }`}
                                       >
                                         <FileText className="w-4 h-4" />
@@ -1615,8 +1755,8 @@ export function MessagesPage() {
                                         aria-label={`Download ${msg.attachment.name}`}
                                         className={`p-1.5 rounded-lg transition-colors shrink-0 ${
                                           mine
-                                            ? 'hover:bg-white/20 dark:hover:bg-[#06281E]/15'
-                                            : 'hover:bg-[#F1F5F2] dark:hover:bg-[#243831]'
+                                            ? 'hover:bg-white/20 dark:hover:bg-[#064E3B]/15'
+                                            : 'hover:bg-[#F8FAF8] dark:hover:bg-[#243831]'
                                         }`}
                                       >
                                         <Download className="w-4 h-4" />
@@ -1632,8 +1772,8 @@ export function MessagesPage() {
                                   <div
                                     className={`px-3 py-2.5 border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981]'
-                                        : 'bg-white text-[#1F2937] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
+                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
                                     }`}
                                   >
                                     <VoiceMessagePlayer voiceNote={msg.voiceNote} mine={mine} />
@@ -1647,7 +1787,7 @@ export function MessagesPage() {
                                     className={`px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words ${bubbleRadius} ${
                                       mine
                                         ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                                        : 'bg-white text-[#1F2937] border border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        : 'bg-white text-[#064E3B] border border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
                                     }`}
                                   >
                                     {msg.text}
@@ -1696,7 +1836,7 @@ export function MessagesPage() {
                                           type="button"
                                           onClick={() => handleReact(msg, emoji)}
                                           className={`w-7 h-7 rounded-full flex items-center justify-center text-base hover:scale-125 transition-transform cursor-pointer ${
-                                            picked ? 'bg-[#D1FAE5] dark:bg-[#064E3B]' : ''
+                                            picked ? 'bg-[#D1FAE5] dark:bg-[#1C2C26]' : ''
                                           }`}
                                           aria-label={`React with ${emoji}`}
                                         >
@@ -1723,7 +1863,7 @@ export function MessagesPage() {
                                     setReactionPickerMsgId((id) => (id === msg.id ? '' : msg.id));
                                   }}
                                   aria-label="React to message"
-                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#087F5B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
                                 >
                                   <SmilePlus className="w-3.5 h-3.5" />
                                 </button>
@@ -1734,7 +1874,7 @@ export function MessagesPage() {
                                     handleStartReply(msg);
                                   }}
                                   aria-label="Reply to message"
-                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#087F5B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
                                 >
                                   <Reply className="w-3.5 h-3.5" />
                                 </button>
@@ -1754,7 +1894,7 @@ export function MessagesPage() {
                                     {msg.id === lastSeenMyMessageId && (
                                       <span
                                         title={`Seen by ${activeOtherName}`}
-                                        className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center"
+                                        className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center"
                                       >
                                         {getInitials(activeOtherName).slice(0, 1)}
                                       </span>
@@ -1779,7 +1919,7 @@ export function MessagesPage() {
                                 className="mt-1 mr-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#087F5B] dark:text-[#34D399]"
                               >
                                 <span>Seen</span>
-                                <span className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center">
+                                <span className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center">
                                   {getInitials(activeOtherName).slice(0, 1)}
                                 </span>
                               </span>
@@ -1798,16 +1938,16 @@ export function MessagesPage() {
                   {/* Live typing indicator bubble */}
                   {activeOtherTyping && (
                     <div className="mt-2.5 flex items-end gap-1.5">
-                      <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center shrink-0">
                         {getInitials(activeOtherName)}
                       </span>
                       <div
                         className="px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] inline-flex items-center gap-1"
                         aria-label={`${activeOtherName} is typing`}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] animate-bounce [animation-delay:0ms]" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] animate-bounce [animation-delay:150ms]" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#34D399] animate-bounce [animation-delay:300ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] animate-bounce [animation-delay:0ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] animate-bounce [animation-delay:150ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] animate-bounce [animation-delay:300ms]" />
                       </div>
                     </div>
                   )}
@@ -1845,14 +1985,14 @@ export function MessagesPage() {
                     )}
 
                     {checkingImage && (
-                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F0FAF5] dark:bg-[#16241F] flex items-center gap-2 text-xs font-medium text-[#087F5B] dark:text-[#34D399]">
+                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] flex items-center gap-2 text-xs font-medium text-[#087F5B] dark:text-[#34D399]">
                         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                         <span>Checking image safety…</span>
                       </div>
                     )}
 
                     {pendingAttachment && !checkingImage && (
-                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#16241F] flex items-center justify-between gap-3">
+                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {pendingAttachment.type === 'image' ? (
                             <img
@@ -1861,12 +2001,12 @@ export function MessagesPage() {
                               className="w-10 h-10 rounded-lg object-cover border border-[#E2E8E5] dark:border-[#344A40] shrink-0"
                             />
                           ) : (
-                            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center shrink-0">
                               <FileText className="w-4 h-4" />
                             </span>
                           )}
                           <div className="min-w-0 text-xs">
-                            <div className="font-semibold text-[#1F2937] dark:text-[#ECFDF5] truncate max-w-[200px] sm:max-w-[320px]">
+                            <div className="font-semibold text-[#064E3B] dark:text-[#ECFDF5] truncate max-w-[200px] sm:max-w-[320px]">
                               {pendingAttachment.name}
                             </div>
                             <div className="flex items-center gap-2 text-[#64748B] dark:text-[#A7B9B0]">
@@ -1884,7 +2024,7 @@ export function MessagesPage() {
                           type="button"
                           onClick={() => setPendingAttachment(null)}
                           aria-label="Remove attachment"
-                          className="p-1 rounded-full text-[#64748B] hover:text-[#1F2937] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0"
+                          className="p-1 rounded-full text-[#087F5B] hover:text-[#064E3B] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -1892,7 +2032,7 @@ export function MessagesPage() {
                     )}
 
                     {replyingTo && (
-                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#16241F] flex items-center justify-between gap-3">
+                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] flex items-center justify-between gap-3">
                         <div className="min-w-0 text-xs">
                           <div className="font-semibold text-[#064E3B] dark:text-[#34D399]">
                             Replying to {replyingTo.senderName}
@@ -1905,7 +2045,7 @@ export function MessagesPage() {
                           type="button"
                           onClick={() => setReplyingTo(null)}
                           aria-label="Cancel reply"
-                          className="p-1 rounded-full text-[#64748B] hover:text-[#1F2937] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0"
+                          className="p-1 rounded-full text-[#087F5B] hover:text-[#064E3B] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -1927,7 +2067,7 @@ export function MessagesPage() {
                           type="button"
                           onClick={cancelRecording}
                           aria-label="Cancel recording"
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#64748B] hover:text-red-600 hover:bg-red-50 dark:text-[#A7B9B0] dark:hover:bg-red-950/40 transition-colors cursor-pointer shrink-0"
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] hover:text-red-600 hover:bg-red-50 dark:text-[#A7B9B0] dark:hover:bg-red-950/40 transition-colors cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1959,7 +2099,7 @@ export function MessagesPage() {
                           disabled={sending || sendingVoice || checkingImage}
                           aria-label="Attach image or file"
                           title="Attach image or file"
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#64748B] hover:text-[#087F5B] hover:bg-[#D1FAE5]/60 dark:text-[#A7B9B0] dark:hover:text-[#34D399] dark:hover:bg-[#243831] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] hover:text-[#087F5B] hover:bg-[#D1FAE5]/60 dark:text-[#A7B9B0] dark:hover:text-[#34D399] dark:hover:bg-[#243831] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                         >
                           <Paperclip className="w-5 h-5" />
                         </button>
@@ -1971,7 +2111,7 @@ export function MessagesPage() {
                           onBlur={stopTypingNow}
                           placeholder={pendingAttachment ? 'Add a caption…' : 'Aa'}
                           maxLength={2000}
-                          className="flex-1 min-w-0 h-10 px-4 rounded-full border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399]"
+                          className="flex-1 min-w-0 h-10 px-4 rounded-full border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] text-sm text-[#064E3B] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399]"
                         />
                         {draft.trim() || pendingAttachment ? (
                           <Button

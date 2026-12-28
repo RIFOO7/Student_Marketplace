@@ -314,7 +314,7 @@ export function DeliveryTrackingPage() {
   if (!firebaseUser && !isGuest && !loading) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <div className="mx-auto w-12 h-12 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#064E3B]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+        <div className="mx-auto w-12 h-12 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#1C2C26]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
           <Navigation className="w-6 h-6" />
         </div>
         <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
@@ -351,7 +351,7 @@ export function DeliveryTrackingPage() {
               <div key={s.key} className="space-y-1.5">
                 <div
                   className={`h-1.5 rounded-full ${
-                    idx <= 2 ? 'bg-[#087F5B] dark:bg-[#10B981]' : 'bg-[#E2E8E5] dark:bg-[#344A40]'
+                    idx <= 2 ? 'bg-[#087F5B] dark:bg-[#10B981]' : 'bg-[#E2E8E5] dark:bg-[#087F5B]'
                   }`}
                 />
                 <p className="text-[11px] font-medium text-[#475569] dark:text-[#A7B9B0] truncate">
@@ -421,14 +421,14 @@ export function DeliveryTrackingPage() {
                 <Link
                   key={item.id}
                   to={`/delivery/${item.id}`}
-                  className="group bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] hover:border-[#087F5B] dark:hover:border-[#10B981] rounded-xl p-5 space-y-3 transition-all"
+                  className="group bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] hover:border-[#087F5B] dark:hover:border-[#34D399] rounded-xl p-5 space-y-3 transition-all"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
                       <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
                         {item.categoryName} · {roleLabel}
                       </div>
-                      <h3 className="text-base font-semibold text-[#1F2937] dark:text-[#ECFDF5] group-hover:text-[#087F5B] dark:group-hover:text-[#34D399] truncate">
+                      <h3 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#087F5B] dark:group-hover:text-[#34D399] truncate">
                         {item.title}
                       </h3>
                     </div>
@@ -483,7 +483,7 @@ export function DeliveryTrackingPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={`/tasks/${task.id}`}
-          className="inline-flex items-center gap-1.5 text-sm text-[#64748B] hover:text-[#1F2937] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5]"
+          className="inline-flex items-center gap-1.5 text-sm text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to task</span>
@@ -562,14 +562,14 @@ export function DeliveryTrackingPage() {
               <div className="text-xs text-[#64748B] dark:text-[#A7B9B0] border-t border-[#E2E8E5] dark:border-[#344A40] pt-3 space-y-1 tabular-nums">
                 <div className="flex justify-between">
                   <span>Accuracy</span>
-                  <span className="text-[#1F2937] dark:text-[#ECFDF5]">±{tracking.accuracy ?? 0} m</span>
+                  <span className="text-[#064E3B] dark:text-[#ECFDF5]">±{tracking.accuracy ?? 0} m</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Solver</span>
-                  <span className="text-[#1F2937] dark:text-[#ECFDF5]">{task.assignedWorkerName}</span>
+                  <span className="text-[#064E3B] dark:text-[#ECFDF5]">{task.assignedWorkerName}</span>
                 </div>
                 {tracking.note && (
-                  <p className="pt-1.5 text-sm text-[#1F2937] dark:text-[#ECFDF5]">
+                  <p className="pt-1.5 text-sm text-[#064E3B] dark:text-[#ECFDF5]">
                     “{tracking.note}”
                   </p>
                 )}
@@ -607,7 +607,7 @@ export function DeliveryTrackingPage() {
 
           {/* Delivery Status Stepper */}
           <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">Delivery progress</h2>
+            <h2 className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Delivery progress</h2>
             <div className="space-y-2">
               {DELIVERY_STEPS.map((step, idx) => {
                 const done = idx <= currentStepIdx;
@@ -619,7 +619,7 @@ export function DeliveryTrackingPage() {
                     onClick={() => void handleStatusChange(step.key)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm border transition-colors ${
                       done
-                        ? 'border-[#087F5B]/40 bg-[#D1FAE5]/45 dark:bg-[#064E3B]/45 text-[#064E3B] dark:text-[#ECFDF5] font-medium'
+                        ? 'border-[#087F5B]/40 bg-[#D1FAE5]/45 dark:bg-[#1C2C26]/45 text-[#064E3B] dark:text-[#ECFDF5] font-medium'
                         : 'border-[#E2E8E5] dark:border-[#344A40] text-[#64748B] dark:text-[#A7B9B0]'
                     } ${isSolver ? 'cursor-pointer hover:border-[#087F5B]' : 'cursor-default'}`}
                   >

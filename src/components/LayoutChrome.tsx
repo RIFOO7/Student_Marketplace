@@ -3,9 +3,9 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Briefcase,
+  Check,
   Compass,
   Eye,
-  EyeOff,
   FileText,
   Home,
   LogOut,
@@ -24,13 +24,17 @@ import { usePreferences, type ActiveRole } from '../lib/preferences';
 import {
   EXPERIENCE_LEVELS,
   USER_FIELDS,
+  extractSeuStudentIdFromEmail,
+  isSeuEmail,
+  isValidSeuStudentId,
   isValidUsernameHandle,
+  normalizeStudentId,
   normalizeUsername,
 } from '../lib/constants';
 import { NirvorLogo } from './NirvorLogo';
 import { NotificationBellPopover } from './NotificationCenter';
 import { MessageIcon } from './TopBarIcons';
-import { Button, Field, Input, Select, Textarea } from './ui';
+import { Button } from './ui';
 
 export function SignInModal() {
   const {
@@ -92,7 +96,7 @@ export function SignInModal() {
             type="button"
             onClick={closeSignInModal}
             aria-label="Close sign in dialog"
-            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/40 dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#243831] cursor-pointer"
+            className="p-1.5 rounded-lg text-[#087F5B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/40 dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#243831] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -103,14 +107,14 @@ export function SignInModal() {
             type="button"
             disabled={busy}
             onClick={() => void handleChoose('requester')}
-            className="w-full flex items-center justify-between gap-3 p-4 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#D1FAE5]/35 dark:hover:bg-[#064E3B]/50 transition-colors text-left cursor-pointer disabled:opacity-60"
+            className="w-full flex items-center justify-between gap-3 p-4 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#D1FAE5]/35 dark:hover:bg-[#064E3B]/50 transition-colors text-left cursor-pointer disabled:opacity-60"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+              <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0">
                 <Search className="w-4 h-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+                <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                   {t.loginAsRequester}
                 </span>
                 <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
@@ -125,14 +129,14 @@ export function SignInModal() {
             type="button"
             disabled={busy}
             onClick={() => void handleChoose('solver')}
-            className="w-full flex items-center justify-between gap-3 p-4 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#D1FAE5]/35 dark:hover:bg-[#064E3B]/50 transition-colors text-left cursor-pointer disabled:opacity-60"
+            className="w-full flex items-center justify-between gap-3 p-4 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#D1FAE5]/35 dark:hover:bg-[#064E3B]/50 transition-colors text-left cursor-pointer disabled:opacity-60"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span className="w-10 h-10 rounded-lg bg-[#064E3B] dark:bg-[#10B981] text-white dark:text-[#0F1A16] flex items-center justify-center shrink-0">
+              <span className="w-10 h-10 rounded-lg bg-[#064E3B] dark:bg-[#10B981] text-white dark:text-[#06281E] flex items-center justify-center shrink-0">
                 <Wrench className="w-4 h-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-[#1F2937] dark:text-[#ECFDF5]">
+                <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
                   {t.loginAsSolver}
                 </span>
                 <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
@@ -148,11 +152,11 @@ export function SignInModal() {
           </p>
 
           <div className="flex items-center gap-3 py-1">
-            <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#344A40]" />
+            <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#087F5B]" />
             <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
               {t.orDivider}
             </span>
-            <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#344A40]" />
+            <span className="h-px flex-1 bg-[#E2E8E5] dark:bg-[#087F5B]" />
           </div>
 
           <button
@@ -162,11 +166,11 @@ export function SignInModal() {
             className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-dashed border-[#E2E8E5] dark:border-[#344A40] bg-transparent hover:border-[#087F5B] dark:hover:border-[#34D399] hover:bg-[#D1FAE5]/25 dark:hover:bg-[#064E3B]/30 transition-colors text-left cursor-pointer disabled:opacity-60"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-lg bg-[#F1F5F2] dark:bg-[#243831] text-[#64748B] dark:text-[#A7B9B0] flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-[#F8FAF8] dark:bg-[#243831] text-[#64748B] dark:text-[#A7B9B0] flex items-center justify-center shrink-0">
                 <Eye className="w-4 h-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
+                <span className="block text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">
                   {t.viewAsGuest}
                 </span>
                 <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
@@ -259,7 +263,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#1F2937] dark:text-[#ECFDF5]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#064E3B] dark:text-[#ECFDF5]">
       {settings.announcementActive && settings.announcementText && !bannerDismissed && (
         <div className="bg-[#064E3B] text-white text-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
@@ -268,7 +272,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               type="button"
               onClick={dismissBanner}
               aria-label="Dismiss announcement"
-              className="text-[#D1FAE5] hover:text-white cursor-pointer shrink-0 p-0.5"
+              className="text-[#FFFFFF] hover:text-white cursor-pointer shrink-0 p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -365,14 +369,14 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                 <div
                   role="group"
                   aria-label="Switch workspace mode"
-                  className="hidden sm:inline-flex items-center p-0.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F1F5F2] dark:bg-[#16241F]"
+                  className="hidden sm:inline-flex items-center p-0.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26]"
                 >
                   <button
                     type="button"
                     onClick={() => switchMode('requester')}
                     className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                       !isProviderMode
-                        ? 'bg-[#064E3B] text-white dark:bg-[#D1FAE5] dark:text-[#064E3B] shadow-2xs'
+                        ? 'bg-[#064E3B] text-white dark:bg-[#D1FAE5] dark:text-[#06281E] shadow-2xs'
                         : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
                     }`}
                   >
@@ -398,8 +402,8 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                     title="Messages"
                     className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all border ${
                       location.pathname.startsWith('/messages')
-                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#10B981] shadow-xs'
-                        : 'bg-[#F4F7F5] text-[#064E3B] border-[#E2E8E5] hover:bg-[#D1FAE5]/70 hover:border-[#087F5B]/35 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40] dark:hover:bg-[#243831]'
+                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399] shadow-xs'
+                        : 'bg-[#F8FAF8] text-[#064E3B] border-[#E2E8E5] hover:bg-[#D1FAE5]/70 hover:border-[#087F5B]/35 dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40] dark:hover:bg-[#243831]'
                     }`}
                   >
                     <MessageIcon
@@ -424,7 +428,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                     <span>Find Work</span>
                   </Button>
                 ) : (
-                  <Button size="sm" onClick={() => navigate('/post-task')} className="hidden xl:inline-flex bg-[#064E3B] hover:bg-[#087F5B] dark:bg-[#D1FAE5] dark:text-[#064E3B] dark:hover:bg-white">
+                  <Button size="sm" onClick={() => navigate('/post-task')} className="hidden xl:inline-flex bg-[#064E3B] hover:bg-[#087F5B] dark:bg-[#D1FAE5] dark:text-[#06281E] dark:hover:bg-white">
                     <Plus className="w-4 h-4" />
                     <span>{t.postTask}</span>
                   </Button>
@@ -435,7 +439,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                   onClick={() => void handleLogOut()}
                   aria-label={t.signOut}
                   title={t.signOut}
-                  className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] dark:text-[#A7B9B0] dark:hover:text-[#FCA5A5] dark:hover:bg-[#3A1B1B]/60 transition-colors cursor-pointer"
+                  className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#087F5B] hover:text-[#DC2626] hover:bg-[#FEF2F2] dark:text-[#A7B9B0] dark:hover:text-[#FCA5A5] dark:hover:bg-[#3A1B1B]/60 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -456,7 +460,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-[#1F2937] dark:text-[#ECFDF5] hover:bg-[#D1FAE5]/45 dark:hover:bg-[#243831] cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-[#064E3B] dark:text-[#ECFDF5] hover:bg-[#D1FAE5]/45 dark:hover:bg-[#243831] cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -499,13 +503,13 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                 </>
               ) : (
                 <>
-                  <div className="mb-2 grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#F1F5F2] dark:bg-[#16241F] border border-[#E2E8E5] dark:border-[#344A40]">
+                  <div className="mb-2 grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#F8FAF8] dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40]">
                     <button
                       type="button"
                       onClick={() => switchMode('requester')}
                       className={`py-2 rounded-md text-xs font-semibold cursor-pointer ${
                         !isProviderMode
-                          ? 'bg-[#064E3B] text-white dark:bg-[#D1FAE5] dark:text-[#064E3B]'
+                          ? 'bg-[#064E3B] text-white dark:bg-[#D1FAE5] dark:text-[#06281E]'
                           : 'text-[#64748B] dark:text-[#A7B9B0]'
                       }`}
                     >
@@ -579,9 +583,9 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
       </header>
 
       {isGuest && !firebaseUser && (
-        <div className="border-b border-[#E2E8E5] dark:border-[#344A40] bg-[#D1FAE5]/45 dark:bg-[#064E3B]/50">
+        <div className="border-b border-[#E2E8E5] dark:border-[#344A40] bg-[#D1FAE5]/45 dark:bg-[#1C2C26]/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="inline-flex items-center gap-2 text-[#064E3B] dark:text-[#D1FAE5] font-medium">
+            <span className="inline-flex items-center gap-2 text-[#064E3B] dark:text-[#ECFDF5] font-medium">
               <Eye className="w-3.5 h-3.5 shrink-0" />
               <span>{t.guestBanner}</span>
             </span>
@@ -611,7 +615,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
       <main className={`flex-1 ${isAuthSignedIn ? 'pb-16 lg:pb-0' : ''}`}>{children}</main>
 
       {/* Footer */}
-      <footer className="border-t border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#16241F]">
+      <footer className="border-t border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
             <div className="md:col-span-5 space-y-3">
@@ -777,7 +781,7 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
                   active
                     ? isProviderMode
                       ? 'text-[#087F5B] dark:text-[#34D399]'
-                      : 'text-[#064E3B] dark:text-[#D1FAE5]'
+                      : 'text-[#064E3B] dark:text-[#ECFDF5]'
                     : 'text-[#64748B] dark:text-[#A7B9B0]'
                 }`}
               >
@@ -810,58 +814,114 @@ export function LayoutChrome({ children }: { children: ReactNode }) {
 }
 
 function OnboardingModal() {
-  const { firebaseUser, profile, authReady, profileLoaded, completeOnboarding } = useAuth();
-  const { activeRole, setActiveRole } = usePreferences();
+  const {
+    firebaseUser,
+    profile,
+    privateInfo,
+    authReady,
+    profileLoaded,
+    privateInfoLoaded,
+    completingSignup,
+    checkStudentIdAvailability,
+    completeOnboarding,
+    logOutUser,
+  } = useAuth();
+
+  const emailDerivedId = extractSeuStudentIdFromEmail(firebaseUser?.email);
+  const isOtherEmail = Boolean(firebaseUser?.email && !isSeuEmail(firebaseUser.email));
+  const hasValidExistingId = isValidSeuStudentId(privateInfo?.studentIdNumber);
+  const hasExistingUsername = Boolean(profile?.username && isValidUsernameHandle(profile.username));
+  const existingProfileDone = Boolean(profile?.onboardingCompleted);
+
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
-  const [hideRealName, setHideRealName] = useState(false);
-  const [department, setDepartment] = useState<string>(USER_FIELDS[0]);
-  const [semester, setSemester] = useState<string>(EXPERIENCE_LEVELS[0]);
+  const [studentId, setStudentId] = useState('');
   const [phone, setPhone] = useState('');
-  const [bio, setBio] = useState('');
+  const [agreed, setAgreed] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (firebaseUser?.displayName) {
+    if (emailDerivedId) {
+      setStudentId(emailDerivedId);
+    } else if (privateInfo?.studentIdNumber && isValidSeuStudentId(privateInfo.studentIdNumber)) {
+      setStudentId(normalizeStudentId(privateInfo.studentIdNumber));
+    }
+  }, [emailDerivedId, privateInfo?.studentIdNumber]);
+
+  useEffect(() => {
+    if (profile) {
+      setDisplayName((prev) => prev || privateInfo?.fullName || profile.displayName || firebaseUser?.displayName || '');
+      if (profile.username) setUsername((prev) => prev || profile.username || '');
+    } else if (firebaseUser?.displayName) {
       setDisplayName((prev) => prev || firebaseUser.displayName || '');
     }
-  }, [firebaseUser?.displayName]);
+    if (privateInfo?.phone) {
+      setPhone((prev) => prev || privateInfo.phone || '');
+    }
+  }, [profile, privateInfo, firebaseUser?.displayName]);
 
-  const shouldOpen = Boolean(
-    authReady && profileLoaded && firebaseUser && (!profile || !profile.onboardingCompleted),
+  // Show ONLY on first login (or if an older account has not finished submitting its SEU Student ID yet)
+  const needsOnboarding = Boolean(
+    !profile ||
+      !existingProfileDone ||
+      (privateInfoLoaded && !hasValidExistingId),
   );
+  const shouldOpen = Boolean(authReady && profileLoaded && firebaseUser && !completingSignup && needsOnboarding);
   if (!shouldOpen) return null;
+
+  const cleanStudentId = normalizeStudentId(studentId);
+  const cleanHandle = normalizeUsername(username);
+  const isIdFormatValid = isValidSeuStudentId(cleanStudentId);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!displayName.trim()) {
+
+    const safeName = displayName.trim();
+    if (!safeName) {
       setError('Please enter your name.');
       return;
     }
-    const cleanHandle = normalizeUsername(username);
-    if (cleanHandle && !isValidUsernameHandle(cleanHandle)) {
-      setError('Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
+    if (!isValidUsernameHandle(cleanHandle)) {
+      setError('Username must be 3–30 characters (lowercase letters, numbers, or underscores).');
       return;
     }
-    if (hideRealName && !cleanHandle) {
-      setError('Please choose a username before hiding your real name.');
+    if (!isIdFormatValid) {
+      setError('Student ID must start with 202 and be exactly 13 digits.');
       return;
     }
+    const digitsPhone = phone.replace(/\D/g, '');
+    if (digitsPhone.length < 8) {
+      setError('Please enter a valid phone number.');
+      return;
+    }
+    if (!agreed) {
+      setError('Please agree to the Terms of Service and Privacy Policy.');
+      return;
+    }
+
     setSaving(true);
     try {
+      const idCheck = await checkStudentIdAvailability(cleanStudentId);
+      if (!idCheck.available) {
+        setError(idCheck.message || 'This Student ID is already registered to another account.');
+        setSaving(false);
+        return;
+      }
+
       await completeOnboarding({
-        displayName: displayName.trim(),
-        username: cleanHandle || undefined,
-        hideRealName,
-        department,
-        semester,
+        displayName: safeName,
+        studentIdNumber: cleanStudentId,
+        username: cleanHandle,
+        hideRealName: Boolean(profile?.hideRealName),
+        department: profile?.department || USER_FIELDS[0],
+        semester: profile?.semester || EXPERIENCE_LEVELS[0],
         phone: phone.trim(),
-        bio: bio.trim(),
+        bio: profile?.bio || '',
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save profile.');
+      setError(err instanceof Error ? err.message : 'Could not save your profile. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -869,153 +929,217 @@ function OnboardingModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#062420]/70 backdrop-blur-[4px] overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-label="Complete your Nirvor profile"
+      aria-label="Complete your first-time Nirvor profile"
     >
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 shadow-2xl space-y-4"
-      >
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
-            Complete your profile
-          </h2>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-            Seekers post tasks with a budget. Solvers browse and apply to complete them.
-          </p>
-        </div>
+      <div className="relative w-full max-w-[600px] my-auto rounded-[28px] overflow-hidden shadow-[0_28px_70px_rgba(4,40,36,0.45)] bg-[#146F65] dark:bg-[#0D4E47]">
+        {/* Deep Teal-Emerald First Login Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="relative px-6 py-7 sm:px-10 sm:py-10 text-white flex flex-col justify-center space-y-5"
+        >
+          {/* Professional Setup Header */}
+          <div className="space-y-1">
+            <h2
+              className="text-2xl sm:text-[26px] font-bold leading-tight tracking-[-0.02em]"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {isOtherEmail && !hasValidExistingId
+                ? 'Submit your Student ID'
+                : 'Complete your sign up'}
+            </h2>
+            <p className="text-sm text-[#FFFFFF]/90">
+              {isOtherEmail && !hasValidExistingId
+                ? 'You signed in with another email. Enter your 13-digit SEU Student ID (starts with 202) to continue.'
+                : 'One-time setup using your Southeast University details.'}
+            </p>
+          </div>
 
-        {/* Starting mode */}
-        <div className="space-y-1.5">
-          <span className="block text-sm font-medium text-[#1F2937] dark:text-[#ECFDF5]">
-            How do you want to start?
-          </span>
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* Signed-in Google Account Pill */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-2.5 h-10 px-4 rounded-full bg-[#B7EED1] text-[#0B3B34] text-xs sm:text-sm font-semibold max-w-full">
+              <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0">
+                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3.01h3.88c2.27-2.09 3.58-5.17 3.58-8.84Z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24Z" />
+                  <path fill="#FBBC05" d="M5.29 14.28A7.21 7.21 0 0 1 4.91 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4.01-3.1Z" />
+                  <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4.01 3.1C6.23 6.88 8.88 4.77 12 4.77Z" />
+                </svg>
+              </span>
+              <span className="truncate max-w-[210px] sm:max-w-[270px]">{firebaseUser?.email}</span>
+            </div>
+
             <button
               type="button"
-              onClick={() => setActiveRole('requester')}
-              className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
-                activeRole === 'requester'
-                  ? 'border-[#087F5B] bg-[#D1FAE5]/55 dark:border-[#34D399] dark:bg-[#064E3B]'
-                  : 'border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F]'
-              }`}
+              onClick={() => void logOutUser()}
+              className="h-10 px-4 rounded-full border border-white/45 hover:border-white hover:bg-white/10 text-xs font-medium text-white transition-colors cursor-pointer shrink-0"
             >
-              <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                Post a task
-              </span>
-              <span className="block text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
-                Seeker mode
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveRole('solver')}
-              className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
-                activeRole === 'solver'
-                  ? 'border-[#087F5B] bg-[#D1FAE5]/55 dark:border-[#34D399] dark:bg-[#064E3B]'
-                  : 'border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F]'
-              }`}
-            >
-              <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
-                Do posted tasks
-              </span>
-              <span className="block text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
-                Solver mode
-              </span>
+              Switch account
             </button>
           </div>
-          <p className="text-[11px] text-[#64748B] dark:text-[#A7B9B0]">
-            Only Seekers post tasks. Solvers apply to posted tasks and cannot offer services.
-          </p>
-        </div>
 
-        <Field
-          label="Full name"
-          hint={hideRealName ? 'Saved privately and hidden from public pages.' : 'Visible on your profile unless hidden below.'}
-        >
-          <Input
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="Your full name"
-            required
-          />
-        </Field>
-
-        <Field
-          label="Username (optional)"
-          hint="3–30 characters (lowercase letters, numbers, underscores). Permanent once saved — cannot be changed later."
-        >
-          <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#64748B] dark:text-[#A7B9B0] select-none">
-              @
+          {/* Hairline divider */}
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-white/30" />
+            <span className="text-xs font-medium text-[#FFFFFF]">
+              One-time setup
             </span>
-            <Input
-              value={username}
-              onChange={(e) => setUsername(normalizeUsername(e.target.value))}
-              placeholder="your_handle"
-              maxLength={30}
-              className="pl-8"
+            <span className="h-px flex-1 bg-white/30" />
+          </div>
+
+          {/* 2x2 Rounded Input Grid: Name, Username, Student ID, Phone */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block space-y-1.5">
+              <span className="block text-xs font-medium text-[#FFFFFF]/95 pl-2">
+                Name
+              </span>
+              <input
+                type="text"
+                value={displayName}
+                onChange={(e) => {
+                  setError('');
+                  setDisplayName(e.target.value);
+                }}
+                placeholder="Your full name"
+                required
+                className="w-full h-11 px-4 rounded-full border border-white/60 bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#D1FAE5] focus:ring-2 focus:ring-[#D1FAE5]/30 transition-colors"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="block text-xs font-medium text-[#FFFFFF]/95 pl-2">
+                Username
+              </span>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-white/65 select-none">
+                  @
+                </span>
+                <input
+                  type="text"
+                  value={cleanHandle}
+                  readOnly={hasExistingUsername}
+                  onChange={(e) => {
+                    setError('');
+                    setUsername(normalizeUsername(e.target.value));
+                  }}
+                  placeholder="your_username"
+                  maxLength={30}
+                  required
+                  className="w-full h-11 pl-8 pr-4 rounded-full border border-white/60 bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#D1FAE5] focus:ring-2 focus:ring-[#D1FAE5]/30 transition-colors read-only:opacity-80"
+                />
+              </div>
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="flex items-center justify-between text-xs font-medium text-[#FFFFFF]/95 px-2">
+                <span>Student ID</span>
+                <span className="tabular-nums text-[#FFFFFF]/90 font-normal">
+                  {cleanStudentId.length}/13
+                </span>
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                value={cleanStudentId}
+                readOnly={Boolean(emailDerivedId || hasValidExistingId)}
+                onChange={(e) => {
+                  setError('');
+                  setStudentId(normalizeStudentId(e.target.value));
+                }}
+                placeholder="202XXXXXXXXXX"
+                maxLength={13}
+                required
+                className={`w-full h-11 px-4 rounded-full border bg-transparent text-sm font-mono tabular-nums tracking-[0.04em] text-white placeholder:text-white/50 focus:outline-none focus:border-[#D1FAE5] focus:ring-2 focus:ring-[#D1FAE5]/30 transition-colors read-only:opacity-80 ${
+                  isOtherEmail && !hasValidExistingId && !isIdFormatValid
+                    ? 'border-[#D1FAE5]'
+                    : 'border-white/60'
+                }`}
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="block text-xs font-medium text-[#FFFFFF]/95 pl-2">
+                Phone
+              </span>
+              <input
+                type="tel"
+                inputMode="tel"
+                value={phone}
+                onChange={(e) => {
+                  setError('');
+                  setPhone(e.target.value);
+                }}
+                placeholder="01XXXXXXXXX"
+                maxLength={24}
+                required
+                className="w-full h-11 px-4 rounded-full border border-white/60 bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#D1FAE5] focus:ring-2 focus:ring-[#D1FAE5]/30 transition-colors"
+              />
+            </label>
+          </div>
+
+          <p className="text-[11px] text-[#FFFFFF]/85 pl-1">
+            {emailDerivedId
+              ? `Student ID auto-matched from your SEU email (${emailDerivedId}). Saved privately.`
+              : isIdFormatValid
+                ? 'Valid 13-digit SEU Student ID format. Each Student ID can only be linked to 1 account.'
+                : 'Must start with 202 and be exactly 13 digits. Each Student ID can only sign up once.'}
+          </p>
+
+          {/* Agree checkbox */}
+          <label className="flex items-center gap-3 cursor-pointer select-none pl-1">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="sr-only"
             />
+            <span
+              className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                agreed
+                  ? 'border-[#D1FAE5] bg-[#D1FAE5] text-[#064E3B]'
+                  : 'border-white/65 bg-transparent'
+              }`}
+            >
+              {agreed && <Check className="w-4 h-4 stroke-[2.5]" />}
+            </span>
+            <span className="text-xs text-[#FFFFFF]/95 leading-relaxed">
+              I agree to the{' '}
+              <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#FFFFFF]">
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#FFFFFF]">
+                Privacy Policy
+              </Link>
+              .
+            </span>
+          </label>
+
+          {error && (
+            <p role="alert" className="text-xs font-medium text-[#FEE2E2] bg-[#7F1D1D]/55 border border-[#FCA5A5]/40 rounded-xl px-3.5 py-2">
+              {error}
+            </p>
+          )}
+
+          {/* Soft Mint Gradient Primary Submit Button */}
+          <div className="pt-1">
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full sm:w-48 h-12 rounded-full bg-gradient-to-r from-[#A7ECC9] to-[#E6F9DC] hover:from-[#BCEFD5] hover:to-[#F2FDE9] text-[#0B3B34] font-bold text-sm shadow-md transition-all cursor-pointer disabled:opacity-60"
+            >
+              {saving
+                ? 'Saving...'
+                : isOtherEmail && !hasValidExistingId
+                  ? 'Submit & Continue'
+                  : 'Sign Up'}
+            </button>
           </div>
-        </Field>
-
-        <label className="flex items-start gap-3 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#16241F] p-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={hideRealName}
-            onChange={(e) => setHideRealName(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#087F5B] rounded"
-          />
-          <span className="space-y-0.5 text-xs">
-            <span className="flex items-center gap-1.5 font-medium text-[#1F2937] dark:text-[#ECFDF5]">
-              <EyeOff className="w-3.5 h-3.5" />
-              <span>Hide my real name publicly</span>
-            </span>
-            <span className="block text-[#64748B] dark:text-[#A7B9B0]">
-              {hideRealName && username
-                ? `Shown as @${username} across requests, comments, and chats.`
-                : 'Choose a username above to display @username instead of your real name.'}
-            </span>
-          </span>
-        </label>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Primary focus">
-            <Select value={department} onChange={(e) => setDepartment(e.target.value)}>
-              {USER_FIELDS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Background">
-            <Select value={semester} onChange={(e) => setSemester(e.target.value)}>
-              {EXPERIENCE_LEVELS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
-
-        <Field label="Phone number (optional, private)" hint="Never shown publicly.">
-          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
-        </Field>
-
-        <Field label="Short bio (optional)">
-          <Textarea rows={2} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="A short note about the tasks you post or like to help with" />
-        </Field>
-
-        {error && <p className="text-xs text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
-
-        <Button type="submit" disabled={saving} className="w-full" size="lg">
-          {saving ? 'Saving profile...' : 'Start using Nirvor'}
-        </Button>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

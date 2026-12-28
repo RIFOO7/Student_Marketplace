@@ -99,7 +99,7 @@ export function HomePage() {
   ];
 
   return (
-    <div className="bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#1F2937] dark:text-[#ECFDF5]">
+    <div className="bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#064E3B] dark:text-[#ECFDF5]">
       {/* 1. Clear, Plain-Language Hero */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-14 md:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -161,7 +161,7 @@ export function HomePage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.heroSearchPlaceholder}
                   aria-label="Search open tasks"
-                  className="w-full h-10 pl-9 pr-3 bg-transparent text-sm text-[#1F2937] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none"
+                  className="w-full h-10 pl-9 pr-3 bg-transparent text-sm text-[#064E3B] dark:text-[#ECFDF5] placeholder:text-[#64748B]/70 dark:placeholder:text-[#A7B9B0]/60 focus:outline-none"
                 />
               </div>
               <Button type="submit" size="sm" className="px-4 h-10">
@@ -201,7 +201,7 @@ export function HomePage() {
                   key={term}
                   type="button"
                   onClick={() => navigate(`/explore?q=${encodeURIComponent(term)}`)}
-                  className="hover:text-[#087F5B] dark:hover:text-[#34D399] underline underline-offset-4 decoration-[#E2E8E5] dark:decoration-[#344A40] transition-colors cursor-pointer"
+                  className="hover:text-[#087F5B] dark:hover:text-[#34D399] underline underline-offset-4 decoration-[#E2E8E5] dark:decoration-[#087F5B] transition-colors cursor-pointer"
                 >
                   {term}
                 </button>
@@ -232,7 +232,7 @@ export function HomePage() {
                   : 'Post your task with a budget and deadline, then pick the best applicant.'}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+            <span className="w-10 h-10 rounded-xl bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
               <ArrowRight className="w-4 h-4" />
             </span>
           </button>
@@ -240,22 +240,22 @@ export function HomePage() {
           <button
             type="button"
             onClick={handleExploreSolver}
-            className="group text-left rounded-2xl border border-[#064E3B] dark:border-[#344A40] bg-[#064E3B] text-white p-6 sm:p-7 hover:bg-[#085F47] transition-colors cursor-pointer flex items-center justify-between gap-4"
+            className="group text-left rounded-2xl border border-[#064E3B] dark:border-[#344A40] bg-[#064E3B] text-white p-6 sm:p-7 hover:bg-[#087F5B] transition-colors cursor-pointer flex items-center justify-between gap-4"
           >
             <div className="space-y-1.5">
-              <span className="text-xs font-semibold text-[#D1FAE5]">
+              <span className="text-xs font-semibold text-[#FFFFFF]">
                 {language === 'bn' ? 'সলভার · কাজে আবেদনকারী' : 'Solver · Apply to tasks'}
               </span>
               <h2 className="text-xl font-bold text-white">
                 {language === 'bn' ? 'আমি কাজ করতে চাই' : 'I want to complete tasks'}
               </h2>
-              <p className="text-sm text-[#D1FAE5]/90">
+              <p className="text-sm text-[#FFFFFF]/90">
                 {language === 'bn'
                   ? 'অন্যদের পোস্ট করা উন্মুক্ত কাজ দেখুন ও আবেদন করুন। সলভার কোনো সার্ভিস লিস্ট বা অফার করতে পারেন না।'
                   : 'Browse posted tasks and apply to do them. Solvers cannot post or offer services.'}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-white/15 text-[#D1FAE5] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+            <span className="w-10 h-10 rounded-xl bg-white/15 text-[#FFFFFF] flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
               <ArrowRight className="w-4 h-4" />
             </span>
           </button>
@@ -286,7 +286,7 @@ export function HomePage() {
                 <span className="text-sm font-semibold text-[#087F5B] dark:text-[#34D399] tabular-nums">
                   {step.num}
                 </span>
-                <h3 className="text-base font-bold text-[#1F2937] dark:text-[#ECFDF5]">
+                <h3 className="text-base font-bold text-[#064E3B] dark:text-[#ECFDF5]">
                   {step.title}
                 </h3>
                 <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
@@ -329,11 +329,11 @@ export function HomePage() {
                 to={`/explore?category=${cat.id}`}
                 className="group rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-5 hover:border-[#087F5B] dark:hover:border-[#34D399] transition-colors flex items-start gap-3.5"
               >
-                <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#064E3B] text-[#087F5B] dark:text-[#34D399] inline-flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] inline-flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" />
                 </span>
                 <div className="min-w-0 space-y-0.5">
-                  <h3 className="text-sm font-semibold leading-snug text-[#1F2937] dark:text-[#ECFDF5] group-hover:text-[#087F5B] dark:group-hover:text-[#34D399]">
+                  <h3 className="text-sm font-semibold leading-snug text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#087F5B] dark:group-hover:text-[#34D399]">
                     {language === 'bn' ? cat.nameBn : cat.nameEn}
                   </h3>
                   <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] leading-relaxed">
@@ -353,7 +353,7 @@ export function HomePage() {
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em]">
               {language === 'bn' ? 'শুরু করতে প্রস্তুত?' : 'Ready to get started?'}
             </h2>
-            <p className="text-sm sm:text-base text-[#D1FAE5]">
+            <p className="text-sm sm:text-base text-[#FFFFFF]">
               {t.supportingMessage}
             </p>
           </div>
@@ -361,7 +361,7 @@ export function HomePage() {
             <button
               type="button"
               onClick={handleExploreSolver}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#10B981] hover:bg-[#34D399] text-[#06281E] font-semibold text-sm px-5 py-2.5 min-h-[42px] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#34D399] hover:bg-[#E2E8E5] text-[#0F1A16] font-semibold text-sm px-5 py-2.5 min-h-[42px] transition-colors cursor-pointer"
             >
               <span>{t.exploreTasks}</span>
               <ArrowRight className="w-4 h-4" />
