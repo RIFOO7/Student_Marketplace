@@ -967,77 +967,81 @@ export async function sendChatMessage(input: {
 }): Promise<void> {
   const { conversation, senderId } = input;
   const recipientId = conversation.participantIds.find((id) => id !== senderId) || '';
+  const msgPayload = {
+    conversationId: conversation.id,
+    senderId,
+    senderName: input.senderName,
+    text: input.text.trim(),
+    ...(input.sharedPhone ? { sharedPhone: input.sharedPhone.trim() } : {}),
+    ...(input.attachment
+      ? {
+          attachment: {
+            name: input.attachment.name.slice(0, 160),
+            type: input.attachment.type,
+            mimeType: input.attachment.mimeType.slice(0, 100),
+            sizeLabel: input.attachment.sizeLabel.slice(0, 32),
+            url: input.attachment.url,
+          },
+        }
+      : {}),
+    ...(input.voiceNote
+      ? {
+          voiceNote: {
+            mimeType: input.voiceNote.mimeType.slice(0, 64),
+            durationSec: Math.min(120, Math.max(1, Math.round(input.voiceNote.durationSec))),
+            url: input.voiceNote.url,
+          },
+        }
+      : {}),
+    ...(input.replyTo
+      ? {
+          replyTo: {
+            id: input.replyTo.id,
+            senderName: input.replyTo.senderName.slice(0, 100),
+            text: input.replyTo.text.slice(0, 240),
+          },
+        }
+      : {}),
+    createdAt: serverTimestamp(),
+  };
+
+  const convRef = doc(db, 'conversations', conversation.id);
   try {
-    const batch = writeBatch(db);
-    const msgRef = doc(collection(db, 'conversations', conversation.id, 'messages'));
-    batch.set(msgRef, {
-      conversationId: conversation.id,
-      senderId,
-      senderName: input.senderName,
-      text: input.text.trim(),
-      ...(input.sharedPhone ? { sharedPhone: input.sharedPhone.trim() } : {}),
-      ...(input.attachment
-        ? {
-            attachment: {
-              name: input.attachment.name.slice(0, 160),
-              type: input.attachment.type,
-              mimeType: input.attachment.mimeType.slice(0, 100),
-              sizeLabel: input.attachment.sizeLabel.slice(0, 32),
-              url: input.attachment.url,
-            },
-          }
-        : {}),
-      ...(input.voiceNote
-        ? {
-            voiceNote: {
-              mimeType: input.voiceNote.mimeType.slice(0, 64),
-              durationSec: Math.min(120, Math.max(1, Math.round(input.voiceNote.durationSec))),
-              url: input.voiceNote.url,
-            },
-          }
-        : {}),
-      ...(input.replyTo
-        ? {
-            replyTo: {
-              id: input.replyTo.id,
-              senderName: input.replyTo.senderName.slice(0, 100),
-              text: input.replyTo.text.slice(0, 240),
-            },
-          }
-        : {}),
-      createdAt: serverTimestamp(),
-    });
-    batch.update(doc(db, 'conversations', conversation.id), {
-      lastMessage: input.text.trim().slice(0, 120),
-      lastMessageAt: serverTimestamp(),
-      lastSenderId: senderId,
-    });
-    await batch.commit();
-
-    // Update read/delivered/typing metadata separately so older published rules never block message delivery
-    void updateDoc(doc(db, 'conversations', conversation.id), {
-      [`lastReadAt.${senderId}`]: serverTimestamp(),
-      [`lastDeliveredAt.${senderId}`]: serverTimestamp(),
-      ...(conversation.typingAt?.[senderId] ? { [`typingAt.${senderId}`]: deleteField() } : {}),
-    }).catch(() => {
-      // ignore if latest conversation metadata rules are not published yet
-    });
-
-    if (recipientId) {
-      void addDoc(collection(db, 'notifications'), {
-        userId: recipientId,
-        type: 'message',
-        title: `New message from ${input.senderName}`.slice(0, 140),
-        body: input.text.trim().slice(0, 100),
-        link: `/messages?conv=${conversation.id}`,
-        read: false,
-        createdAt: serverTimestamp(),
-      }).catch(() => {
-        // ignore notification errors so the message itself stays sent
-      });
-    }
+    await addDoc(collection(db, 'conversations', conversation.id, 'messages'), msgPayload);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `conversations/${conversation.id}/messages`);
+  }
+
+  // Update conversation preview separately so a stricter conversation-update rule never blocks the message itself
+  void updateDoc(convRef, {
+    lastMessage: input.text.trim().slice(0, 120),
+    lastMessageAt: serverTimestamp(),
+    lastSenderId: senderId,
+  }).catch(() => {
+    // ignore if conversation preview update is blocked by older rules
+  });
+
+  // Update read/delivered/typing metadata separately so older published rules never block message delivery
+  void updateDoc(convRef, {
+    [`lastReadAt.${senderId}`]: serverTimestamp(),
+    [`lastDeliveredAt.${senderId}`]: serverTimestamp(),
+    ...(conversation.typingAt?.[senderId] ? { [`typingAt.${senderId}`]: deleteField() } : {}),
+  }).catch(() => {
+    // ignore if latest conversation metadata rules are not published yet
+  });
+
+  if (recipientId) {
+    void addDoc(collection(db, 'notifications'), {
+      userId: recipientId,
+      type: 'message',
+      title: `New message from ${input.senderName}`.slice(0, 140),
+      body: input.text.trim().slice(0, 100),
+      link: `/messages?conv=${conversation.id}`,
+      read: false,
+      createdAt: serverTimestamp(),
+    }).catch(() => {
+      // ignore notification errors so the message itself stays sent
+    });
   }
 }
 
