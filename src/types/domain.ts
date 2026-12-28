@@ -221,6 +221,9 @@ export interface ChatAttachment {
   mimeType: string;
   sizeLabel: string;
   url: string;
+  fileId?: string;
+  sizeBytes?: number;
+  chunkCount?: number;
 }
 
 export interface VoiceNote {

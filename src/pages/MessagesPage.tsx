@@ -38,6 +38,7 @@ import { db } from '../lib/firebase';
 import {
   approveSolverFromChat,
   blockUser,
+  downloadChatFileBlob,
   fetchBlockedUserIds,
   markConversationDelivered,
   markConversationRead,
@@ -46,8 +47,10 @@ import {
   setTypingStatus,
   toggleMessageReaction,
   unblockUser,
+  uploadChatFileChunks,
 } from '../lib/firestore-api';
 import {
+  INLINE_ATTACHMENT_MAX_BYTES,
   MAX_VOICE_SECONDS,
   blobToDataUrl,
   checkChatImageSafety,
@@ -333,6 +336,10 @@ export function MessagesPage() {
     type: 'success',
   });
   const [pendingAttachment, setPendingAttachment] = useState<ChatAttachment | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [downloadingFileId, setDownloadingFileId] = useState('');
+  const [downloadProgress, setDownloadProgress] = useState(0);
   const [checkingImage, setCheckingImage] = useState(false);
   const [safetyError, setSafetyError] = useState('');
   const [lightboxImage, setLightboxImage] = useState<ChatAttachment | null>(null);
@@ -662,6 +669,8 @@ export function MessagesPage() {
     setReactionPickerMsgId('');
     setExpandedTimeMsgId('');
     setPendingAttachment(null);
+    setPendingFile(null);
+    setUploadProgress(null);
     setSafetyError('');
     setCheckingImage(false);
     setLightboxImage(null);
@@ -883,20 +892,42 @@ export function MessagesPage() {
     }
     lastTypingPingRef.current = 0;
     try {
+      let finalAttachment: ChatAttachment | null = att;
+      if (att && pendingFile) {
+        setUploadProgress(1);
+        const uploaded = await uploadChatFileChunks({
+          convId: activeConv.id,
+          uploaderId: firebaseUser.uid,
+          file: pendingFile,
+          type: att.type,
+          mimeType: att.mimeType,
+          onProgress: (pct) => setUploadProgress(pct),
+        });
+        finalAttachment = {
+          ...att,
+          fileId: uploaded.fileId,
+          sizeBytes: uploaded.sizeBytes,
+          sizeLabel: uploaded.sizeLabel,
+          chunkCount: uploaded.chunkCount,
+        };
+      }
       await sendChatMessage({
         conversation: activeConv,
         senderId: firebaseUser.uid,
         senderName: profile?.displayName || firebaseUser.displayName || 'Nirvor User',
         text,
-        ...(att ? { attachment: att } : {}),
+        ...(finalAttachment ? { attachment: finalAttachment } : {}),
         ...(replyingTo ? { replyTo: replyingTo } : {}),
       });
       setDraft('');
       setPendingAttachment(null);
+      setPendingFile(null);
+      setUploadProgress(null);
       setSafetyError('');
       setReplyingTo(null);
       inputRef.current?.focus();
     } catch (err) {
+      setUploadProgress(null);
       setToast({ message: formatSendError(err, 'Failed to send message.'), type: 'error' });
     } finally {
       setSending(false);
@@ -908,10 +939,53 @@ export function MessagesPage() {
     await sendTextMessage(draft, pendingAttachment);
   };
 
+  const handleDownloadAttachment = async (att: ChatAttachment) => {
+    if (!activeConv) return;
+    if (!att.fileId) {
+      const a = document.createElement('a');
+      a.href = att.url;
+      a.download = att.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+    if (downloadingFileId) return;
+    setDownloadingFileId(att.fileId);
+    setDownloadProgress(5);
+    try {
+      const blob = await downloadChatFileBlob({
+        convId: activeConv.id,
+        fileId: att.fileId,
+        mimeType: att.mimeType,
+        chunkCount: att.chunkCount,
+        onProgress: (pct) => setDownloadProgress(pct),
+      });
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = att.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
+    } catch (err) {
+      setToast({
+        message: formatSendError(err, 'Could not download file right now.'),
+        type: 'error',
+      });
+    } finally {
+      setDownloadingFileId('');
+      setDownloadProgress(0);
+    }
+  };
+
   const handleFileSelected = async (file: File | null) => {
     if (!file || !activeConv || activeOtherBlocked) return;
     setSafetyError('');
     setPendingAttachment(null);
+    setPendingFile(null);
+    setUploadProgress(null);
 
     if (isSupportedImageFile(file)) {
       let compressed: ChatAttachment;
@@ -929,9 +1003,11 @@ export function MessagesPage() {
           const detail = verdict.reason ? ` — ${verdict.reason}` : '';
           setSafetyError(`${catLabel}${detail}. This image was not sent.`);
           setPendingAttachment(null);
+          setPendingFile(null);
           return;
         }
         setPendingAttachment(compressed);
+        setPendingFile(file.size > INLINE_ATTACHMENT_MAX_BYTES ? file : null);
       } catch (err) {
         const msg =
           err instanceof Error
@@ -939,6 +1015,7 @@ export function MessagesPage() {
             : 'Could not verify image safety right now. Image was not sent.';
         setSafetyError(msg);
         setPendingAttachment(null);
+        setPendingFile(null);
       } finally {
         setCheckingImage(false);
       }
@@ -946,8 +1023,9 @@ export function MessagesPage() {
     }
 
     try {
-      const docAtt = await readChatDocument(file);
-      setPendingAttachment(docAtt);
+      const { attachment, needsChunkUpload } = await readChatDocument(file);
+      setPendingAttachment(attachment);
+      setPendingFile(needsChunkUpload ? file : null);
     } catch (err) {
       setSafetyError(err instanceof Error ? err.message : 'Unsupported or oversized file.');
     }
@@ -1748,19 +1826,31 @@ export function MessagesPage() {
                                           {msg.attachment.sizeLabel}
                                         </div>
                                       </div>
-                                      <a
-                                        href={msg.attachment.url}
-                                        download={msg.attachment.name}
-                                        onClick={(e) => e.stopPropagation()}
+                                      <button
+                                        type="button"
+                                        disabled={Boolean(downloadingFileId)}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          void handleDownloadAttachment(msg.attachment!);
+                                        }}
                                         aria-label={`Download ${msg.attachment.name}`}
-                                        className={`p-1.5 rounded-lg transition-colors shrink-0 ${
+                                        className={`inline-flex items-center gap-1 p-1.5 rounded-lg transition-colors shrink-0 cursor-pointer disabled:opacity-60 ${
                                           mine
                                             ? 'hover:bg-white/20 dark:hover:bg-[#064E3B]/15'
                                             : 'hover:bg-[#F8FAF8] dark:hover:bg-[#243831]'
                                         }`}
                                       >
-                                        <Download className="w-4 h-4" />
-                                      </a>
+                                        {downloadingFileId && downloadingFileId === msg.attachment.fileId ? (
+                                          <>
+                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            <span className="text-[10px] font-semibold tabular-nums">
+                                              {downloadProgress}%
+                                            </span>
+                                          </>
+                                        ) : (
+                                          <Download className="w-4 h-4" />
+                                        )}
+                                      </button>
                                     </div>
                                     {msg.text && msg.text !== `File: ${msg.attachment.name}` && (
                                       <div className="text-sm leading-relaxed whitespace-pre-wrap break-words pt-1 border-t border-current/15">
@@ -1992,42 +2082,68 @@ export function MessagesPage() {
                     )}
 
                     {pendingAttachment && !checkingImage && (
-                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {pendingAttachment.type === 'image' ? (
-                            <img
-                              src={pendingAttachment.url}
-                              alt={pendingAttachment.name}
-                              className="w-10 h-10 rounded-lg object-cover border border-[#E2E8E5] dark:border-[#344A40] shrink-0"
-                            />
-                          ) : (
-                            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center shrink-0">
-                              <FileText className="w-4 h-4" />
-                            </span>
-                          )}
-                          <div className="min-w-0 text-xs">
-                            <div className="font-semibold text-[#064E3B] dark:text-[#ECFDF5] truncate max-w-[200px] sm:max-w-[320px]">
-                              {pendingAttachment.name}
-                            </div>
-                            <div className="flex items-center gap-2 text-[#64748B] dark:text-[#A7B9B0]">
-                              <span>{pendingAttachment.sizeLabel}</span>
-                              {pendingAttachment.type === 'image' && (
-                                <span className="inline-flex items-center gap-1 font-medium text-[#087F5B] dark:text-[#34D399]">
-                                  <ShieldCheck className="w-3 h-3" />
-                                  Verified safe
-                                </span>
-                              )}
+                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] space-y-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {pendingAttachment.type === 'image' ? (
+                              <img
+                                src={pendingAttachment.url}
+                                alt={pendingAttachment.name}
+                                className="w-10 h-10 rounded-lg object-cover border border-[#E2E8E5] dark:border-[#344A40] shrink-0"
+                              />
+                            ) : (
+                              <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                                <FileText className="w-4 h-4" />
+                              </span>
+                            )}
+                            <div className="min-w-0 text-xs">
+                              <div className="font-semibold text-[#064E3B] dark:text-[#ECFDF5] truncate max-w-[200px] sm:max-w-[320px]">
+                                {pendingAttachment.name}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2 text-[#64748B] dark:text-[#A7B9B0]">
+                                <span>{pendingAttachment.sizeLabel}</span>
+                                {pendingFile && (
+                                  <span className="font-medium text-[#087F5B] dark:text-[#34D399]">
+                                    Full quality (up to 10 MB)
+                                  </span>
+                                )}
+                                {pendingAttachment.type === 'image' && (
+                                  <span className="inline-flex items-center gap-1 font-medium text-[#087F5B] dark:text-[#34D399]">
+                                    <ShieldCheck className="w-3 h-3" />
+                                    Verified safe
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
+                          <button
+                            type="button"
+                            disabled={sending}
+                            onClick={() => {
+                              setPendingAttachment(null);
+                              setPendingFile(null);
+                              setUploadProgress(null);
+                            }}
+                            aria-label="Remove attachment"
+                            className="p-1 rounded-full text-[#087F5B] hover:text-[#064E3B] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0 disabled:opacity-50"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setPendingAttachment(null)}
-                          aria-label="Remove attachment"
-                          className="p-1 rounded-full text-[#087F5B] hover:text-[#064E3B] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
+                        {uploadProgress !== null && (
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px] font-medium text-[#087F5B] dark:text-[#34D399]">
+                              <span>Uploading file…</span>
+                              <span className="tabular-nums">{uploadProgress}%</span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-[#D1FAE5] dark:bg-[#243831] overflow-hidden">
+                              <div
+                                className="h-full bg-[#087F5B] dark:bg-[#34D399] transition-all duration-150"
+                                style={{ width: `${uploadProgress}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -2085,7 +2201,7 @@ export function MessagesPage() {
                         <input
                           ref={fileInputRef}
                           type="file"
-                          accept="image/jpeg,image/png,image/webp,application/pdf,.doc,.docx,.xlsx,.pptx,.txt,.csv,.zip"
+                          accept="image/jpeg,image/png,image/webp,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip"
                           onChange={(e) => {
                             const selected = e.target.files?.[0] || null;
                             e.target.value = '';
@@ -2097,8 +2213,8 @@ export function MessagesPage() {
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
                           disabled={sending || sendingVoice || checkingImage}
-                          aria-label="Attach image or file"
-                          title="Attach image or file"
+                          aria-label="Attach image, PDF, or document (max 10 MB)"
+                          title="Attach image, PDF, or document (max 10 MB)"
                           className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] hover:text-[#087F5B] hover:bg-[#D1FAE5]/60 dark:text-[#A7B9B0] dark:hover:text-[#34D399] dark:hover:bg-[#243831] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                         >
                           <Paperclip className="w-5 h-5" />
@@ -2174,16 +2290,28 @@ export function MessagesPage() {
           <div className="w-full max-w-3xl flex items-center justify-between gap-3 mb-3 text-white">
             <span className="text-sm font-medium truncate">{lightboxImage.name}</span>
             <div className="flex items-center gap-2 shrink-0">
-              <a
-                href={lightboxImage.url}
-                download={lightboxImage.name}
-                onClick={(e) => e.stopPropagation()}
+              <button
+                type="button"
+                disabled={Boolean(downloadingFileId)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void handleDownloadAttachment(lightboxImage);
+                }}
                 aria-label={`Download ${lightboxImage.name}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium cursor-pointer disabled:opacity-60"
               >
-                <Download className="w-3.5 h-3.5" />
-                Download
-              </a>
+                {downloadingFileId && downloadingFileId === lightboxImage.fileId ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span className="tabular-nums">{downloadProgress}%</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download{lightboxImage.fileId ? ` (${lightboxImage.sizeLabel})` : ''}</span>
+                  </>
+                )}
+              </button>
               <button
                 type="button"
                 onClick={() => setLightboxImage(null)}

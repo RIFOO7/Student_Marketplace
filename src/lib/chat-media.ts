@@ -1,6 +1,8 @@
 import type { ChatAttachment } from '../types/domain';
 
-export const MAX_CHAT_FILE_BYTES = 450 * 1024;
+export const MAX_CHAT_FILE_BYTES = 10 * 1024 * 1024;
+export const INLINE_ATTACHMENT_MAX_BYTES = 450 * 1024;
+export const FILE_CHUNK_RAW_BYTES = 512 * 1024;
 export const MAX_CHAT_IMAGE_RAW_BYTES = 10 * 1024 * 1024;
 export const MAX_VOICE_SECONDS = 60;
 
@@ -10,11 +12,33 @@ const ALLOWED_DOC_MIMES = new Set([
   'application/x-zip-compressed',
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   'text/plain',
   'text/csv',
 ]);
+
+const EXT_TO_DOC_MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  zip: 'application/zip',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  txt: 'text/plain',
+  csv: 'text/csv',
+};
+
+export function resolveDocMimeType(file: File): string {
+  const raw = (file.type || '').toLowerCase();
+  if (ALLOWED_DOC_MIMES.has(raw)) return raw;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  return EXT_TO_DOC_MIME[ext] || '';
+}
 
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -23,11 +47,24 @@ export function formatFileSize(bytes: number): string {
 }
 
 export function isSupportedImageFile(file: File): boolean {
-  return ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type.toLowerCase());
+  const t = (file.type || '').toLowerCase();
+  if (['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(t)) return true;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  return ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+}
+
+export function resolveImageMimeType(file: File): string {
+  const t = (file.type || '').toLowerCase();
+  if (t === 'image/jpg') return 'image/jpeg';
+  if (['image/jpeg', 'image/png', 'image/webp'].includes(t)) return t;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (ext === 'png') return 'image/png';
+  if (ext === 'webp') return 'image/webp';
+  return 'image/jpeg';
 }
 
 export function isSupportedDocFile(file: File): boolean {
-  return ALLOWED_DOC_MIMES.has(file.type.toLowerCase());
+  return Boolean(resolveDocMimeType(file));
 }
 
 export function blobToDataUrl(blob: Blob): Promise<string> {
@@ -45,6 +82,49 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    const slice = bytes.subarray(i, i + step);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+function base64ToUint8(b64: string): Uint8Array {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+export async function sliceFileIntoBase64Chunks(file: File): Promise<string[]> {
+  if (file.size === 0) {
+    throw new Error('This file is empty.');
+  }
+  if (file.size > MAX_CHAT_FILE_BYTES) {
+    throw new Error('File is too large (max 10 MB).');
+  }
+  const chunks: string[] = [];
+  for (let offset = 0; offset < file.size; offset += FILE_CHUNK_RAW_BYTES) {
+    const slice = file.slice(offset, offset + FILE_CHUNK_RAW_BYTES);
+    const buffer = await slice.arrayBuffer();
+    chunks.push(uint8ToBase64(new Uint8Array(buffer)));
+  }
+  return chunks;
+}
+
+export function reassembleBase64ChunksToBlob(chunks: string[], mimeType: string): Blob {
+  const parts = chunks.map((b64) => {
+    const arr = base64ToUint8(b64);
+    return arr.buffer.slice(arr.byteOffset, arr.byteOffset + arr.byteLength) as ArrayBuffer;
+  });
+  return new Blob(parts, { type: mimeType || 'application/octet-stream' });
+}
+
 export function compressChatImage(file: File): Promise<ChatAttachment> {
   return new Promise((resolve, reject) => {
     if (!isSupportedImageFile(file)) {
@@ -52,7 +132,7 @@ export function compressChatImage(file: File): Promise<ChatAttachment> {
       return;
     }
     if (file.size > MAX_CHAT_IMAGE_RAW_BYTES) {
-      reject(new Error('Image is too large (max 10 MB before compression).'));
+      reject(new Error('Image is too large (max 10 MB).'));
       return;
     }
 
@@ -87,12 +167,12 @@ export function compressChatImage(file: File): Promise<ChatAttachment> {
         reject(new Error('Image could not be compressed enough to send. Try a smaller photo.'));
         return;
       }
-      const approxBytes = Math.round((dataUrl.length * 3) / 4);
       resolve({
         name: file.name.slice(0, 150) || 'photo.jpg',
         type: 'image',
-        mimeType: 'image/jpeg',
-        sizeLabel: formatFileSize(approxBytes),
+        mimeType: resolveImageMimeType(file),
+        sizeLabel: formatFileSize(file.size),
+        sizeBytes: file.size,
         url: dataUrl,
       });
     };
@@ -104,23 +184,45 @@ export function compressChatImage(file: File): Promise<ChatAttachment> {
   });
 }
 
-export async function readChatDocument(file: File): Promise<ChatAttachment> {
-  if (!isSupportedDocFile(file)) {
-    throw new Error('Supported files: PDF, DOC/DOCX, XLSX, PPTX, TXT, CSV, ZIP, or JPG/PNG/WebP images.');
+export async function readChatDocument(file: File): Promise<{ attachment: ChatAttachment; needsChunkUpload: boolean }> {
+  const mime = resolveDocMimeType(file);
+  if (!mime) {
+    throw new Error('Supported files: PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, TXT, CSV, ZIP, or JPG/PNG/WebP images (max 10 MB).');
+  }
+  if (file.size <= 0) {
+    throw new Error('This file appears to be empty.');
   }
   if (file.size > MAX_CHAT_FILE_BYTES) {
-    throw new Error('Document is too large (max 450 KB for chat attachments).');
+    throw new Error('File is too large (max 10 MB).');
   }
-  const url = await blobToDataUrl(file);
-  if (url.length > 680_000) {
-    throw new Error('Document exceeds chat attachment size limit.');
+  if (file.size <= INLINE_ATTACHMENT_MAX_BYTES) {
+    const url = await blobToDataUrl(file);
+    if (url.length <= 680_000) {
+      return {
+        needsChunkUpload: false,
+        attachment: {
+          name: file.name.slice(0, 150) || 'document',
+          type: 'file',
+          mimeType: mime,
+          sizeLabel: formatFileSize(file.size),
+          sizeBytes: file.size,
+          url,
+        },
+      };
+    }
   }
+  const chunkCount = Math.ceil(file.size / FILE_CHUNK_RAW_BYTES);
   return {
-    name: file.name.slice(0, 150) || 'document',
-    type: 'file',
-    mimeType: file.type.toLowerCase(),
-    sizeLabel: formatFileSize(file.size),
-    url,
+    needsChunkUpload: true,
+    attachment: {
+      name: file.name.slice(0, 150) || 'document',
+      type: 'file',
+      mimeType: mime,
+      sizeLabel: formatFileSize(file.size),
+      sizeBytes: file.size,
+      chunkCount,
+      url: '',
+    },
   };
 }
 

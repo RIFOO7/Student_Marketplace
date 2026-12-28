@@ -26,6 +26,11 @@ import {
   LEGACY_DEFAULT_CATEGORY_IDS,
   normalizeUsername,
 } from './constants';
+import {
+  formatFileSize,
+  reassembleBase64ChunksToBlob,
+  sliceFileIntoBase64Chunks,
+} from './chat-media';
 import type {
   AdminAuditLog,
   AdminRecord,
@@ -957,6 +962,9 @@ export async function sendChatMessage(input: {
     mimeType: string;
     sizeLabel: string;
     url: string;
+    fileId?: string;
+    sizeBytes?: number;
+    chunkCount?: number;
   };
   voiceNote?: {
     mimeType: string;
@@ -981,6 +989,13 @@ export async function sendChatMessage(input: {
             mimeType: input.attachment.mimeType.slice(0, 100),
             sizeLabel: input.attachment.sizeLabel.slice(0, 32),
             url: input.attachment.url,
+            ...(input.attachment.fileId ? { fileId: input.attachment.fileId } : {}),
+            ...(typeof input.attachment.sizeBytes === 'number'
+              ? { sizeBytes: input.attachment.sizeBytes }
+              : {}),
+            ...(typeof input.attachment.chunkCount === 'number'
+              ? { chunkCount: input.attachment.chunkCount }
+              : {}),
           },
         }
       : {}),
@@ -1042,6 +1057,99 @@ export async function sendChatMessage(input: {
     }).catch(() => {
       // ignore notification errors so the message itself stays sent
     });
+  }
+}
+
+export async function uploadChatFileChunks(input: {
+  convId: string;
+  uploaderId: string;
+  file: File;
+  type: 'image' | 'file';
+  mimeType: string;
+  onProgress?: (percent: number) => void;
+}): Promise<{ fileId: string; sizeBytes: number; sizeLabel: string; chunkCount: number }> {
+  const chunks = await sliceFileIntoBase64Chunks(input.file);
+  const fileRef = doc(collection(db, 'conversations', input.convId, 'files'));
+  const fileId = fileRef.id;
+  const sizeLabel = formatFileSize(input.file.size);
+
+  try {
+    await setDoc(fileRef, {
+      conversationId: input.convId,
+      uploaderId: input.uploaderId,
+      name: (input.file.name || 'file').slice(0, 160),
+      type: input.type,
+      mimeType: input.mimeType.slice(0, 100),
+      sizeBytes: input.file.size,
+      sizeLabel,
+      chunkCount: chunks.length,
+      createdAt: serverTimestamp(),
+    });
+    input.onProgress?.(5);
+
+    for (let i = 0; i < chunks.length; i += 1) {
+      await setDoc(doc(db, 'conversations', input.convId, 'files', fileId, 'chunks', String(i)), {
+        index: i,
+        data: chunks[i],
+      });
+      const pct = Math.min(99, Math.round(5 + ((i + 1) / chunks.length) * 94));
+      input.onProgress?.(pct);
+    }
+    input.onProgress?.(100);
+    return {
+      fileId,
+      sizeBytes: input.file.size,
+      sizeLabel,
+      chunkCount: chunks.length,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `conversations/${input.convId}/files/${fileId}`);
+  }
+}
+
+export async function downloadChatFileBlob(input: {
+  convId: string;
+  fileId: string;
+  mimeType: string;
+  chunkCount?: number;
+  onProgress?: (percent: number) => void;
+}): Promise<Blob> {
+  try {
+    const total = Math.max(1, input.chunkCount || 1);
+    const ordered: string[] = [];
+
+    if (input.chunkCount && input.chunkCount > 0) {
+      for (let i = 0; i < input.chunkCount; i += 1) {
+        const snap = await getDoc(
+          doc(db, 'conversations', input.convId, 'files', input.fileId, 'chunks', String(i)),
+        );
+        if (!snap.exists()) {
+          throw new Error('This file is incomplete or unavailable.');
+        }
+        ordered.push(String(snap.data()?.data || ''));
+        input.onProgress?.(Math.min(99, Math.round(((i + 1) / total) * 100)));
+      }
+    } else {
+      const snap = await getDocs(
+        query(
+          collection(db, 'conversations', input.convId, 'files', input.fileId, 'chunks'),
+          orderBy('index', 'asc'),
+          limit(25),
+        ),
+      );
+      if (snap.empty) {
+        throw new Error('This file is unavailable.');
+      }
+      snap.docs.forEach((d) => ordered.push(String(d.data()?.data || '')));
+    }
+
+    input.onProgress?.(100);
+    return reassembleBase64ChunksToBlob(ordered, input.mimeType);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('unavailable')) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.GET, `conversations/${input.convId}/files/${input.fileId}`);
   }
 }
 

@@ -566,14 +566,20 @@ service cloud.firestore {
     function isValidChatAttachment(val) {
       return val is map
         && val.keys().hasAll(['name', 'type', 'mimeType', 'sizeLabel', 'url'])
-        && val.keys().hasOnly(['name', 'type', 'mimeType', 'sizeLabel', 'url'])
+        && val.keys().hasOnly(['name', 'type', 'mimeType', 'sizeLabel', 'url', 'fileId', 'sizeBytes', 'chunkCount'])
         && isStr(val.name, 1, 160)
         && val.type in ['image', 'file']
         && isStr(val.mimeType, 1, 100)
         && isStr(val.sizeLabel, 1, 32)
+        && (!('fileId' in val) || isValidId(val.fileId))
+        && (!('sizeBytes' in val) || (val.sizeBytes is number && val.sizeBytes >= 1 && val.sizeBytes <= 10485760))
+        && (!('chunkCount' in val) || (val.chunkCount is number && val.chunkCount >= 1 && val.chunkCount <= 22))
         && val.url is string
         && val.url.size() <= 700000
-        && val.url.matches('^data:(image/(jpeg|jpg|png|webp)|application/(pdf|zip|x-zip-compressed|msword|vnd\\.openxmlformats-officedocument\\.(wordprocessingml\\.document|spreadsheetml\\.sheet|presentationml\\.presentation))|text/(plain|csv));base64,[A-Za-z0-9+/=]+$');
+        && (
+          (val.url == '' && ('fileId' in val)) ||
+          val.url.matches('^data:(image/(jpeg|jpg|png|webp)|application/(pdf|zip|x-zip-compressed|msword|vnd\\.ms-excel|vnd\\.ms-powerpoint|vnd\\.openxmlformats-officedocument\\.(wordprocessingml\\.document|spreadsheetml\\.sheet|presentationml\\.presentation))|text/(plain|csv));base64,[A-Za-z0-9+/=]+$')
+        );
     }
 
     function isValidVoiceNote(val) {
@@ -645,6 +651,42 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds
           && isValidReactionUpdate(incoming(), existing(), request.auth.uid);
         allow delete: if false;
+      }
+
+      match /files/{fileId} {
+        allow get, list: if isValidId(convId) && isValidId(fileId) && (
+          isAdmin() ||
+          (isVerified() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds)
+        );
+        allow create: if isValidId(convId) && isValidId(fileId) && isVerified()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds
+          && incoming().keys().hasAll(['conversationId', 'uploaderId', 'name', 'type', 'mimeType', 'sizeBytes', 'sizeLabel', 'chunkCount'])
+          && incoming().conversationId == convId
+          && incoming().uploaderId == request.auth.uid
+          && isStr(incoming().name, 1, 160)
+          && incoming().type in ['image', 'file']
+          && isStr(incoming().mimeType, 1, 100)
+          && incoming().sizeBytes is number && incoming().sizeBytes >= 1 && incoming().sizeBytes <= 10485760
+          && isStr(incoming().sizeLabel, 1, 32)
+          && incoming().chunkCount is number && incoming().chunkCount >= 1 && incoming().chunkCount <= 22;
+        allow update: if false;
+        allow delete: if isValidId(convId) && isValidId(fileId) && isAdmin();
+
+        match /chunks/{chunkId} {
+          allow get, list: if isValidId(convId) && isValidId(fileId) && (
+            isAdmin() ||
+            (isVerified() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds)
+          );
+          allow create: if isValidId(convId) && isValidId(fileId) && isValidId(chunkId) && isVerified()
+            && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds
+            && get(/databases/$(database)/documents/conversations/$(convId)/files/$(fileId)).data.uploaderId == request.auth.uid
+            && incoming().keys().hasAll(['index', 'data'])
+            && incoming().keys().hasOnly(['index', 'data'])
+            && incoming().index is number && incoming().index >= 0 && incoming().index <= 21
+            && incoming().data is string && incoming().data.size() >= 1 && incoming().data.size() <= 750000;
+          allow update: if false;
+          allow delete: if isValidId(convId) && isValidId(fileId) && isAdmin();
+        }
       }
     }
 
