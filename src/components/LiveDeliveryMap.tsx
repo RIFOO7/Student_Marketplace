@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import {
+  SEU_CAMPUS_CENTER,
+  SEU_CAMPUS_RADIUS_METERS,
+  isInsideSeuCampus,
+} from '../lib/constants';
 
 interface LatLngPoint {
   lat: number;
@@ -13,6 +18,7 @@ export function LiveDeliveryMap({
   dropoff,
   allowDropoffPick = false,
   onPickDropoff,
+  onPickOutsideCampus,
 }: {
   courier: LatLngPoint | null;
   accuracy?: number;
@@ -20,6 +26,7 @@ export function LiveDeliveryMap({
   dropoff?: LatLngPoint | null;
   allowDropoffPick?: boolean;
   onPickDropoff?: (lat: number, lng: number) => void;
+  onPickOutsideCampus?: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -29,20 +36,31 @@ export function LiveDeliveryMap({
   const lineRef = useRef<L.Polyline | null>(null);
   const hasFittedRef = useRef(false);
   const pickCbRef = useRef(onPickDropoff);
+  const outsideCbRef = useRef(onPickOutsideCampus);
   pickCbRef.current = onPickDropoff;
+  outsideCbRef.current = onPickOutsideCampus;
 
-  // Initialize Leaflet map once
+  // Initialize Leaflet map once, centered and bounded on Southeast University Campus
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    const defaultCenter: [number, number] = courier
+    const defaultCenter: [number, number] = courier && isInsideSeuCampus(courier.lat, courier.lng)
       ? [courier.lat, courier.lng]
-      : dropoff
+      : dropoff && isInsideSeuCampus(dropoff.lat, dropoff.lng)
       ? [dropoff.lat, dropoff.lng]
-      : [23.7654, 90.4063]; // SEU Tejgaon area, Dhaka
+      : [SEU_CAMPUS_CENTER.lat, SEU_CAMPUS_CENTER.lng];
+
+    const campusBounds = L.latLngBounds(
+      [SEU_CAMPUS_CENTER.lat - 0.006, SEU_CAMPUS_CENTER.lng - 0.006],
+      [SEU_CAMPUS_CENTER.lat + 0.006, SEU_CAMPUS_CENTER.lng + 0.006],
+    );
 
     const map = L.map(containerRef.current, {
       center: defaultCenter,
-      zoom: 15,
+      zoom: 17,
+      minZoom: 15,
+      maxZoom: 19,
+      maxBounds: campusBounds,
+      maxBoundsViscosity: 0.85,
       zoomControl: true,
     });
 
@@ -51,8 +69,24 @@ export function LiveDeliveryMap({
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(map);
 
+    // Highlight the allowed Southeast University Campus delivery zone
+    L.circle([SEU_CAMPUS_CENTER.lat, SEU_CAMPUS_CENTER.lng], {
+      radius: SEU_CAMPUS_RADIUS_METERS,
+      color: '#087F5B',
+      fillColor: '#34D399',
+      fillOpacity: 0.08,
+      weight: 2,
+      dashArray: '6 6',
+    })
+      .addTo(map)
+      .bindTooltip('Southeast University Campus delivery zone', { direction: 'top' });
+
     map.on('click', (e: L.LeafletMouseEvent) => {
       if (allowDropoffPick && pickCbRef.current) {
+        if (!isInsideSeuCampus(e.latlng.lat, e.latlng.lng)) {
+          outsideCbRef.current?.();
+          return;
+        }
         pickCbRef.current(e.latlng.lat, e.latlng.lng);
       }
     });

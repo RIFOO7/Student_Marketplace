@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Image as ImageIcon, Plus, ShieldAlert, Trash2, Upload } from 'lucide-react';
-import { SERVICE_LOCATIONS, formatBDT } from '../lib/constants';
+import {
+  DELIVERY_CAMPUS_LOCATIONS,
+  SERVICE_LOCATIONS,
+  formatBDT,
+  isDeliveryCategoryId,
+} from '../lib/constants';
 import { createTaskWithFee, fetchCategories } from '../lib/firestore-api';
 import { compressTaskImageFile } from '../lib/profile-media';
 import { useAuth } from '../lib/auth';
@@ -24,7 +29,15 @@ export function PostTaskPage() {
     d.setDate(d.getDate() + 3);
     return d.toISOString().slice(0, 10);
   });
-  const [location, setLocation] = useState<string>(SERVICE_LOCATIONS[0]);
+  const [location, setLocation] = useState<string>(DELIVERY_CAMPUS_LOCATIONS[0]);
+  const isDeliveryTask = isDeliveryCategoryId(categoryId);
+  const availableLocations = isDeliveryTask ? DELIVERY_CAMPUS_LOCATIONS : SERVICE_LOCATIONS;
+
+  useEffect(() => {
+    if (isDeliveryTask && !(DELIVERY_CAMPUS_LOCATIONS as readonly string[]).includes(location)) {
+      setLocation(DELIVERY_CAMPUS_LOCATIONS[0]);
+    }
+  }, [isDeliveryTask, location]);
   const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
   const [attName, setAttName] = useState('');
   const [attUrl, setAttUrl] = useState('');
@@ -278,9 +291,20 @@ export function PostTaskPage() {
               <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} required />
             </Field>
 
-            <Field label="Location">
+            <Field
+              label={
+                isDeliveryTask
+                  ? 'Delivery location (Southeast University Campus only)'
+                  : 'Location (Southeast University Campus)'
+              }
+              hint={
+                isDeliveryTask
+                  ? 'Deliveries are only available inside Southeast University Campus.'
+                  : 'In-person handoffs are limited to Southeast University Campus.'
+              }
+            >
               <Select value={location} onChange={(e) => setLocation(e.target.value)}>
-                {SERVICE_LOCATIONS.map((loc) => (
+                {availableLocations.map((loc) => (
                   <option key={loc} value={loc}>
                     {loc}
                   </option>

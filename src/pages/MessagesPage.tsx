@@ -349,6 +349,9 @@ export function MessagesPage() {
   const [sendingVoice, setSendingVoice] = useState(false);
 
   const endRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const lastScrolledConvRef = useRef<string>('');
+  const lastMsgCountRef = useRef<number>(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -453,10 +456,30 @@ export function MessagesPage() {
     const unsub = onSnapshot(
       q,
       (snap) => {
-        setMessages(
-          snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ChatMessage, 'id'>) })),
-        );
-        setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+        const nextList = snap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<ChatMessage, 'id'>),
+        }));
+        const convChanged = lastScrolledConvRef.current !== activeConvId;
+        const addedNew = nextList.length > lastMsgCountRef.current;
+        const latest = nextList[nextList.length - 1];
+        const sentByMe = Boolean(latest && latest.senderId === firebaseUser.uid);
+
+        lastScrolledConvRef.current = activeConvId;
+        lastMsgCountRef.current = nextList.length;
+        setMessages(nextList);
+
+        // Scroll ONLY the inner messages box (never the browser window)
+        if (convChanged || addedNew) {
+          window.requestAnimationFrame(() => {
+            const el = messagesContainerRef.current;
+            if (!el) return;
+            const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+            if (convChanged || sentByMe || distanceFromBottom < 140) {
+              el.scrollTop = el.scrollHeight;
+            }
+          });
+        }
       },
       (err) => {
         console.warn('Messages listener:', err.message);
@@ -1586,6 +1609,7 @@ export function MessagesPage() {
 
                 {/* Messages */}
                 <div
+                  ref={messagesContainerRef}
                   className="flex-1 overflow-y-auto px-4 sm:px-5 py-4"
                   onClick={() => {
                     if (reactionPickerMsgId) setReactionPickerMsgId('');

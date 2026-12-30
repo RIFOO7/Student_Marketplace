@@ -210,8 +210,8 @@ export function LandingSignUpPage({ initialMode = 'signup' }: { initialMode?: 's
 
           <p className="text-xs text-center text-[#D1FAE5]/85 leading-relaxed">
             {isBn
-              ? 'শুধুমাত্র SEU শিক্ষার্থীদের জন্য — ইউনিভার্সিটি ইমেইল দিয়ে সাইন আপ করুন।'
-              : 'SEU students only — sign up with your university email.'}
+              ? 'শুরু করতে আপনার গুগল অ্যাকাউন্ট দিয়ে সাইন ইন করুন।'
+              : 'Sign in with your Google account to get started.'}
           </p>
 
           {error && (

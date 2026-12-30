@@ -86,21 +86,45 @@ export const EXPERIENCE_LEVELS = [
 // Backwards-compatible alias for any existing references
 export const SEU_SEMESTERS = EXPERIENCE_LEVELS;
 
-export const SERVICE_LOCATIONS = [
-  'Remote / Online',
-  'Dhaka — Gulshan / Banani',
-  'Dhaka — Dhanmondi / Lalmatia',
-  'Dhaka — Uttara',
-  'Dhaka — Mirpur',
-  'Dhaka — Tejgaon / Mohakhali',
-  'Dhaka — Farmgate / Panthapath',
-  'Dhaka — Badda / Rampura',
-  'Dhaka — Motijheel / Old Dhaka',
-  'Outside Dhaka / Nationwide',
-  'Flexible / To be discussed',
+// Southeast University Permanent Campus (251/A & 252, Tejgaon Industrial Area, Dhaka-1208)
+export const SEU_CAMPUS_CENTER = { lat: 23.7692, lng: 90.405 } as const;
+export const SEU_CAMPUS_RADIUS_METERS = 350;
+
+export function isInsideSeuCampus(lat: number, lng: number): boolean {
+  const R = 6371000;
+  const dLat = ((lat - SEU_CAMPUS_CENTER.lat) * Math.PI) / 180;
+  const dLng = ((lng - SEU_CAMPUS_CENTER.lng) * Math.PI) / 180;
+  const lat1 = (SEU_CAMPUS_CENTER.lat * Math.PI) / 180;
+  const lat2 = (lat * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) <= SEU_CAMPUS_RADIUS_METERS;
+}
+
+export function isDeliveryCategoryId(categoryId?: string | null): boolean {
+  if (!categoryId) return false;
+  return ['parcel-delivery', 'grocery-errands', 'delivery-errands'].includes(categoryId);
+}
+
+export const DELIVERY_CAMPUS_LOCATIONS = [
+  'SEU Campus — Main Gate',
+  'SEU Campus — Academic Building',
+  'SEU Campus — Library',
+  'SEU Campus — Canteen / Cafeteria',
+  'SEU Campus — Computer / Science Lab',
+  'SEU Campus — Multipurpose Hall / Auditorium',
+  'SEU Campus — Admin / Registrar Office',
+  'SEU Campus — Courtyard / Ground',
+  'SEU Campus — Parking / Exit Gate',
 ] as const;
 
-export const CAMPUS_LOCATIONS = SERVICE_LOCATIONS;
+export const SERVICE_LOCATIONS = [
+  ...DELIVERY_CAMPUS_LOCATIONS,
+  'Remote / Online',
+] as const;
+
+export const CAMPUS_LOCATIONS = DELIVERY_CAMPUS_LOCATIONS;
 
 export const HERO_SEARCH_SUGGESTIONS = [
   'Slide Making',

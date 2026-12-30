@@ -24,10 +24,7 @@ import {
   EXPERIENCE_LEVELS,
   USER_FIELDS,
   extractSeuStudentIdFromEmail,
-  isSeuEmail,
-  isValidSeuStudentId,
   isValidUsernameHandle,
-  normalizeStudentId,
   normalizeUsername,
 } from '../lib/constants';
 import { NirvorLogo } from './NirvorLogo';
@@ -819,16 +816,12 @@ function OnboardingModal() {
     privateInfo,
     authReady,
     profileLoaded,
-    privateInfoLoaded,
     completingSignup,
-    checkStudentIdAvailability,
     completeOnboarding,
     logOutUser,
   } = useAuth();
 
   const emailDerivedId = extractSeuStudentIdFromEmail(firebaseUser?.email);
-  const isOtherEmail = Boolean(firebaseUser?.email && !isSeuEmail(firebaseUser.email));
-  const hasValidExistingId = isValidSeuStudentId(privateInfo?.studentIdNumber);
   const hasExistingUsername = Boolean(profile?.username && isValidUsernameHandle(profile.username));
   const existingProfileDone = Boolean(profile?.onboardingCompleted);
 
@@ -841,9 +834,9 @@ function OnboardingModal() {
 
   useEffect(() => {
     if (emailDerivedId) {
-      setStudentId(emailDerivedId);
-    } else if (privateInfo?.studentIdNumber && isValidSeuStudentId(privateInfo.studentIdNumber)) {
-      setStudentId(normalizeStudentId(privateInfo.studentIdNumber));
+      setStudentId((prev) => prev || emailDerivedId);
+    } else if (privateInfo?.studentIdNumber) {
+      setStudentId((prev) => prev || privateInfo.studentIdNumber || '');
     }
   }, [emailDerivedId, privateInfo?.studentIdNumber]);
 
@@ -859,18 +852,12 @@ function OnboardingModal() {
     }
   }, [profile, privateInfo, firebaseUser?.displayName]);
 
-  // Show ONLY on first login (or if an older account has not finished submitting its SEU Student ID yet)
-  const needsOnboarding = Boolean(
-    !profile ||
-      !existingProfileDone ||
-      (privateInfoLoaded && !hasValidExistingId),
-  );
+  const needsOnboarding = Boolean(!profile || !existingProfileDone);
   const shouldOpen = Boolean(authReady && profileLoaded && firebaseUser && !completingSignup && needsOnboarding);
   if (!shouldOpen) return null;
 
-  const cleanStudentId = normalizeStudentId(studentId);
+  const cleanStudentId = studentId.trim();
   const cleanHandle = normalizeUsername(username);
-  const isIdFormatValid = isValidSeuStudentId(cleanStudentId);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -885,10 +872,6 @@ function OnboardingModal() {
       setError('Username must be 3–30 characters (lowercase letters, numbers, or underscores).');
       return;
     }
-    if (!isIdFormatValid) {
-      setError('Student ID must start with 202 and be exactly 13 digits.');
-      return;
-    }
     const digitsPhone = phone.replace(/\D/g, '');
     if (digitsPhone.length < 8) {
       setError('Please enter a valid phone number.');
@@ -897,17 +880,6 @@ function OnboardingModal() {
 
     setSaving(true);
     try {
-      const alreadyOwnsId =
-        hasValidExistingId && cleanStudentId === normalizeStudentId(privateInfo?.studentIdNumber || '');
-      if (!alreadyOwnsId) {
-        const idCheck = await checkStudentIdAvailability(cleanStudentId);
-        if (!idCheck.available) {
-          setError(idCheck.message || 'This Student ID is already registered to another account.');
-          setSaving(false);
-          return;
-        }
-      }
-
       await completeOnboarding({
         displayName: safeName,
         studentIdNumber: cleanStudentId,
@@ -944,14 +916,10 @@ function OnboardingModal() {
               className="text-2xl sm:text-[26px] font-bold leading-tight tracking-[-0.02em]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              {isOtherEmail && !hasValidExistingId
-                ? 'Submit your Student ID'
-                : 'Profile information'}
+              Profile information
             </h2>
             <p className="text-sm text-[#FFFFFF]/90">
-              {isOtherEmail && !hasValidExistingId
-                ? 'You signed in with another email. Enter your 13-digit SEU Student ID (starts with 202) and profile details to continue.'
-                : 'Complete your profile details to get started.'}
+              Complete your profile details to get started.
             </p>
           </div>
 
@@ -1031,30 +999,20 @@ function OnboardingModal() {
             </label>
 
             <label className="block space-y-1.5">
-              <span className="flex items-center justify-between text-xs font-medium text-[#FFFFFF]/95 px-2">
-                <span>Student ID</span>
-                <span className="tabular-nums text-[#FFFFFF]/90 font-normal">
-                  {cleanStudentId.length}/13
-                </span>
+              <span className="block text-xs font-medium text-[#FFFFFF]/95 pl-2">
+                Student ID
               </span>
               <input
                 type="text"
-                inputMode="numeric"
                 autoComplete="off"
-                value={cleanStudentId}
-                readOnly={Boolean(emailDerivedId || hasValidExistingId)}
+                value={studentId}
                 onChange={(e) => {
                   setError('');
-                  setStudentId(normalizeStudentId(e.target.value));
+                  setStudentId(e.target.value);
                 }}
-                placeholder="202XXXXXXXXXX"
-                maxLength={13}
-                required
-                className={`w-full h-11 px-4 rounded-full border bg-transparent text-sm font-mono tabular-nums tracking-[0.04em] text-white placeholder:text-white/50 focus:outline-none focus:border-[#D1FAE5] focus:ring-2 focus:ring-[#D1FAE5]/30 transition-colors read-only:opacity-80 ${
-                  isOtherEmail && !hasValidExistingId && !isIdFormatValid
-                    ? 'border-[#D1FAE5]'
-                    : 'border-white/60'
-                }`}
+                placeholder="Student ID"
+                maxLength={32}
+                className="w-full h-11 px-4 rounded-full border border-white/60 bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#D1FAE5] focus:ring-2 focus:ring-[#D1FAE5]/30 transition-colors"
               />
             </label>
 
@@ -1077,14 +1035,6 @@ function OnboardingModal() {
               />
             </label>
           </div>
-
-          <p className="text-[11px] text-[#FFFFFF]/85 pl-1">
-            {emailDerivedId && cleanStudentId === emailDerivedId
-              ? `Verified Southeast University student — matches your @seu.edu.bd email (${emailDerivedId}).`
-              : isIdFormatValid
-                ? 'Valid 13-digit SEU Student ID format. Each Student ID can only be linked to 1 account.'
-                : 'Must start with 202 and be exactly 13 digits. Each Student ID can only sign up once.'}
-          </p>
 
           {error && (
             <p role="alert" className="text-xs font-medium text-[#FEE2E2] bg-[#7F1D1D]/55 border border-[#FCA5A5]/40 rounded-xl px-3.5 py-2">

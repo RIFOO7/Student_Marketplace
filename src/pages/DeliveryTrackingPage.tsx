@@ -24,7 +24,7 @@ import {
 } from '../lib/firestore-api';
 import { useAuth } from '../lib/auth';
 import { usePreferences } from '../lib/preferences';
-import { formatShortDate } from '../lib/constants';
+import { formatShortDate, isInsideSeuCampus } from '../lib/constants';
 import type { DeliveryStatus, DeliveryTracking, TaskItem } from '../types/domain';
 import { LiveDeliveryMap } from '../components/LiveDeliveryMap';
 import { Button, EmptyState, Input, StatusText, Toast } from '../components/ui';
@@ -263,17 +263,40 @@ export function DeliveryTrackingPage() {
 
   const handlePickDropoff = async (lat: number, lng: number) => {
     if (!task || !isRequester) return;
+    if (!isInsideSeuCampus(lat, lng)) {
+      setToast({
+        message: 'Delivery drop-off must be inside Southeast University Campus.',
+        type: 'error',
+      });
+      return;
+    }
     if (!tracking) {
       await upsertDeliveryTrackingInit(task);
     }
-    await updateDeliveryDropoff(task.id, lat, lng, task.location || 'Pinned drop-off');
-    setToast({ message: 'Drop-off pin updated.', type: 'success' });
+    await updateDeliveryDropoff(task.id, lat, lng, task.location || 'SEU Campus');
+    setToast({ message: 'Drop-off pin updated inside SEU Campus.', type: 'success' });
+  };
+
+  const handleOutsideCampusTap = () => {
+    setToast({
+      message: 'Deliveries are only available inside Southeast University Campus.',
+      type: 'error',
+    });
   };
 
   const handleUseMyLocationDropoff = () => {
     if (!task || !isRequester || !('geolocation' in navigator)) return;
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        if (!isInsideSeuCampus(pos.coords.latitude, pos.coords.longitude)) {
+          setGeoError('Your current location is outside Southeast University Campus. Tap inside the green campus zone on the map instead.');
+          setToast({
+            message: 'Delivery drop-off must be inside Southeast University Campus.',
+            type: 'error',
+          });
+          return;
+        }
+        setGeoError('');
         await handlePickDropoff(pos.coords.latitude, pos.coords.longitude);
       },
       (err) => setGeoError(err.message || 'Allow location access to pin drop-off.'),
@@ -328,8 +351,8 @@ export function DeliveryTrackingPage() {
 
   // Guest read-only interactive map preview (no private user tracking records accessed)
   if (!firebaseUser && isGuest) {
-    const previewCourier = { lat: 23.7654, lng: 90.4063 };
-    const previewDropoff = { lat: 23.7681, lng: 90.4092 };
+    const previewCourier = { lat: 23.7686, lng: 90.4044 };
+    const previewDropoff = { lat: 23.7698, lng: 90.4056 };
     const previewMeters = haversineMeters(previewCourier, previewDropoff);
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
@@ -337,7 +360,7 @@ export function DeliveryTrackingPage() {
           <div>
             <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
             <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
-              Map preview — live GPS sharing is private to the assigned seeker and provider.
+              Southeast University Campus only — live GPS sharing is private to the assigned seeker and solver.
             </p>
           </div>
           <Button size="sm" onClick={() => openSignInModal('/delivery')}>
@@ -524,12 +547,13 @@ export function DeliveryTrackingPage() {
             dropoff={dropoffPoint}
             allowDropoffPick={isRequester}
             onPickDropoff={(lat, lng) => void handlePickDropoff(lat, lng)}
+            onPickOutsideCampus={handleOutsideCampusTap}
           />
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
             <span>
               {isRequester
-                ? 'Tap anywhere on the map to pin your drop-off location.'
-                : 'Your location is shared privately with the requester only.'}
+                ? 'Tap inside the green Southeast University Campus zone to pin your drop-off.'
+                : 'Deliveries are only available inside Southeast University Campus.'}
             </span>
             {tracking?.updatedAt ? (
               <span className="tabular-nums">Updated {formatShortDate(tracking.updatedAt)}</span>

@@ -215,7 +215,7 @@ service cloud.firestore {
         && isStr(data.email, 3, 160)
         && (!('fullName' in data) || isStr(data.fullName, 0, 100))
         && (!('phone' in data) || isStr(data.phone, 0, 32))
-        && (!('studentIdNumber' in data) || data.studentIdNumber == '' || isValidSeuStudentId(data.studentIdNumber));
+        && (!('studentIdNumber' in data) || isStr(data.studentIdNumber, 0, 40));
     }
 
     match /users_private/{userId} {
@@ -223,33 +223,11 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isValidId(userId)
         && isOwner(userId)
-        && isValidUserPrivate(incoming(), userId)
-        && (
-          !('studentIdNumber' in incoming())
-          || incoming().studentIdNumber == ''
-          || getAfter(/databases/$(database)/documents/student_ids/$(incoming().studentIdNumber)).data.uid == userId
-        );
+        && isValidUserPrivate(incoming(), userId);
       allow update: if isValidId(userId)
         && (isOwner(userId) || isAdmin())
         && isValidUserPrivate(incoming(), userId)
-        && incoming().uid == existing().uid
-        && (
-          isAdmin()
-          || (
-            (
-              !('studentIdNumber' in existing())
-              || !(existing().studentIdNumber is string)
-              || !isValidSeuStudentId(existing().studentIdNumber)
-              || (('studentIdNumber' in incoming()) && incoming().studentIdNumber == existing().studentIdNumber)
-            )
-            && (
-              !('studentIdNumber' in incoming())
-              || incoming().studentIdNumber == ''
-              || (('studentIdNumber' in existing()) && incoming().studentIdNumber == existing().studentIdNumber)
-              || getAfter(/databases/$(database)/documents/student_ids/$(incoming().studentIdNumber)).data.uid == userId
-            )
-          )
-        );
+        && incoming().uid == existing().uid;
       allow delete: if false;
     }
 

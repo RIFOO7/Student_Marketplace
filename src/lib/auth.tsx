@@ -365,60 +365,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [firebaseUser, loadUserRecords]);
 
   const checkStudentIdAvailability = useCallback(
-    async (rawId: string) => {
+    async (_rawId: string) => {
       if (!firebaseUser) {
         return { available: false, ownedByMe: false, message: 'Please sign in first.' };
       }
-      const cleanId = normalizeStudentId(rawId);
-      if (!isValidSeuStudentId(cleanId)) {
-        return {
-          available: false,
-          ownedByMe: false,
-          message: 'Student ID must start with 202 and be exactly 13 digits.',
-        };
-      }
-      const emailDerivedId = extractSeuStudentIdFromEmail(firebaseUser.email);
-      if (emailDerivedId && cleanId !== emailDerivedId) {
-        return {
-          available: false,
-          ownedByMe: false,
-          message: `Use the Student ID linked to your SEU email (${emailDerivedId}).`,
-        };
-      }
-      const emailMatchesStudentId = Boolean(emailDerivedId && cleanId === emailDerivedId);
-      try {
-        const snap = await getDoc(doc(db, 'student_ids', cleanId));
-        if (!snap.exists()) {
-          return { available: true, ownedByMe: false };
-        }
-        const ownerUid = String(snap.data()?.uid || '');
-        if (ownerUid === firebaseUser.uid) {
-          return { available: true, ownedByMe: true };
-        }
-        return {
-          available: false,
-          ownedByMe: false,
-          message: 'This Student ID is already registered to another account. One Student ID can only sign up once.',
-        };
-      } catch (err) {
-        if (emailMatchesStudentId) {
-          return { available: true, ownedByMe: false };
-        }
-        const code = (err as { code?: string })?.code || '';
-        const msg = err instanceof Error ? err.message.toLowerCase() : '';
-        if (code === 'permission-denied' || msg.includes('permission')) {
-          return {
-            available: false,
-            ownedByMe: false,
-            message: 'Student ID check was blocked by Firestore rules. Please publish the latest firestore.rules in your Firebase Console.',
-          };
-        }
-        return {
-          available: false,
-          ownedByMe: false,
-          message: 'Could not verify Student ID right now. Please try again.',
-        };
-      }
+      return { available: true, ownedByMe: false };
     },
     [firebaseUser],
   );
@@ -447,13 +398,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const emailDerivedId = extractSeuStudentIdFromEmail(email);
-      const cleanStudentId = normalizeStudentId(payload.studentIdNumber || emailDerivedId);
-      if (!isValidSeuStudentId(cleanStudentId)) {
-        throw new Error('Enter your valid 13-digit Southeast University Student ID (starts with 202).');
-      }
-      if (emailDerivedId && cleanStudentId !== emailDerivedId) {
-        throw new Error(`Please use the Student ID matching your SEU email (${emailDerivedId}).`);
-      }
+      const cleanStudentId = (payload.studentIdNumber || emailDerivedId || '').trim().slice(0, 32);
 
       const safeFullName = payload.displayName.trim().slice(0, 100);
       const rawHandle = (payload.username || '').trim();
@@ -467,8 +412,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const publicDisplayName = (hideRealName ? `@${nextHandle}` : safeFullName || `@${nextHandle}`).slice(0, 100);
 
-      const emailMatchesStudentId = Boolean(emailDerivedId && cleanStudentId === emailDerivedId);
-      const isUniEmail = targetUser.emailVerified && (emailMatchesStudentId || isSeuEmail(email) || isUniversityEmail(email));
+      const isUniEmail = targetUser.emailVerified && (isSeuEmail(email) || isUniversityEmail(email));
       // Free Initial Launch: no welcome tokens granted or required
       const welcomeAmount = 0;
       const now = serverTimestamp();
@@ -478,28 +422,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const safeSemester = (payload.semester || 'New to Nirvor').trim().slice(0, 40);
       const safeBio = (payload.bio || '').trim().slice(0, 600);
       const safePhone = (payload.phone || '').trim().slice(0, 32);
-
-      // Verify Student ID uniqueness before writing (if email matches the Student ID code,
-      // the user is already verified as a Southeast University student even if student_ids rules aren't live yet)
-      let studentIdExists = false;
-      let skipStudentIdWrite = false;
-      try {
-        const studentIdSnap = await getDoc(doc(db, 'student_ids', cleanStudentId));
-        studentIdExists = studentIdSnap.exists();
-        const existingIdOwner = studentIdExists ? String(studentIdSnap.data()?.uid || '') : '';
-        if (studentIdExists && existingIdOwner !== uid) {
-          throw new Error('This Student ID is already registered to another account. One Student ID can only sign up once.');
-        }
-      } catch (err) {
-        if (err instanceof Error && err.message.includes('already registered')) {
-          throw err;
-        }
-        if (emailMatchesStudentId) {
-          skipStudentIdWrite = true;
-        } else {
-          throw new Error('Could not verify Student ID. Please publish the latest firestore.rules in your Firebase Console.');
-        }
-      }
 
       if (nextHandle) {
         const resSnap = await getDoc(doc(db, 'usernames', nextHandle));
@@ -520,27 +442,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (prevHandle && nextHandle && prevHandle !== nextHandle) {
           throw new Error('Your username is permanent and cannot be changed.');
         }
-        const prevStudentIdRaw = existingPrivate.exists()
-          ? normalizeStudentId(String(existingPrivate.data()?.studentIdNumber || ''))
-          : '';
-        const prevValidStudentId = isValidSeuStudentId(prevStudentIdRaw) ? prevStudentIdRaw : '';
-        if (prevValidStudentId && cleanStudentId !== prevValidStudentId) {
-          throw new Error('Your Student ID is permanently linked to this account and cannot be changed.');
-        }
-        const fixedStudentId = prevValidStudentId || cleanStudentId;
+        const fixedStudentId = cleanStudentId;
 
         const fixedHandle = prevHandle || nextHandle;
         const resolvedHideRealName = Boolean(payload.hideRealName && fixedHandle);
         const resolvedPublicName = (resolvedHideRealName ? `@${fixedHandle}` : safeFullName || (fixedHandle ? `@${fixedHandle}` : publicDisplayName)).slice(0, 100);
 
         const batch = writeBatch(db);
-
-        if (!skipStudentIdWrite && !studentIdExists) {
-          batch.set(doc(db, 'student_ids', fixedStudentId), {
-            uid,
-            updatedAt: now,
-          });
-        }
 
         if (fixedHandle && !prevHandle) {
           batch.set(doc(db, 'usernames', fixedHandle), {
@@ -674,16 +582,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // ignore storage errors
         }
 
-        // If this Google account already finished onboarding with a valid SEU Student ID,
-        // keep their existing profile untouched and never ask again.
-        const [profSnap, privSnap] = await Promise.all([
-          getDoc(doc(db, 'users', signedInUser.uid)).catch(() => null),
-          getDoc(doc(db, 'users_private', signedInUser.uid)).catch(() => null),
-        ]);
+        // If this Google account already finished onboarding, keep their existing profile untouched.
+        const profSnap = await getDoc(doc(db, 'users', signedInUser.uid)).catch(() => null);
         const existingDone = Boolean(profSnap && profSnap.exists() && profSnap.data()?.onboardingCompleted);
-        const existingStudentId =
-          privSnap && privSnap.exists() ? String(privSnap.data()?.studentIdNumber || '') : '';
-        if (existingDone && isValidSeuStudentId(existingStudentId)) {
+        if (existingDone) {
           await loadUserRecords(signedInUser);
           return { status: 'existing' };
         }
