@@ -72,8 +72,8 @@ export function LiveDeliveryMap({
     // Highlight the allowed Southeast University Campus delivery zone
     L.circle([SEU_CAMPUS_CENTER.lat, SEU_CAMPUS_CENTER.lng], {
       radius: SEU_CAMPUS_RADIUS_METERS,
-      color: '#087F5B',
-      fillColor: '#34D399',
+      color: '#5E7361',
+      fillColor: '#D4C4A8',
       fillOpacity: 0.08,
       weight: 2,
       dashArray: '6 6',
@@ -112,8 +112,8 @@ export function LiveDeliveryMap({
       const courierIcon = L.divIcon({
         className: 'nirvor-courier-icon',
         html: `<div style="width:22px;height:22px;border-radius:9999px;background:${
-          isSharing ? '#34D399' : '#087F5B'
-        };border:3px solid #ffffff;box-shadow:0 2px 10px rgba(6,78,59,0.45);"></div>`,
+          isSharing ? '#D4C4A8' : '#5E7361'
+        };border:3px solid #ffffff;box-shadow:0 2px 10px rgba(47,62,50,0.42);"></div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11],
       });
@@ -132,8 +132,8 @@ export function LiveDeliveryMap({
         if (!accuracyCircleRef.current) {
           accuracyCircleRef.current = L.circle([courier.lat, courier.lng], {
             radius: accuracy,
-            color: '#087F5B',
-            fillColor: '#34D399',
+            color: '#5E7361',
+            fillColor: '#D4C4A8',
             fillOpacity: 0.12,
             weight: 1,
           }).addTo(map);
@@ -150,7 +150,7 @@ export function LiveDeliveryMap({
     if (dropoff) {
       const dropIcon = L.divIcon({
         className: 'nirvor-dropoff-icon',
-        html: `<div style="width:20px;height:20px;border-radius:6px 6px 6px 0;transform:rotate(-45deg);background:#064E3B;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.35);"></div>`,
+        html: `<div style="width:20px;height:20px;border-radius:6px 6px 6px 0;transform:rotate(-45deg);background:#2F3E32;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.35);"></div>`,
         iconSize: [20, 20],
         iconAnchor: [10, 20],
       });
@@ -173,7 +173,7 @@ export function LiveDeliveryMap({
       ];
       if (!lineRef.current) {
         lineRef.current = L.polyline(pts, {
-          color: '#087F5B',
+          color: '#5E7361',
           weight: 3,
           dashArray: '6 8',
           opacity: 0.85,
@@ -206,7 +206,7 @@ export function LiveDeliveryMap({
   return (
     <div
       ref={containerRef}
-      className={`h-[360px] sm:h-[440px] w-full rounded-xl overflow-hidden border border-[#E2E8E5] dark:border-[#344A40] z-0 ${
+      className={`h-[360px] sm:h-[440px] w-full rounded-xl overflow-hidden border border-[#D4C4A8] dark:border-[#4A564A] z-0 ${
         allowDropoffPick ? 'cursor-crosshair' : ''
       }`}
     />

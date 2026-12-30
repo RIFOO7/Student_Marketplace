@@ -145,8 +145,8 @@ export function ProfilePage() {
   if (isOwn && !firebaseUser && !isGuest) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">Your Profile</h1>
-        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+        <h1 className="text-2xl font-bold text-[#2F3E32] dark:text-white">Your Profile</h1>
+        <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
           Sign in to manage your profile, department, skills, and notifications.
         </p>
         <Button onClick={() => void signInGoogle()}>Sign in with Google</Button>
@@ -157,12 +157,12 @@ export function ProfilePage() {
   if (isOwn && !firebaseUser && isGuest) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
-        <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Avatar name="Guest Visitor" size="lg" />
             <div>
-              <h1 className="text-xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">Guest Visitor</h1>
-              <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+              <h1 className="text-xl font-bold text-[#2F3E32] dark:text-white">Guest Visitor</h1>
+              <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
                 Read-only preview · Sign in to build your profile, showcase skills, and earn reviews.
               </p>
             </div>
@@ -172,10 +172,10 @@ export function ProfilePage() {
           </Button>
         </div>
 
-        <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Appearance &amp; language</h2>
+        <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4">
+          <h2 className="text-base font-semibold text-[#2F3E32] dark:text-white">Appearance &amp; language</h2>
           <div className="flex flex-wrap items-center gap-4">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E6E2CE] dark:bg-[#273028]">
               {(['en', 'bn'] as const).map((lang) => (
                 <button
                   key={lang}
@@ -183,15 +183,15 @@ export function ProfilePage() {
                   onClick={() => setLanguage(lang)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
                     language === lang
-                      ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white shadow-xs'
-                      : 'text-[#64748B] dark:text-[#A7B9B0]'
+                      ? 'bg-[#FCFBF4] dark:bg-[#5E7361] text-[#2F3E32] dark:text-white shadow-xs'
+                      : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
                   }`}
                 >
                   {lang === 'en' ? 'English' : 'বাংলা'}
                 </button>
               ))}
             </div>
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E6E2CE] dark:bg-[#273028]">
               {(['light', 'dark', 'system'] as const).map((mode) => (
                 <button
                   key={mode}
@@ -199,8 +199,8 @@ export function ProfilePage() {
                   onClick={() => setTheme(mode)}
                   className={`px-3 py-1.5 text-xs font-medium capitalize rounded-md cursor-pointer ${
                     theme === mode
-                      ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white shadow-xs'
-                      : 'text-[#64748B] dark:text-[#A7B9B0]'
+                      ? 'bg-[#FCFBF4] dark:bg-[#5E7361] text-[#2F3E32] dark:text-white shadow-xs'
+                      : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
                   }`}
                 >
                   {mode}
@@ -445,7 +445,7 @@ export function ProfilePage() {
 
   if (loading || !shown) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-12 text-sm text-[#64748B] dark:text-[#A7B9B0]">
+      <div className="max-w-5xl mx-auto px-4 py-12 text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
         {loading ? 'Loading profile...' : 'Profile not found.'}
       </div>
     );
@@ -454,7 +454,7 @@ export function ProfilePage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-8">
       {/* Header Summary */}
-      <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <div className="relative shrink-0">
             <Avatar src={isOwn ? photoURL : shown.photoURL} name={shown.displayName} size="lg" />
@@ -465,8 +465,8 @@ export function ProfilePage() {
                 <span
                   title={pInfo.label}
                   aria-label={pInfo.label}
-                  className={`absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-[#1C2C26] ${
-                    pInfo.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
+                  className={`absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-[#273028] ${
+                    pInfo.isActive ? 'bg-[#D4C4A8]' : 'bg-[#D4C4A8]'
                   }`}
                 />
               );
@@ -487,7 +487,7 @@ export function ProfilePage() {
                   onClick={() => fileInputRef.current?.click()}
                   title="Upload profile photo"
                   aria-label="Upload profile photo"
-                  className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#087F5B] hover:bg-[#064E3B] dark:bg-[#10B981] dark:text-[#06281E] text-white border-2 border-white dark:border-[#1C2C26] flex items-center justify-center cursor-pointer disabled:opacity-60"
+                  className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#5E7361] hover:bg-[#2F3E32] dark:bg-[#778D7A] dark:text-[#1D261F] text-white border-2 border-white dark:border-[#273028] flex items-center justify-center cursor-pointer disabled:opacity-60"
                 >
                   <Camera className="w-3.5 h-3.5" />
                 </button>
@@ -496,19 +496,19 @@ export function ProfilePage() {
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{shown.displayName}</h1>
+              <h1 className="text-2xl font-bold text-[#2F3E32] dark:text-white">{shown.displayName}</h1>
               {(shown.isUniversityVerified || shown.isIdVerified) && <VerifiedLabel />}
               {isOwn && shown.hideRealName && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">
                   <EyeOff className="w-3.5 h-3.5" />
                   <span>Real name hidden</span>
                 </span>
               )}
             </div>
             {shown.username && !shown.displayName.startsWith('@') && (
-              <div className="text-xs font-medium text-[#087F5B] dark:text-[#34D399]">@{shown.username}</div>
+              <div className="text-xs font-medium text-[#5E7361] dark:text-[#D4C4A8]">@{shown.username}</div>
             )}
-            <div className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+            <div className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
               {shown.department} · {shown.semester}
             </div>
             {(() => {
@@ -518,14 +518,14 @@ export function ProfilePage() {
                 <div className="inline-flex items-center gap-1.5 text-xs font-medium">
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
-                      pInfo.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
+                      pInfo.isActive ? 'bg-[#D4C4A8]' : 'bg-[#D4C4A8]'
                     }`}
                   />
                   <span
                     className={
                       pInfo.isActive
-                        ? 'text-[#087F5B] dark:text-[#34D399]'
-                        : 'text-[#64748B] dark:text-[#A7B9B0]'
+                        ? 'text-[#5E7361] dark:text-[#D4C4A8]'
+                        : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
                     }
                   >
                     {pInfo.label}
@@ -533,7 +533,7 @@ export function ProfilePage() {
                 </div>
               );
             })()}
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#5E6B5F] dark:text-[#C0BDA8] tabular-nums">
               <RatingInline avg={shown.ratingAvg} count={shown.ratingCount} />
               <span>·</span>
               <span>{shown.completedTasksCount} completed tasks</span>
@@ -580,16 +580,16 @@ export function ProfilePage() {
           {isOwn ? (
             <form
               onSubmit={handleSaveProfile}
-              className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4"
+              className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4"
             >
-              <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Edit profile</h2>
+              <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">Edit profile</h2>
 
               {/* Profile Photo Upload */}
-              <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-[#E2E8E5] dark:border-[#344A40]">
+              <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-[#D4C4A8] dark:border-[#4A564A]">
                 <Avatar src={photoURL} name={fullName || shown.displayName} size="lg" />
                 <div className="space-y-1.5">
-                  <div className="text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">Profile photo</div>
-                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">JPG, PNG, or WebP. Automatically cropped &amp; resized.</p>
+                  <div className="text-sm font-medium text-[#2F3E32] dark:text-white">Profile photo</div>
+                  <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">JPG, PNG, or WebP. Automatically cropped &amp; resized.</p>
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <Button
                       type="button"
@@ -646,7 +646,7 @@ export function ProfilePage() {
                     }
                   >
                     <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#64748B] dark:text-[#A7B9B0] select-none">@</span>
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#5E6B5F] dark:text-[#C0BDA8] select-none">@</span>
                       <Input
                         value={hasFixedUsername ? shown.username || '' : username}
                         onChange={(e) => {
@@ -658,11 +658,11 @@ export function ProfilePage() {
                         readOnly={hasFixedUsername}
                         placeholder="e.g., rahim_cse"
                         maxLength={30}
-                        className={`pl-8 ${hasFixedUsername ? 'pr-9 bg-[#F8FAF8] dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] cursor-not-allowed opacity-85' : ''}`}
+                        className={`pl-8 ${hasFixedUsername ? 'pr-9 bg-[#F4F1DE] dark:bg-[#273028] text-[#5E6B5F] dark:text-[#C0BDA8] cursor-not-allowed opacity-85' : ''}`}
                       />
                       {hasFixedUsername && (
                         <Lock
-                          className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          className="w-4 h-4 text-[#5E6B5F] dark:text-[#C0BDA8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
                           aria-label="Username locked"
                         />
                       )}
@@ -671,18 +671,18 @@ export function ProfilePage() {
                 );
               })()}
 
-              <label className="flex items-start gap-3 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] p-3.5 cursor-pointer">
+              <label className="flex items-start gap-3 rounded-lg border border-[#D4C4A8] dark:border-[#4A564A] bg-[#F4F1DE] dark:bg-[#273028] p-3.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={hideRealName}
                   onChange={(e) => setHideRealName(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#087F5B] rounded"
+                  className="mt-0.5 h-4 w-4 accent-[#5E7361] rounded"
                 />
                 <span className="space-y-0.5 text-sm">
-                  <span className="block font-medium text-[#064E3B] dark:text-[#ECFDF5]">
+                  <span className="block font-medium text-[#2F3E32] dark:text-white">
                     Hide my real name publicly
                   </span>
-                  <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                  <span className="block text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                     {hideRealName && username
                       ? `Publicly shown as @${username}. Your real name stays private.`
                       : 'Choose a username above to display @username instead of your real name across tasks, comments, and chats.'}
@@ -725,36 +725,36 @@ export function ProfilePage() {
               </div>
             </form>
           ) : (
-            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-              <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">About</h2>
-              <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] whitespace-pre-line">
+            <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4">
+              <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">About</h2>
+              <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8] whitespace-pre-line">
                 {shown.bio || 'No bio added yet.'}
               </p>
               {shown.skills && shown.skills.length > 0 && (
-                <div className="pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
-                  <div className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0] mb-1">Skills</div>
-                  <p className="text-sm text-[#064E3B] dark:text-[#ECFDF5]">{shown.skills.join(' · ')}</p>
+                <div className="pt-2 border-t border-[#D4C4A8] dark:border-[#4A564A]">
+                  <div className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8] mb-1">Skills</div>
+                  <p className="text-sm text-[#2F3E32] dark:text-white">{shown.skills.join(' · ')}</p>
                 </div>
               )}
               {shown.experience && (
-                <div className="pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
-                  <div className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0] mb-1">Experience</div>
-                  <p className="text-sm text-[#064E3B] dark:text-[#ECFDF5] whitespace-pre-line">{shown.experience}</p>
+                <div className="pt-2 border-t border-[#D4C4A8] dark:border-[#4A564A]">
+                  <div className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8] mb-1">Experience</div>
+                  <p className="text-sm text-[#2F3E32] dark:text-white whitespace-pre-line">{shown.experience}</p>
                 </div>
               )}
             </div>
           )}
 
           {/* Portfolio Cards */}
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+              <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">
                 Portfolio ({(isOwn ? portfolioItems : shown.portfolio || []).length}/10)
               </h2>
             </div>
 
             {(isOwn ? portfolioItems : shown.portfolio || []).length === 0 ? (
-              <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+              <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
                 {isOwn
                   ? 'Add links to your GitHub projects, Figma designs, photos, or completed work samples so seekers can see what you do.'
                   : 'No portfolio items added yet.'}
@@ -764,7 +764,7 @@ export function ProfilePage() {
                 {(isOwn ? portfolioItems : shown.portfolio || []).map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] p-3.5 flex flex-col justify-between gap-2"
+                    className="rounded-lg border border-[#D4C4A8] dark:border-[#4A564A] bg-[#F4F1DE] dark:bg-[#273028] p-3.5 flex flex-col justify-between gap-2"
                   >
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-2">
@@ -772,7 +772,7 @@ export function ProfilePage() {
                           href={isSafeHttpsUrl(item.url) ? item.url : '#'}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-sm font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline inline-flex items-center gap-1 min-w-0"
+                          className="text-sm font-semibold text-[#5E7361] dark:text-[#D4C4A8] hover:underline inline-flex items-center gap-1 min-w-0"
                         >
                           <span className="truncate">{item.title}</span>
                           <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -782,19 +782,19 @@ export function ProfilePage() {
                             type="button"
                             onClick={() => void handleRemovePortfolioItem(item.id)}
                             aria-label={`Remove ${item.title}`}
-                            className="text-[#087F5B] hover:text-red-600 dark:text-[#A7B9B0] dark:hover:text-red-400 cursor-pointer shrink-0"
+                            className="text-[#5E7361] hover:text-red-600 dark:text-[#C0BDA8] dark:hover:text-red-400 cursor-pointer shrink-0"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         )}
                       </div>
                       {item.description && (
-                        <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] line-clamp-2">
+                        <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8] line-clamp-2">
                           {item.description}
                         </p>
                       )}
                     </div>
-                    <span className="text-[11px] text-[#64748B] dark:text-[#A7B9B0] truncate">
+                    <span className="text-[11px] text-[#5E6B5F] dark:text-[#C0BDA8] truncate">
                       {item.url}
                     </span>
                   </div>
@@ -803,8 +803,8 @@ export function ProfilePage() {
             )}
 
             {isOwn && portfolioItems.length < 10 && (
-              <div className="pt-4 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-3">
-                <div className="text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+              <div className="pt-4 border-t border-[#D4C4A8] dark:border-[#4A564A] space-y-3">
+                <div className="text-xs font-semibold text-[#2F3E32] dark:text-white">
                   Add portfolio item
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -838,27 +838,27 @@ export function ProfilePage() {
           </div>
 
           {/* Reviews */}
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">
               Reviews ({reviews.length})
             </h2>
             {reviews.length === 0 ? (
-              <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">No reviews yet.</p>
+              <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">No reviews yet.</p>
             ) : (
-              <div className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+              <div className="divide-y divide-[#D4C4A8] dark:divide-[#4A564A]">
                 {reviews.map((rev) => (
                   <div key={rev.id} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-[#064E3B] dark:text-[#ECFDF5]">
+                      <span className="text-sm font-medium text-[#2F3E32] dark:text-white">
                         {rev.reviewerName}
                       </span>
                       <RatingInline avg={rev.rating} />
                     </div>
-                    <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                    <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                       {rev.taskTitle} · {formatShortDate(rev.createdAt)}
                     </div>
                     {rev.comment && (
-                      <p className="text-sm text-[#064E3B]/90 dark:text-[#A7B9B0]/90 pt-1">{rev.comment}</p>
+                      <p className="text-sm text-[#2F3E32]/90 dark:text-[#C0BDA8]/90 pt-1">{rev.comment}</p>
                     )}
                   </div>
                 ))}
@@ -870,7 +870,7 @@ export function ProfilePage() {
         {/* Right sidebar: Notifications & Preferences */}
         {isOwn && (
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-hidden">
+            <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl overflow-hidden">
               <NotificationList
                 notifications={notifications}
                 onMarkRead={handleMarkRead}
@@ -878,11 +878,11 @@ export function ProfilePage() {
               />
             </div>
 
-            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-              <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Appearance & language</h2>
+            <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4">
+              <h2 className="text-base font-semibold text-[#2F3E32] dark:text-white">Appearance & language</h2>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#64748B] dark:text-[#A7B9B0]">Theme</span>
-                <div className="inline-flex p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
+                <span className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">Theme</span>
+                <div className="inline-flex p-1 rounded-lg bg-[#E6E2CE] dark:bg-[#273028]">
                   {(['light', 'dark', 'system'] as const).map((m) => (
                     <button
                       key={m}
@@ -890,8 +890,8 @@ export function ProfilePage() {
                       onClick={() => setTheme(m)}
                       className={`px-2.5 py-1 text-xs font-medium capitalize rounded-md cursor-pointer ${
                         theme === m
-                          ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white'
-                          : 'text-[#64748B] dark:text-[#A7B9B0]'
+                          ? 'bg-[#FCFBF4] dark:bg-[#5E7361] text-[#2F3E32] dark:text-white'
+                          : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
                       }`}
                     >
                       {m}
@@ -900,13 +900,13 @@ export function ProfilePage() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#64748B] dark:text-[#A7B9B0]">Language</span>
-                <div className="inline-flex p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26]">
+                <span className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">Language</span>
+                <div className="inline-flex p-1 rounded-lg bg-[#E6E2CE] dark:bg-[#273028]">
                   <button
                     type="button"
                     onClick={() => setLanguage('en')}
                     className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                      language === 'en' ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white' : 'text-[#087F5B]'
+                      language === 'en' ? 'bg-[#FCFBF4] dark:bg-[#5E7361] text-[#2F3E32] dark:text-white' : 'text-[#5E7361]'
                     }`}
                   >
                     English
@@ -915,7 +915,7 @@ export function ProfilePage() {
                     type="button"
                     onClick={() => setLanguage('bn')}
                     className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                      language === 'bn' ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white' : 'text-[#087F5B]'
+                      language === 'bn' ? 'bg-[#FCFBF4] dark:bg-[#5E7361] text-[#2F3E32] dark:text-white' : 'text-[#5E7361]'
                     }`}
                   >
                     বাংলা
@@ -929,7 +929,7 @@ export function ProfilePage() {
 
       <Modal open={verifOpen} title="Optional Identity Verification" onClose={() => setVerifOpen(false)}>
         <form onSubmit={handleSubmitVerification} className="space-y-4">
-          <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+          <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
             Optional verification records are reviewed privately by authorized administrators.
           </p>
           <Field label="ID or student ID number">

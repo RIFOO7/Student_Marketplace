@@ -337,11 +337,11 @@ export function DeliveryTrackingPage() {
   if (!firebaseUser && !isGuest && !loading) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <div className="mx-auto w-12 h-12 rounded-xl bg-[#D1FAE5]/70 dark:bg-[#1C2C26]/70 text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+        <div className="mx-auto w-12 h-12 rounded-xl bg-[#E6E2CE]/70 dark:bg-[#273028]/70 text-[#5E7361] dark:text-[#D4C4A8] flex items-center justify-center">
           <Navigation className="w-6 h-6" />
         </div>
-        <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
-        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+        <h1 className="text-2xl font-bold text-[#2F3E32] dark:text-white">{t.liveDelivery}</h1>
+        <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
           Private live GPS tracking between seeker and provider. Sign in to continue.
         </p>
         <Button onClick={() => void signInGoogle()}>{t.signIn}</Button>
@@ -358,8 +358,8 @@ export function DeliveryTrackingPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
+            <h1 className="text-3xl font-bold text-[#2F3E32] dark:text-white">{t.liveDelivery}</h1>
+            <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8] mt-1">
               Southeast University Campus only — live GPS sharing is private to the assigned seeker and solver.
             </p>
           </div>
@@ -368,23 +368,23 @@ export function DeliveryTrackingPage() {
           </Button>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-4 sm:p-5 space-y-4">
+        <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-4 sm:p-5 space-y-4">
           <div className="grid grid-cols-5 gap-2">
             {DELIVERY_STEPS.map((s, idx) => (
               <div key={s.key} className="space-y-1.5">
                 <div
                   className={`h-1.5 rounded-full ${
-                    idx <= 2 ? 'bg-[#087F5B] dark:bg-[#10B981]' : 'bg-[#E2E8E5] dark:bg-[#087F5B]'
+                    idx <= 2 ? 'bg-[#5E7361] dark:bg-[#778D7A]' : 'bg-[#D4C4A8] dark:bg-[#5E7361]'
                   }`}
                 />
-                <p className="text-[11px] font-medium text-[#475569] dark:text-[#A7B9B0] truncate">
+                <p className="text-[11px] font-medium text-[#536054] dark:text-[#C0BDA8] truncate">
                   {s.label}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="h-[380px] rounded-xl overflow-hidden border border-[#E2E8E5] dark:border-[#344A40]">
+          <div className="h-[380px] rounded-xl overflow-hidden border border-[#D4C4A8] dark:border-[#4A564A]">
             <LiveDeliveryMap
               courier={previewCourier}
               dropoff={previewDropoff}
@@ -393,9 +393,9 @@ export function DeliveryTrackingPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
             <span>Sample route · {formatDistance(previewMeters)} away</span>
-            <Link to="/explore?category=delivery-errands" className="text-[#087F5B] dark:text-[#34D399] font-medium hover:underline">
+            <Link to="/explore?category=delivery-errands" className="text-[#5E7361] dark:text-[#D4C4A8] font-medium hover:underline">
               Browse delivery &amp; errand requests
             </Link>
           </div>
@@ -410,8 +410,8 @@ export function DeliveryTrackingPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.liveDelivery}</h1>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
+            <h1 className="text-3xl font-bold text-[#2F3E32] dark:text-white">{t.liveDelivery}</h1>
+            <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8] mt-1">
               Share or track live GPS location for assigned delivery and on-site services.
             </p>
           </div>
@@ -424,7 +424,7 @@ export function DeliveryTrackingPage() {
         </div>
 
         {loading ? (
-          <div className="h-44 rounded-xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] animate-pulse" />
+          <div className="h-44 rounded-xl bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] animate-pulse" />
         ) : activeList.length === 0 ? (
           <EmptyState
             icon={<MapPin className="w-5 h-5" />}
@@ -444,22 +444,22 @@ export function DeliveryTrackingPage() {
                 <Link
                   key={item.id}
                   to={`/delivery/${item.id}`}
-                  className="group bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] hover:border-[#087F5B] dark:hover:border-[#34D399] rounded-xl p-5 space-y-3 transition-all"
+                  className="group bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] hover:border-[#5E7361] dark:hover:border-[#D4C4A8] rounded-xl p-5 space-y-3 transition-all"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
-                      <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                      <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                         {item.categoryName} · {roleLabel}
                       </div>
-                      <h3 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#087F5B] dark:group-hover:text-[#34D399] truncate">
+                      <h3 className="text-base font-semibold text-[#2F3E32] dark:text-white group-hover:text-[#5E7361] dark:group-hover:text-[#D4C4A8] truncate">
                         {item.title}
                       </h3>
                     </div>
                     <StatusText status={item.status} />
                   </div>
-                  <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#A7B9B0] pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
+                  <div className="flex items-center justify-between text-xs text-[#5E6B5F] dark:text-[#C0BDA8] pt-2 border-t border-[#D4C4A8] dark:border-[#4A564A]">
                     <span className="truncate max-w-[65%]">{item.location || 'SEU Campus'}</span>
-                    <span className="font-semibold text-[#087F5B] dark:text-[#34D399] inline-flex items-center gap-1 shrink-0">
+                    <span className="font-semibold text-[#5E7361] dark:text-[#D4C4A8] inline-flex items-center gap-1 shrink-0">
                       <Navigation className="w-3.5 h-3.5" />
                       Track live
                     </span>
@@ -476,7 +476,7 @@ export function DeliveryTrackingPage() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-        <div className="h-[440px] rounded-xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] animate-pulse" />
+        <div className="h-[440px] rounded-xl bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] animate-pulse" />
       </div>
     );
   }
@@ -506,7 +506,7 @@ export function DeliveryTrackingPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={`/tasks/${task.id}`}
-          className="inline-flex items-center gap-1.5 text-sm text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5]"
+          className="inline-flex items-center gap-1.5 text-sm text-[#5E6B5F] hover:text-[#2F3E32] dark:text-[#C0BDA8] dark:hover:text-white"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to task</span>
@@ -519,18 +519,18 @@ export function DeliveryTrackingPage() {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-medium text-[#087F5B] dark:text-[#34D399]">
+          <p className="text-xs font-medium text-[#5E7361] dark:text-[#D4C4A8]">
             {t.liveDelivery} · {isSolver ? 'Sharing as Solver' : 'Tracking as Requester'}
           </p>
-          <h1 className="text-2xl md:text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
+          <h1 className="text-2xl md:text-3xl font-bold text-[#2F3E32] dark:text-white">
             {task.title}
           </h1>
-          <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+          <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
             Drop-off: {tracking?.dropoffLabel || task.location || 'Tap map to set pin'}
           </p>
         </div>
         {tracking?.isSharing && (
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#087F5B] dark:text-[#34D399]">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#5E7361] dark:text-[#D4C4A8]">
             <Radio className="w-4 h-4" />
             <span>Live GPS active</span>
           </div>
@@ -549,7 +549,7 @@ export function DeliveryTrackingPage() {
             onPickDropoff={(lat, lng) => void handlePickDropoff(lat, lng)}
             onPickOutsideCampus={handleOutsideCampusTap}
           />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
             <span>
               {isRequester
                 ? 'Tap inside the green Southeast University Campus zone to pin your drop-off.'
@@ -566,34 +566,34 @@ export function DeliveryTrackingPage() {
 
         <aside className="lg:col-span-4 space-y-4">
           {/* Distance & ETA card */}
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5 space-y-4">
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-5 space-y-4">
             <div className="grid grid-cols-2 gap-3 tabular-nums">
               <div>
-                <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">Distance</div>
-                <div className="text-xl font-bold text-[#064E3B] dark:text-[#ECFDF5] mt-0.5">
+                <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">Distance</div>
+                <div className="text-xl font-bold text-[#2F3E32] dark:text-white mt-0.5">
                   {distanceInfo ? distanceInfo.label : '—'}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">Est. walk</div>
-                <div className="text-xl font-bold text-[#087F5B] dark:text-[#34D399] mt-0.5">
+                <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">Est. walk</div>
+                <div className="text-xl font-bold text-[#5E7361] dark:text-[#D4C4A8] mt-0.5">
                   {distanceInfo ? `~${distanceInfo.etaMins} min` : '—'}
                 </div>
               </div>
             </div>
 
             {tracking && (
-              <div className="text-xs text-[#64748B] dark:text-[#A7B9B0] border-t border-[#E2E8E5] dark:border-[#344A40] pt-3 space-y-1 tabular-nums">
+              <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8] border-t border-[#D4C4A8] dark:border-[#4A564A] pt-3 space-y-1 tabular-nums">
                 <div className="flex justify-between">
                   <span>Accuracy</span>
-                  <span className="text-[#064E3B] dark:text-[#ECFDF5]">±{tracking.accuracy ?? 0} m</span>
+                  <span className="text-[#2F3E32] dark:text-white">±{tracking.accuracy ?? 0} m</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Solver</span>
-                  <span className="text-[#064E3B] dark:text-[#ECFDF5]">{task.assignedWorkerName}</span>
+                  <span className="text-[#2F3E32] dark:text-white">{task.assignedWorkerName}</span>
                 </div>
                 {tracking.note && (
-                  <p className="pt-1.5 text-sm text-[#064E3B] dark:text-[#ECFDF5]">
+                  <p className="pt-1.5 text-sm text-[#2F3E32] dark:text-white">
                     “{tracking.note}”
                   </p>
                 )}
@@ -602,7 +602,7 @@ export function DeliveryTrackingPage() {
 
             {/* Role-specific GPS actions */}
             {isSolver ? (
-              <div className="space-y-2.5 pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
+              <div className="space-y-2.5 pt-2 border-t border-[#D4C4A8] dark:border-[#4A564A]">
                 {isWatching ? (
                   <Button variant="danger" className="w-full" onClick={() => void handleStopSharing()}>
                     <Square className="w-4 h-4" />
@@ -620,7 +620,7 @@ export function DeliveryTrackingPage() {
                 </Button>
               </div>
             ) : isRequester ? (
-              <div className="pt-2 border-t border-[#E2E8E5] dark:border-[#344A40]">
+              <div className="pt-2 border-t border-[#D4C4A8] dark:border-[#4A564A]">
                 <Button variant="secondary" size="sm" className="w-full" onClick={handleUseMyLocationDropoff}>
                   <MapPin className="w-4 h-4" />
                   <span>Use my location as drop-off</span>
@@ -630,8 +630,8 @@ export function DeliveryTrackingPage() {
           </div>
 
           {/* Delivery Status Stepper */}
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Delivery progress</h2>
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#2F3E32] dark:text-white">Delivery progress</h2>
             <div className="space-y-2">
               {DELIVERY_STEPS.map((step, idx) => {
                 const done = idx <= currentStepIdx;
@@ -643,12 +643,12 @@ export function DeliveryTrackingPage() {
                     onClick={() => void handleStatusChange(step.key)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm border transition-colors ${
                       done
-                        ? 'border-[#087F5B]/40 bg-[#D1FAE5]/45 dark:bg-[#1C2C26]/45 text-[#064E3B] dark:text-[#ECFDF5] font-medium'
-                        : 'border-[#E2E8E5] dark:border-[#344A40] text-[#64748B] dark:text-[#A7B9B0]'
-                    } ${isSolver ? 'cursor-pointer hover:border-[#087F5B]' : 'cursor-default'}`}
+                        ? 'border-[#5E7361]/40 bg-[#E6E2CE]/45 dark:bg-[#273028]/45 text-[#2F3E32] dark:text-white font-medium'
+                        : 'border-[#D4C4A8] dark:border-[#4A564A] text-[#5E6B5F] dark:text-[#C0BDA8]'
+                    } ${isSolver ? 'cursor-pointer hover:border-[#5E7361]' : 'cursor-default'}`}
                   >
                     <span>{step.label}</span>
-                    {done && <CheckCircle2 className="w-4 h-4 text-[#087F5B] dark:text-[#34D399]" />}
+                    {done && <CheckCircle2 className="w-4 h-4 text-[#5E7361] dark:text-[#D4C4A8]" />}
                   </button>
                 );
               })}

@@ -79,7 +79,7 @@ export function LandingSignUpPage({ initialMode = 'signup' }: { initialMode?: 's
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#064E3B] dark:text-[#ECFDF5]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAF8] dark:bg-[#0F1A16] text-[#064E3B] dark:text-white">
       {/* Minimal Top Bar */}
       <header className="h-16 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto h-full flex items-center justify-between gap-4">
@@ -92,7 +92,7 @@ export function LandingSignUpPage({ initialMode = 'signup' }: { initialMode?: 's
               type="button"
               onClick={() => setLanguage(isBn ? 'en' : 'bn')}
               aria-label="Switch language"
-              className="px-2.5 h-9 rounded-lg text-xs font-semibold text-[#64748B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/45 dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#243831] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-2.5 h-9 rounded-lg text-xs font-semibold text-[#64748B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/45 dark:text-[#A7B9B0] dark:hover:text-white dark:hover:bg-[#243831] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isBn ? 'EN' : 'বাংলা'}
             </button>
@@ -100,7 +100,7 @@ export function LandingSignUpPage({ initialMode = 'signup' }: { initialMode?: 's
               type="button"
               onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
               aria-label="Toggle color theme"
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#64748B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/45 dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5] dark:hover:bg-[#243831] transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#64748B] hover:text-[#064E3B] hover:bg-[#D1FAE5]/45 dark:text-[#A7B9B0] dark:hover:text-white dark:hover:bg-[#243831] transition-colors cursor-pointer"
             >
               {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -113,7 +113,7 @@ export function LandingSignUpPage({ initialMode = 'signup' }: { initialMode?: 's
         {/* Exact Short Introduction */}
         <div className="max-w-2xl mx-auto text-center space-y-3">
           <h1
-            className="font-extrabold tracking-[-0.03em] leading-[1.1] text-[#064E3B] dark:text-[#ECFDF5] text-balance"
+            className="font-extrabold tracking-[-0.03em] leading-[1.1] text-[#064E3B] dark:text-white text-balance"
             style={{ fontSize: 'clamp(1.9rem, 3.8vw, 2.85rem)' }}
           >
             {isBn

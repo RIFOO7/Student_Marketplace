@@ -246,7 +246,7 @@ export function TaskDetailPage() {
   if (loading || !authReady) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-        <div className="h-64 rounded-xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] animate-pulse" />
+        <div className="h-64 rounded-xl bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] animate-pulse" />
       </div>
     );
   }
@@ -587,15 +587,15 @@ export function TaskDetailPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <Link
         to="/explore"
-        className="inline-flex items-center gap-1.5 text-sm text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] dark:hover:text-[#ECFDF5]"
+        className="inline-flex items-center gap-1.5 text-sm text-[#5E6B5F] hover:text-[#2F3E32] dark:text-[#C0BDA8] dark:hover:text-white"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Explore</span>
       </Link>
 
       {isDemoTask && (
-        <div className="rounded-xl border border-[#087F5B]/30 dark:border-[#34D399]/30 bg-[#D1FAE5]/35 dark:bg-[#1C2C26]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-          <span className="text-[#064E3B] dark:text-[#ECFDF5]">
+        <div className="rounded-xl border border-[#5E7361]/30 dark:border-[#D4C4A8]/30 bg-[#E6E2CE]/35 dark:bg-[#273028]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+          <span className="text-[#2F3E32] dark:text-white">
             This is a sample demo task only. Sign in to view real posted tasks and apply.
           </span>
           <div className="flex items-center gap-2 shrink-0">
@@ -612,9 +612,9 @@ export function TaskDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Main Column */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-5">
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                 <span>{task.categoryName}</span>
                 <span aria-hidden="true">·</span>
                 <span>{task.department}</span>
@@ -629,16 +629,16 @@ export function TaskDetailPage() {
                     <button
                       type="button"
                       onClick={() => void handleToggleSave()}
-                      className="p-1.5 rounded-md text-[#087F5B] hover:text-[#64748B] dark:text-[#A7B9B0] cursor-pointer"
+                      className="p-1.5 rounded-md text-[#5E7361] hover:text-[#5E6B5F] dark:text-[#C0BDA8] cursor-pointer"
                       aria-label="Save task"
                     >
-                      <Bookmark className={`w-4 h-4 ${saved ? 'fill-[#087F5B] text-[#087F5B]' : ''}`} />
+                      <Bookmark className={`w-4 h-4 ${saved ? 'fill-[#5E7361] text-[#5E7361]' : ''}`} />
                     </button>
                     {!isCustomer && (
                       <button
                         type="button"
                         onClick={() => setReportOpen(true)}
-                        className="p-1.5 rounded-md text-[#087F5B] hover:text-[#DC2626] dark:text-[#A7B9B0] cursor-pointer"
+                        className="p-1.5 rounded-md text-[#5E7361] hover:text-[#DC2626] dark:text-[#C0BDA8] cursor-pointer"
                         aria-label="Report task"
                       >
                         <Flag className="w-4 h-4" />
@@ -661,17 +661,17 @@ export function TaskDetailPage() {
               </div>
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5] leading-snug">
+            <h1 className="text-2xl md:text-3xl font-bold text-[#2F3E32] dark:text-white leading-snug">
               {task.title}
             </h1>
 
-            <p className="text-sm md:text-[15px] text-[#064E3B]/90 dark:text-[#A7B9B0]/90 leading-relaxed whitespace-pre-line">
+            <p className="text-sm md:text-[15px] text-[#2F3E32]/90 dark:text-[#C0BDA8]/90 leading-relaxed whitespace-pre-line">
               {task.description}
             </p>
 
             {task.attachments && task.attachments.length > 0 && (
-              <div className="pt-4 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-3">
-                <h3 className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">Attachments</h3>
+              <div className="pt-4 border-t border-[#D4C4A8] dark:border-[#4A564A] space-y-3">
+                <h3 className="text-sm font-semibold text-[#2F3E32] dark:text-white">Attachments</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {task.attachments.map((att, idx) => {
                     const isInlineDataImg =
@@ -679,9 +679,9 @@ export function TaskDetailPage() {
                     const isSafeExternal = /^https?:\/\//i.test(att.url);
                     if (isInlineDataImg || (att.type === 'image' && isSafeExternal)) {
                       return (
-                        <figure key={idx} className="rounded-lg border border-[#E2E8E5] dark:border-[#344A40] overflow-hidden bg-[#F8FAF8] dark:bg-[#1C2C26]">
-                          <img src={att.url} alt={att.name} className="w-full max-h-56 object-contain bg-white dark:bg-[#111C19]" />
-                          <figcaption className="px-3 py-1.5 text-xs text-[#64748B] dark:text-[#A7B9B0] truncate">{att.name}</figcaption>
+                        <figure key={idx} className="rounded-lg border border-[#D4C4A8] dark:border-[#4A564A] overflow-hidden bg-[#F4F1DE] dark:bg-[#273028]">
+                          <img src={att.url} alt={att.name} className="w-full max-h-56 object-contain bg-[#FCFBF4] dark:bg-[#1C231D]" />
+                          <figcaption className="px-3 py-1.5 text-xs text-[#5E6B5F] dark:text-[#C0BDA8] truncate">{att.name}</figcaption>
                         </figure>
                       );
                     }
@@ -691,7 +691,7 @@ export function TaskDetailPage() {
                         href={isSafeExternal ? att.url : '#'}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-[#087F5B] dark:text-[#34D399] hover:underline"
+                        className="inline-flex items-center gap-2 text-sm text-[#5E7361] dark:text-[#D4C4A8] hover:underline"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span className="truncate">{att.name}</span>
@@ -704,11 +704,11 @@ export function TaskDetailPage() {
 
             {/* Submission proof display */}
             {task.submissionNote && (
-              <div className="pt-4 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-2.5">
-                <h3 className="text-sm font-semibold text-[#087F5B] dark:text-[#34D399]">
+              <div className="pt-4 border-t border-[#D4C4A8] dark:border-[#4A564A] space-y-2.5">
+                <h3 className="text-sm font-semibold text-[#5E7361] dark:text-[#D4C4A8]">
                   Submitted completion proof
                 </h3>
-                <p className="text-sm text-[#064E3B] dark:text-[#ECFDF5] whitespace-pre-line">
+                <p className="text-sm text-[#2F3E32] dark:text-white whitespace-pre-line">
                   {task.submissionNote}
                 </p>
                 {task.submissionImage &&
@@ -717,7 +717,7 @@ export function TaskDetailPage() {
                     <img
                       src={task.submissionImage}
                       alt="Submitted proof"
-                      className="max-h-72 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] object-contain bg-white dark:bg-[#111C19]"
+                      className="max-h-72 rounded-lg border border-[#D4C4A8] dark:border-[#4A564A] object-contain bg-[#FCFBF4] dark:bg-[#1C231D]"
                     />
                   )}
                 {task.submissionUrl && /^https?:\/\//i.test(task.submissionUrl) && (
@@ -725,7 +725,7 @@ export function TaskDetailPage() {
                     href={task.submissionUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-[#087F5B] dark:text-[#34D399] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm text-[#5E7361] dark:text-[#D4C4A8] hover:underline"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Open submitted deliverable</span>
@@ -739,9 +739,9 @@ export function TaskDetailPage() {
           {isAssignedWorker && ['assigned', 'in_progress', 'submitted'].includes(task.status) && (
             <form
               onSubmit={handleSubmitProof}
-              className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4"
+              className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4"
             >
-              <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+              <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">
                 Submit proof of completion
               </h2>
               <Field label="Completion summary">
@@ -784,7 +784,7 @@ export function TaskDetailPage() {
                     <img
                       src={submissionImage}
                       alt="Proof preview"
-                      className="max-h-48 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] object-contain"
+                      className="max-h-48 rounded-lg border border-[#D4C4A8] dark:border-[#4A564A] object-contain"
                     />
                   )}
                 </div>
@@ -811,14 +811,14 @@ export function TaskDetailPage() {
           {!isCustomer && ['open', 'in_review'].includes(task.status) && !myApplication && (
             <div
               ref={applySectionRef}
-              className="bg-white dark:bg-[#1C2C26] border border-[#087F5B]/35 dark:border-[#34D399]/35 rounded-xl p-6 space-y-4"
+              className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#5E7361]/35 dark:border-[#D4C4A8]/35 rounded-xl p-6 space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+                  <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">
                     {t.applyToSolve}
                   </h2>
-                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
+                  <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8] mt-0.5">
                     Free to apply · Private messaging unlocks once the seeker selects you
                   </p>
                 </div>
@@ -826,7 +826,7 @@ export function TaskDetailPage() {
 
               {isDemoTask ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+                  <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
                     You cannot apply to a demo preview. Sign in to see real posted tasks.
                   </p>
                   <Button onClick={() => navigate('/signup')}>
@@ -835,7 +835,7 @@ export function TaskDetailPage() {
                 </div>
               ) : !firebaseUser ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+                  <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
                     Sign in to apply for this task.
                   </p>
                   <Button onClick={() => void handleSolverLogin()}>
@@ -854,7 +854,7 @@ export function TaskDetailPage() {
                     />
                   </Field>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                    <span className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                       Free to apply — messaging opens after selection.
                     </span>
                     <Button type="submit" disabled={busy}>
@@ -871,14 +871,14 @@ export function TaskDetailPage() {
             <div
               ref={applicationsSectionRef}
               id="applications"
-              className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-5"
+              className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-5"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+                  <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">
                     {t.chooseSolver} ({applications.length})
                   </h2>
-                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
+                  <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8] mt-0.5">
                     Compare solvers by rating, completed tasks, and profile.
                   </p>
                 </div>
@@ -927,15 +927,15 @@ export function TaskDetailPage() {
               )}
 
               {applications.length === 0 ? (
-                <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+                <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
                   No provider applications yet. Check back soon or share your request link.
                 </p>
               ) : sortedApplications.length === 0 ? (
-                <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+                <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
                   No applicants match this rating filter.
                 </p>
               ) : (
-                <div className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+                <div className="divide-y divide-[#D4C4A8] dark:divide-[#4A564A]">
                   {sortedApplications.map(({ app, live, rating, ratingCount, completed }) => {
                     const topSkills = live?.skills?.slice(0, 4) || [];
                     const isVerified = Boolean(live?.isIdVerified || live?.isUniversityVerified || app.workerVerified);
@@ -949,13 +949,13 @@ export function TaskDetailPage() {
                                 <button
                                   type="button"
                                   onClick={() => void handleOpenPreview(app)}
-                                  className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5] hover:text-[#087F5B] dark:hover:text-[#34D399] hover:underline cursor-pointer text-left"
+                                  className="text-sm font-semibold text-[#2F3E32] dark:text-white hover:text-[#5E7361] dark:hover:text-[#D4C4A8] hover:underline cursor-pointer text-left"
                                 >
                                   {live?.displayName || app.workerName}
                                 </button>
                                 {isVerified && <VerifiedLabel compact />}
                               </div>
-                              <div className="text-xs text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
+                              <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8] tabular-nums">
                                 {live?.department || app.workerDepartment} · {live?.semester || app.workerSemester} · {completed} done
                               </div>
                             </div>
@@ -969,12 +969,12 @@ export function TaskDetailPage() {
                         </div>
 
                         {topSkills.length > 0 && (
-                          <div className="text-xs text-[#087F5B] dark:text-[#34D399]">
+                          <div className="text-xs text-[#5E7361] dark:text-[#D4C4A8]">
                             {topSkills.join(' · ')}
                           </div>
                         )}
 
-                        <p className="text-sm text-[#064E3B]/90 dark:text-[#A7B9B0]/90 leading-relaxed">
+                        <p className="text-sm text-[#2F3E32]/90 dark:text-[#C0BDA8]/90 leading-relaxed">
                           {app.message}
                         </p>
 
@@ -1012,8 +1012,8 @@ export function TaskDetailPage() {
           )}
 
           {/* Public Comments */}
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-[#2F3E32] dark:text-white">
               Public questions & comments ({comments.length})
             </h2>
             {firebaseUser && !isDemoTask && (
@@ -1030,18 +1030,18 @@ export function TaskDetailPage() {
               </form>
             )}
             {comments.length === 0 ? (
-              <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">No comments yet.</p>
+              <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">No comments yet.</p>
             ) : (
-              <div className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+              <div className="divide-y divide-[#D4C4A8] dark:divide-[#4A564A]">
                 {comments.map((c) => {
                   const canRemoveComment = Boolean(firebaseUser && (isAdmin || c.authorId === firebaseUser.uid));
                   return (
                     <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex gap-3">
                       <Avatar src={c.authorAvatar} name={c.authorName} size="sm" />
                       <div className="space-y-0.5 flex-1">
-                        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                           <span>
-                            <span className="font-medium text-[#064E3B] dark:text-[#ECFDF5]">{c.authorName}</span> ·{' '}
+                            <span className="font-medium text-[#2F3E32] dark:text-white">{c.authorName}</span> ·{' '}
                             {formatShortDate(c.createdAt)}
                           </span>
                           {canRemoveComment && (
@@ -1055,7 +1055,7 @@ export function TaskDetailPage() {
                             </button>
                           )}
                         </div>
-                        <p className="text-sm text-[#064E3B] dark:text-[#ECFDF5]">{c.content}</p>
+                        <p className="text-sm text-[#2F3E32] dark:text-white">{c.content}</p>
                       </div>
                     </div>
                   );
@@ -1067,32 +1067,32 @@ export function TaskDetailPage() {
 
         {/* Sticky Sidebar Action Module */}
         <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-6 space-y-5">
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl p-6 space-y-5">
             <div>
-              <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">Task budget (paid directly)</div>
-              <div className="text-3xl font-bold text-[#087F5B] dark:text-[#34D399] tabular-nums mt-1">
+              <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">Task budget (paid directly)</div>
+              <div className="text-3xl font-bold text-[#5E7361] dark:text-[#D4C4A8] tabular-nums mt-1">
                 {formatBDT(task.budget)}
               </div>
             </div>
 
-            <div className="space-y-2 text-sm border-y border-[#E2E8E5] dark:border-[#344A40] py-4 tabular-nums">
+            <div className="space-y-2 text-sm border-y border-[#D4C4A8] dark:border-[#4A564A] py-4 tabular-nums">
               <div className="flex justify-between">
-                <span className="text-[#64748B] dark:text-[#A7B9B0]">Deadline</span>
-                <span className="font-medium text-[#064E3B] dark:text-[#ECFDF5]">{task.deadline}</span>
+                <span className="text-[#5E6B5F] dark:text-[#C0BDA8]">Deadline</span>
+                <span className="font-medium text-[#2F3E32] dark:text-white">{task.deadline}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B] dark:text-[#A7B9B0]">Location</span>
-                <span className="font-medium text-[#064E3B] dark:text-[#ECFDF5] text-right max-w-[170px] truncate">
+                <span className="text-[#5E6B5F] dark:text-[#C0BDA8]">Location</span>
+                <span className="font-medium text-[#2F3E32] dark:text-white text-right max-w-[170px] truncate">
                   {task.location || 'Flexible'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B] dark:text-[#A7B9B0]">Platform fee</span>
-                <span className="font-medium text-[#087F5B] dark:text-[#34D399]">Free</span>
+                <span className="text-[#5E6B5F] dark:text-[#C0BDA8]">Platform fee</span>
+                <span className="font-medium text-[#5E7361] dark:text-[#D4C4A8]">Free</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B] dark:text-[#A7B9B0]">Applicants</span>
-                <span className="font-medium text-[#064E3B] dark:text-[#ECFDF5]">{task.applicantCount}</span>
+                <span className="text-[#5E6B5F] dark:text-[#C0BDA8]">Applicants</span>
+                <span className="font-medium text-[#2F3E32] dark:text-white">{task.applicantCount}</span>
               </div>
             </div>
 
@@ -1110,7 +1110,7 @@ export function TaskDetailPage() {
                 {t.applyToSolve}
               </Button>
             ) : myApplication && !isAssignedWorker ? (
-              <div className="rounded-lg bg-[#F8FAF8] dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] p-3 text-sm text-center space-y-2">
+              <div className="rounded-lg bg-[#F4F1DE] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] p-3 text-sm text-center space-y-2">
                 <div>
                   Your request status: <StatusText status={myApplication.status} />
                 </div>
@@ -1120,7 +1120,7 @@ export function TaskDetailPage() {
                   </p>
                 ) : myApplication.status === 'pending' ? (
                   <>
-                    <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                    <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                       Not approved yet. The seeker can approve you directly in Messages.
                     </p>
                     <Button variant="secondary" size="sm" className="w-full" onClick={() => void handleOpenChat()}>
@@ -1141,7 +1141,7 @@ export function TaskDetailPage() {
                 <Button className="w-full" disabled={busy} onClick={() => void handleApprove()}>
                   Approve &amp; mark completed
                 </Button>
-                <p className="text-xs text-[#64748B] dark:text-[#A7B9B0] text-center">
+                <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8] text-center">
                   Confirm once you are satisfied with the completed work.
                 </p>
               </div>
@@ -1174,25 +1174,25 @@ export function TaskDetailPage() {
             )}
 
             {/* Customer Profile Summary */}
-            <div className="pt-4 border-t border-[#E2E8E5] dark:border-[#344A40] flex items-center gap-3">
+            <div className="pt-4 border-t border-[#D4C4A8] dark:border-[#4A564A] flex items-center gap-3">
               <Avatar src={task.customerAvatar} name={task.customerName} size="md" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   {isDemoTask ? (
-                    <span className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5] truncate">
+                    <span className="text-sm font-semibold text-[#2F3E32] dark:text-white truncate">
                       {task.customerName}
                     </span>
                   ) : (
                     <Link
                       to={`/users/${task.customerId}`}
-                      className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5] hover:underline truncate"
+                      className="text-sm font-semibold text-[#2F3E32] dark:text-white hover:underline truncate"
                     >
                       {task.customerName}
                     </Link>
                   )}
                   {task.customerVerified && <VerifiedLabel compact />}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                <div className="flex items-center gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                   <RatingInline avg={task.customerRating} />
                   <span>·</span>
                   <span>{isDemoTask ? 'Demo Preview' : 'Customer'}</span>
@@ -1206,7 +1206,7 @@ export function TaskDetailPage() {
       {/* Apply Modal */}
       <Modal open={applyOpen} title="Send request to solve" onClose={() => setApplyOpen(false)}>
         <form onSubmit={handleApply} className="space-y-4">
-          <div className="rounded-lg bg-[#D1FAE5]/50 dark:bg-[#1C2C26]/40 p-3.5 text-sm text-[#064E3B] dark:text-[#ECFDF5]">
+          <div className="rounded-lg bg-[#E6E2CE]/50 dark:bg-[#273028]/40 p-3.5 text-sm text-[#2F3E32] dark:text-white">
             Free to request — once the requester picks you, a private message box opens for this post.
           </div>
           <Field label="Request note" hint="Explain why you're a great fit and when you can finish.">
@@ -1232,7 +1232,7 @@ export function TaskDetailPage() {
       {/* Delete Unengaged Post Confirmation Modal */}
       <Modal open={deleteOpen} title="Delete this post?" onClose={() => setDeleteOpen(false)}>
         <div className="space-y-4">
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+          <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
             {isAdmin && !canDelete
               ? 'This will permanently delete this request along with its comments, applications, and tracking session, and record an admin audit entry.'
               : isAdmin && !isCustomer
@@ -1287,7 +1287,7 @@ export function TaskDetailPage() {
       {/* Dispute Modal */}
       <Modal open={disputeOpen} title="Open formal dispute" onClose={() => setDisputeOpen(false)}>
         <form onSubmit={handleDispute} className="space-y-4">
-          <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+          <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
             Admins will review chat history and submitted completion proof to make the final platform decision.
           </p>
           <Field label="Issue summary">
@@ -1318,8 +1318,8 @@ export function TaskDetailPage() {
                 <Star
                   className={`w-6 h-6 ${
                     num <= reviewRating
-                      ? 'fill-[#087F5B] text-[#087F5B] dark:fill-[#34D399] dark:text-[#34D399]'
-                      : 'text-[#E2E8E5] dark:text-[#087F5B]'
+                      ? 'fill-[#5E7361] text-[#5E7361] dark:fill-[#D4C4A8] dark:text-[#D4C4A8]'
+                      : 'text-[#D4C4A8] dark:text-[#5E7361]'
                   }`}
                 />
               </button>
@@ -1358,16 +1358,16 @@ export function TaskDetailPage() {
                   <Avatar src={live?.photoURL || previewApp.workerAvatar} name={displayName} size="lg" />
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <h4 className="text-base font-bold text-[#064E3B] dark:text-[#ECFDF5]">{displayName}</h4>
+                      <h4 className="text-base font-bold text-[#2F3E32] dark:text-white">{displayName}</h4>
                       {isVerified && <VerifiedLabel />}
                     </div>
-                    <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                    <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                       {dept} · {sem}
                     </p>
-                    <div className="flex items-center gap-3 pt-1 text-xs text-[#064E3B] dark:text-[#ECFDF5] tabular-nums">
+                    <div className="flex items-center gap-3 pt-1 text-xs text-[#2F3E32] dark:text-white tabular-nums">
                       <RatingInline avg={rating} count={ratingCount} />
-                      <span className="inline-flex items-center gap-1 text-[#64748B] dark:text-[#A7B9B0]">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#087F5B] dark:text-[#34D399]" />
+                      <span className="inline-flex items-center gap-1 text-[#5E6B5F] dark:text-[#C0BDA8]">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#5E7361] dark:text-[#D4C4A8]" />
                         {completed} completed
                       </span>
                     </div>
@@ -1376,15 +1376,15 @@ export function TaskDetailPage() {
               </div>
 
               {live?.bio && (
-                <p className="text-sm text-[#064E3B]/90 dark:text-[#A7B9B0]/90 leading-relaxed">
+                <p className="text-sm text-[#2F3E32]/90 dark:text-[#C0BDA8]/90 leading-relaxed">
                   {live.bio}
                 </p>
               )}
 
               {live?.skills && live.skills.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-[#64748B] dark:text-[#A7B9B0]">Skills</div>
-                  <p className="text-sm text-[#087F5B] dark:text-[#34D399] font-medium">
+                  <div className="text-xs font-semibold text-[#5E6B5F] dark:text-[#C0BDA8]">Skills</div>
+                  <p className="text-sm text-[#5E7361] dark:text-[#D4C4A8] font-medium">
                     {live.skills.join(' · ')}
                   </p>
                 </div>
@@ -1392,17 +1392,17 @@ export function TaskDetailPage() {
 
               {live?.experience && (
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-[#64748B] dark:text-[#A7B9B0] flex items-center gap-1">
+                  <div className="text-xs font-semibold text-[#5E6B5F] dark:text-[#C0BDA8] flex items-center gap-1">
                     <Briefcase className="w-3.5 h-3.5" />
                     <span>Experience</span>
                   </div>
-                  <p className="text-sm text-[#064E3B] dark:text-[#ECFDF5]">{live.experience}</p>
+                  <p className="text-sm text-[#2F3E32] dark:text-white">{live.experience}</p>
                 </div>
               )}
 
               {live?.portfolio && live.portfolio.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-[#64748B] dark:text-[#A7B9B0]">Portfolio</div>
+                  <div className="text-xs font-semibold text-[#5E6B5F] dark:text-[#C0BDA8]">Portfolio</div>
                   <div className="space-y-1">
                     {live.portfolio.slice(0, 4).map((p) => (
                       <a
@@ -1410,7 +1410,7 @@ export function TaskDetailPage() {
                         href={/^https?:\/\//i.test(p.url) ? p.url : '#'}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-sm text-[#087F5B] dark:text-[#34D399] hover:underline"
+                        className="flex items-center gap-1.5 text-sm text-[#5E7361] dark:text-[#D4C4A8] hover:underline"
                       >
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">{p.title}</span>
@@ -1420,27 +1420,27 @@ export function TaskDetailPage() {
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[#E2E8E5] dark:border-[#344A40] space-y-2">
-                <div className="text-xs font-semibold text-[#64748B] dark:text-[#A7B9B0]">
+              <div className="pt-3 border-t border-[#D4C4A8] dark:border-[#4A564A] space-y-2">
+                <div className="text-xs font-semibold text-[#5E6B5F] dark:text-[#C0BDA8]">
                   Recent reviews ({previewReviews.length})
                 </div>
                 {previewLoading ? (
-                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">Loading reviews...</p>
+                  <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">Loading reviews...</p>
                 ) : previewReviews.length === 0 ? (
-                  <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">No reviews yet.</p>
+                  <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">No reviews yet.</p>
                 ) : (
                   <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                     {previewReviews.slice(0, 5).map((rev) => (
                       <div
                         key={rev.id}
-                        className="rounded-lg bg-[#F8FAF8] dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] p-3 space-y-1"
+                        className="rounded-lg bg-[#F4F1DE] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] p-3 space-y-1"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[#064E3B] dark:text-[#ECFDF5]">{rev.reviewerName}</span>
+                          <span className="font-medium text-[#2F3E32] dark:text-white">{rev.reviewerName}</span>
                           <RatingInline avg={rev.rating} />
                         </div>
                         {rev.comment && (
-                          <p className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{rev.comment}</p>
+                          <p className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">{rev.comment}</p>
                         )}
                       </div>
                     ))}
@@ -1451,7 +1451,7 @@ export function TaskDetailPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <Link
                   to={`/users/${previewApp.workerId}`}
-                  className="text-xs font-medium text-[#087F5B] dark:text-[#34D399] hover:underline"
+                  className="text-xs font-medium text-[#5E7361] dark:text-[#D4C4A8] hover:underline"
                 >
                   Open full profile
                 </Link>

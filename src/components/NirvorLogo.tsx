@@ -110,10 +110,12 @@ export function NirvorMark({ size = 34, className = '' }: { size?: number; class
 export function NirvorLogo({
   size = 'md',
   showSubtitle = false,
+  tone = 'default',
   className = '',
 }: {
   size?: 'sm' | 'md' | 'lg';
   showSubtitle?: boolean;
+  tone?: 'default' | 'sage';
   className?: string;
 }) {
   const { language, t } = usePreferences();
@@ -125,6 +127,15 @@ export function NirvorLogo({
       ? 'text-[24px]'
       : 'text-[20px]';
 
+  const wordColor =
+    tone === 'sage'
+      ? 'text-[#2F3E32] dark:text-white'
+      : 'text-[#1F2937] dark:text-white';
+  const subColor =
+    tone === 'sage'
+      ? 'text-[#5E6B5F] dark:text-[#C0BDA8]'
+      : 'text-[#64748B] dark:text-[#A7B9B0]';
+
   return (
     <span className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 select-none ${className}`}>
       <NirvorMark size={markPx} className="transition-transform duration-200 group-hover:scale-105" />
@@ -132,13 +143,13 @@ export function NirvorLogo({
         <span
           className={`${wordCls} font-bold ${
             language === 'en' ? 'tracking-[-0.025em]' : 'tracking-normal'
-          } text-[#1F2937] dark:text-white`}
+          } ${wordColor}`}
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {language === 'en' ? 'Nirvor' : t.brand}
         </span>
         {showSubtitle && (
-          <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0] tracking-normal mt-1">
+          <span className={`text-[11px] font-medium ${subColor} tracking-normal mt-1`}>
             {language === 'bn' ? 'কাজ পোস্ট করুন। সাহায্য পান।' : 'Post tasks. Get help.'}
           </span>
         )}

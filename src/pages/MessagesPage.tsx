@@ -243,8 +243,8 @@ function VoiceMessagePlayer({
         aria-label={playing ? 'Pause voice message' : 'Play voice message'}
         className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
           mine
-            ? 'bg-white/20 hover:bg-white/30 text-white dark:bg-[#1C2C26]/20 dark:hover:bg-[#064E3B]/30 dark:text-[#06281E]'
-            : 'bg-[#D1FAE5] hover:bg-[#E2E8E5] text-[#064E3B] dark:bg-[#1C2C26] dark:hover:bg-[#087F5B] dark:text-[#ECFDF5]'
+            ? 'bg-[#FCFBF4]/20 hover:bg-[#FCFBF4]/30 text-white dark:bg-[#273028]/20 dark:hover:bg-[#2F3E32]/30 dark:text-[#1D261F]'
+            : 'bg-[#E6E2CE] hover:bg-[#D4C4A8] text-[#2F3E32] dark:bg-[#273028] dark:hover:bg-[#5E7361] dark:text-white'
         }`}
       >
         {playing ? (
@@ -257,15 +257,15 @@ function VoiceMessagePlayer({
         <div
           className={`relative h-1.5 rounded-full overflow-hidden ${
             mine
-              ? 'bg-white/30 dark:bg-[#1C2C26]/25'
-              : 'bg-[#E2E8E5] dark:bg-[#087F5B]'
+              ? 'bg-[#FCFBF4]/30 dark:bg-[#273028]/25'
+              : 'bg-[#D4C4A8] dark:bg-[#5E7361]'
           }`}
         >
           <div
             className={`absolute inset-y-0 left-0 rounded-full transition-all ${
               mine
-                ? 'bg-white dark:bg-[#1C2C26]'
-                : 'bg-[#087F5B] dark:bg-[#10B981]'
+                ? 'bg-[#FCFBF4] dark:bg-[#273028]'
+                : 'bg-[#5E7361] dark:bg-[#778D7A]'
             }`}
             style={{ width: `${progress}%` }}
           />
@@ -287,8 +287,8 @@ function VoiceMessagePlayer({
         <div
           className={`flex items-center justify-between text-[10px] tabular-nums ${
             mine
-              ? 'text-white/85 dark:text-[#06281E]/80'
-              : 'text-[#64748B] dark:text-[#A7B9B0]'
+              ? 'text-white/85 dark:text-[#1D261F]/80'
+              : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
           }`}
         >
           <span>{formatDuration(playing ? currentTime : 0)}</span>
@@ -792,11 +792,11 @@ export function MessagesPage() {
     if (isGuest) {
       return (
         <div className="max-w-xl mx-auto px-4 py-14 text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#5E7361] dark:text-[#D4C4A8] flex items-center justify-center">
             <MessageSquare className="w-5 h-5" />
           </div>
-          <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">Messages</h1>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+          <h1 className="text-2xl font-bold text-[#2F3E32] dark:text-white">Messages</h1>
+          <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
             Private chats open automatically when a seeker selects a provider for a request. Sign in
             to read and send messages.
           </p>
@@ -806,8 +806,8 @@ export function MessagesPage() {
     }
     return (
       <div className="max-w-lg mx-auto px-4 py-14 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">Messages</h1>
-        <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+        <h1 className="text-2xl font-bold text-[#2F3E32] dark:text-white">Messages</h1>
+        <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
           Sign in to chat privately with seekers and providers.
         </p>
         <Button onClick={() => void signInGoogle()}>Sign in with Google</Button>
@@ -1246,13 +1246,13 @@ export function MessagesPage() {
       )}
 
       {conversations.length === 0 ? (
-        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-10 text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+        <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-10 text-center space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#5E7361] dark:text-[#D4C4A8] flex items-center justify-center">
             <MessageSquare className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <h1 className="text-xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">No messages yet</h1>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] max-w-sm mx-auto">
+            <h1 className="text-xl font-bold text-[#2F3E32] dark:text-white">No messages yet</h1>
+            <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8] max-w-sm mx-auto">
               When a Solver sends a request on a task, your private chat appears here so you can talk and approve.
             </p>
           </div>
@@ -1268,36 +1268,36 @@ export function MessagesPage() {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100vh-7.5rem)] min-h-[520px] max-h-[760px] shadow-xs">
+        <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100vh-7.5rem)] min-h-[520px] max-h-[760px] shadow-xs">
           {/* LEFT: SIMPLE CHAT LIST */}
           <aside
-            className={`md:col-span-4 border-r border-[#E2E8E5] dark:border-[#344A40] flex flex-col min-h-0 ${
+            className={`md:col-span-4 border-r border-[#D4C4A8] dark:border-[#4A564A] flex flex-col min-h-0 ${
               mobileShowChat ? 'hidden md:flex' : 'flex'
             }`}
           >
-            <div className="p-4 border-b border-[#E2E8E5] dark:border-[#344A40] space-y-3 shrink-0">
+            <div className="p-4 border-b border-[#D4C4A8] dark:border-[#4A564A] space-y-3 shrink-0">
               <div className="flex items-center justify-between">
-                <h1 className="text-lg font-bold text-[#064E3B] dark:text-[#ECFDF5]">Messages</h1>
-                <span className="text-xs text-[#64748B] dark:text-[#A7B9B0] tabular-nums">
+                <h1 className="text-lg font-bold text-[#2F3E32] dark:text-white">Messages</h1>
+                <span className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8] tabular-nums">
                   {conversations.length}
                 </span>
               </div>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#5E6B5F] dark:text-[#C0BDA8] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search chats..."
                   aria-label="Search chats"
-                  className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F8FAF8] dark:bg-[#1C2C26] text-sm text-[#064E3B] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:ring-2 focus:ring-[#087F5B]/25"
+                  className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F4F1DE] dark:bg-[#273028] text-sm text-[#2F3E32] dark:text-white placeholder:text-[#5E6B5F]/75 dark:placeholder:text-[#C0BDA8]/65 focus:outline-none focus:ring-2 focus:ring-[#5E7361]/25"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#064E3B] dark:text-[#A7B9B0] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5E6B5F] hover:text-[#2F3E32] dark:text-[#C0BDA8] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1305,9 +1305,9 @@ export function MessagesPage() {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-[#E2E8E5]/70 dark:divide-[#344A40]/70">
+            <div className="flex-1 overflow-y-auto divide-y divide-[#D4C4A8]/70 dark:divide-[#4A564A]/70">
               {filteredConversations.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                <div className="p-8 text-center text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                   No chats found.
                 </div>
               ) : (
@@ -1350,54 +1350,54 @@ export function MessagesPage() {
                       onClick={() => setSearchParams({ conv: conv.id })}
                       className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#D1FAE5] dark:bg-[#243831]'
+                          ? 'bg-[#E6E2CE] dark:bg-[#323D34]'
                           : hasUnread
-                            ? 'bg-[#F8FAF8] dark:bg-[#193026] hover:bg-[#D1FAE5] dark:hover:bg-[#203D31]'
-                            : 'hover:bg-[#F8FAF8] dark:hover:bg-[#064E3B]'
+                            ? 'bg-[#F4F1DE] dark:bg-[#2B362D] hover:bg-[#E6E2CE] dark:hover:bg-[#344036]'
+                            : 'hover:bg-[#F4F1DE] dark:hover:bg-[#2F3E32]'
                       }`}
                     >
                       <span className="relative w-10 h-10 shrink-0 inline-flex">
-                        <span className="w-10 h-10 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-xs font-bold inline-flex items-center justify-center">
+                        <span className="w-10 h-10 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#2F3E32] dark:text-white text-xs font-bold inline-flex items-center justify-center">
                           {getInitials(otherName)}
                         </span>
                         {rowPresence.label && (
                           <span
                             title={rowPresence.label}
                             aria-label={rowPresence.label}
-                            className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#064E3B] ${
-                              rowPresence.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
+                            className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-[#F4F1DE] dark:ring-[#2F3E32] ${
+                              rowPresence.isActive ? 'bg-[#D4C4A8]' : 'bg-[#D4C4A8]'
                             }`}
                           />
                         )}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className={`text-sm truncate flex items-center gap-1.5 ${hasUnread ? 'font-bold text-[#064E3B] dark:text-[#ECFDF5]' : 'font-semibold text-[#064E3B] dark:text-[#ECFDF5]'}`}>
+                          <span className={`text-sm truncate flex items-center gap-1.5 ${hasUnread ? 'font-bold text-[#2F3E32] dark:text-white' : 'font-semibold text-[#2F3E32] dark:text-white'}`}>
                             <span className="truncate">{otherName}</span>
                             {blocked && <Ban className="w-3 h-3 text-red-500 shrink-0" />}
                           </span>
                           <span className="flex items-center gap-1.5 shrink-0">
-                            <span className={`text-[11px] ${hasUnread ? 'font-semibold text-[#087F5B] dark:text-[#34D399]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
+                            <span className={`text-[11px] ${hasUnread ? 'font-semibold text-[#5E7361] dark:text-[#D4C4A8]' : 'text-[#5E6B5F] dark:text-[#C0BDA8]'}`}>
                               {formatListTime(conv.lastMessageAt)}
                             </span>
                             {hasUnread && (
                               <span
-                                className="w-2.5 h-2.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] shrink-0"
+                                className="w-2.5 h-2.5 rounded-full bg-[#5E7361] dark:bg-[#778D7A] shrink-0"
                                 aria-label="Unread message"
                               />
                             )}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="text-[#087F5B] dark:text-[#34D399] truncate">
+                          <span className="text-[#5E7361] dark:text-[#D4C4A8] truncate">
                             {conv.taskTitle}
                           </span>
                           {rowPresence.shortLabel && (
                             <span
                               className={`shrink-0 ${
                                 rowPresence.isActive
-                                  ? 'font-semibold text-[#34D399]'
-                                  : 'text-[#64748B] dark:text-[#A7B9B0]'
+                                  ? 'font-semibold text-[#D4C4A8]'
+                                  : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
                               }`}
                             >
                               {rowPresence.shortLabel}
@@ -1405,7 +1405,7 @@ export function MessagesPage() {
                           )}
                         </div>
                         {rowTyping ? (
-                          <div className="text-xs font-medium italic text-[#087F5B] dark:text-[#34D399] mt-0.5 flex items-center gap-1.5">
+                          <div className="text-xs font-medium italic text-[#5E7361] dark:text-[#D4C4A8] mt-0.5 flex items-center gap-1.5">
                             <span>Typing</span>
                             <span className="inline-flex items-center gap-0.5">
                               <span className="w-1 h-1 rounded-full bg-current animate-bounce [animation-delay:0ms]" />
@@ -1414,14 +1414,14 @@ export function MessagesPage() {
                             </span>
                           </div>
                         ) : (
-                          <div className={`text-xs truncate mt-0.5 flex items-center gap-1 ${hasUnread ? 'font-semibold text-[#064E3B] dark:text-[#ECFDF5]' : 'text-[#64748B] dark:text-[#A7B9B0]'}`}>
+                          <div className={`text-xs truncate mt-0.5 flex items-center gap-1 ${hasUnread ? 'font-semibold text-[#2F3E32] dark:text-white' : 'text-[#5E6B5F] dark:text-[#C0BDA8]'}`}>
                             {rowLastMine && (
                               rowLastSeen ? (
-                                <CheckCheck className="w-3.5 h-3.5 text-[#087F5B] dark:text-[#34D399] shrink-0" aria-label="Seen" />
+                                <CheckCheck className="w-3.5 h-3.5 text-[#5E7361] dark:text-[#D4C4A8] shrink-0" aria-label="Seen" />
                               ) : rowLastDelivered ? (
-                                <CheckCheck className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7B9B0] shrink-0" aria-label="Delivered" />
+                                <CheckCheck className="w-3.5 h-3.5 text-[#5E6B5F] dark:text-[#C0BDA8] shrink-0" aria-label="Delivered" />
                               ) : (
-                                <Check className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7B9B0] shrink-0" aria-label="Sent" />
+                                <Check className="w-3.5 h-3.5 text-[#5E6B5F] dark:text-[#C0BDA8] shrink-0" aria-label="Sent" />
                               )
                             )}
                             <span className="truncate">{conv.lastMessage || 'No messages yet'}</span>
@@ -1437,57 +1437,57 @@ export function MessagesPage() {
 
           {/* RIGHT: CLEAR TWO-SIDED CONVERSATION */}
           <section
-            className={`md:col-span-8 flex flex-col min-h-0 bg-[#F8FAF8] dark:bg-[#0F1A16] ${
+            className={`md:col-span-8 flex flex-col min-h-0 bg-[#F4F1DE] dark:bg-[#1E251F] ${
               mobileShowChat ? 'flex' : 'hidden md:flex'
             }`}
           >
             {activeConv ? (
               <>
                 {/* Simple Header */}
-                <header className="px-4 py-3 bg-white dark:bg-[#1C2C26] border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between gap-3 shrink-0">
+                <header className="px-4 py-3 bg-[#FCFBF4] dark:bg-[#273028] border-b border-[#D4C4A8] dark:border-[#4A564A] flex items-center justify-between gap-3 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
                     <button
                       type="button"
                       onClick={() => setSearchParams({})}
                       aria-label="Back to chats"
-                      className="md:hidden p-1.5 -ml-1.5 rounded-lg text-[#064E3B] dark:text-[#ECFDF5] hover:bg-[#F8FAF8] dark:hover:bg-[#243831] cursor-pointer"
+                      className="md:hidden p-1.5 -ml-1.5 rounded-lg text-[#2F3E32] dark:text-white hover:bg-[#F4F1DE] dark:hover:bg-[#323D34] cursor-pointer"
                     >
                       <ArrowLeft className="w-5 h-5" />
                     </button>
                     <span className="relative w-9 h-9 shrink-0 inline-flex">
-                      <span className="w-9 h-9 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-xs font-bold inline-flex items-center justify-center">
+                      <span className="w-9 h-9 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#2F3E32] dark:text-white text-xs font-bold inline-flex items-center justify-center">
                         {getInitials(activeOtherName)}
                       </span>
                       {activeOtherPresence?.label && (
                         <span
                           title={activeOtherPresence.label}
                           aria-label={activeOtherPresence.label}
-                          className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#064E3B] ${
-                            activeOtherPresence.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
+                          className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-[#F4F1DE] dark:ring-[#2F3E32] ${
+                            activeOtherPresence.isActive ? 'bg-[#D4C4A8]' : 'bg-[#D4C4A8]'
                           }`}
                         />
                       )}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 min-w-0">
-                        <h2 className="text-sm font-bold text-[#064E3B] dark:text-[#ECFDF5] truncate">
+                        <h2 className="text-sm font-bold text-[#2F3E32] dark:text-white truncate">
                           {activeOtherName}
                         </h2>
                         {activeOtherTyping ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium italic text-[#087F5B] dark:text-[#34D399] shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium italic text-[#5E7361] dark:text-[#D4C4A8] shrink-0">
                             Typing…
                           </span>
                         ) : activeOtherPresence?.label ? (
                           <span
                             className={`inline-flex items-center gap-1 text-[11px] font-medium shrink-0 ${
                               activeOtherPresence.isActive
-                                ? 'text-[#087F5B] dark:text-[#34D399]'
-                                : 'text-[#64748B] dark:text-[#A7B9B0]'
+                                ? 'text-[#5E7361] dark:text-[#D4C4A8]'
+                                : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
                             }`}
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
-                                activeOtherPresence.isActive ? 'bg-[#34D399]' : 'bg-[#34D399]'
+                                activeOtherPresence.isActive ? 'bg-[#D4C4A8]' : 'bg-[#D4C4A8]'
                               }`}
                             />
                             {activeOtherPresence.label}
@@ -1496,7 +1496,7 @@ export function MessagesPage() {
                       </div>
                       <Link
                         to={`/tasks/${activeConv.taskId}`}
-                        className="inline-flex items-center gap-1 text-xs text-[#087F5B] dark:text-[#34D399] hover:underline max-w-full"
+                        className="inline-flex items-center gap-1 text-xs text-[#5E7361] dark:text-[#D4C4A8] hover:underline max-w-full"
                       >
                         <span className="truncate">{activeConv.taskTitle}</span>
                         <ArrowUpRight className="w-3 h-3 shrink-0" />
@@ -1519,7 +1519,7 @@ export function MessagesPage() {
                         variant={activeOtherBlocked ? 'secondary' : 'ghost'}
                         size="sm"
                         onClick={() => void handleToggleBlock()}
-                        className={activeOtherBlocked ? '' : 'text-[#087F5B] hover:text-red-600'}
+                        className={activeOtherBlocked ? '' : 'text-[#5E7361] hover:text-red-600'}
                       >
                         <Ban className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">
@@ -1540,9 +1540,9 @@ export function MessagesPage() {
 
                   if (isThisSolverPicked) {
                     return (
-                      <div className="px-4 py-2.5 bg-[#D1FAE5]/45 dark:bg-[#064E3B]/45 border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between gap-3 shrink-0">
-                        <div className="flex items-center gap-2 text-xs text-[#064E3B] dark:text-[#ECFDF5] min-w-0">
-                          <ShieldCheck className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+                      <div className="px-4 py-2.5 bg-[#E6E2CE]/45 dark:bg-[#2F3E32]/45 border-b border-[#D4C4A8] dark:border-[#4A564A] flex items-center justify-between gap-3 shrink-0">
+                        <div className="flex items-center gap-2 text-xs text-[#2F3E32] dark:text-white min-w-0">
+                          <ShieldCheck className="w-4 h-4 text-[#5E7361] dark:text-[#D4C4A8] shrink-0" />
                           <span className="truncate">
                             <strong>{isTaskSeeker ? 'Solver approved' : 'Approved — you were picked'}</strong>
                             {' · '}
@@ -1570,11 +1570,11 @@ export function MessagesPage() {
 
                   if (isOpenForSelection && isTaskSeeker) {
                     return (
-                      <div className="px-4 py-2.5 bg-white dark:bg-[#1C2C26] border-b border-[#E2E8E5] dark:border-[#344A40] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-                        <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0] min-w-0">
-                          <Clock className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+                      <div className="px-4 py-2.5 bg-[#FCFBF4] dark:bg-[#273028] border-b border-[#D4C4A8] dark:border-[#4A564A] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                        <div className="flex items-center gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8] min-w-0">
+                          <Clock className="w-4 h-4 text-[#5E7361] dark:text-[#D4C4A8] shrink-0" />
                           <span>
-                            <strong className="text-[#064E3B] dark:text-[#ECFDF5]">Pending request</strong> — not approved yet.
+                            <strong className="text-[#2F3E32] dark:text-white">Pending request</strong> — not approved yet.
                           </span>
                         </div>
                         <Button
@@ -1595,10 +1595,10 @@ export function MessagesPage() {
 
                   if (isOpenForSelection && !isTaskSeeker) {
                     return (
-                      <div className="px-4 py-2.5 bg-[#F8FAF8] dark:bg-[#16241F] border-b border-[#E2E8E5] dark:border-[#344A40] flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0] shrink-0">
-                        <Clock className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+                      <div className="px-4 py-2.5 bg-[#F4F1DE] dark:bg-[#16241F] border-b border-[#D4C4A8] dark:border-[#4A564A] flex items-center gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8] shrink-0">
+                        <Clock className="w-4 h-4 text-[#5E7361] dark:text-[#D4C4A8] shrink-0" />
                         <span>
-                          <strong className="text-[#064E3B] dark:text-[#ECFDF5]">Pending approval</strong> — your request is sent, not approved until the seeker picks you.
+                          <strong className="text-[#2F3E32] dark:text-white">Pending approval</strong> — your request is sent, not approved until the seeker picks you.
                         </span>
                       </div>
                     );
@@ -1617,8 +1617,8 @@ export function MessagesPage() {
                 >
                   {messages.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center gap-3 py-8">
-                      <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
-                        Say hello to <strong className="text-[#064E3B] dark:text-[#ECFDF5]">{activeOtherName}</strong> to start discussing this task.
+                      <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
+                        Say hello to <strong className="text-[#2F3E32] dark:text-white">{activeOtherName}</strong> to start discussing this task.
                       </p>
                       <div className="flex flex-wrap justify-center gap-2">
                         {['Hi! Are you available?', 'Let’s discuss the details.', 'When can we start?'].map(
@@ -1630,7 +1630,7 @@ export function MessagesPage() {
                                 handleDraftChange(q);
                                 inputRef.current?.focus();
                               }}
-                              className="px-3 py-1.5 rounded-lg border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] text-xs font-medium text-[#064E3B] dark:text-[#ECFDF5] hover:border-[#087F5B] cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] text-xs font-medium text-[#2F3E32] dark:text-white hover:border-[#5E7361] cursor-pointer"
                             >
                               {q}
                             </button>
@@ -1708,7 +1708,7 @@ export function MessagesPage() {
                         <div key={msg.id} className={groupedWithPrev ? 'mt-0.5' : 'mt-2.5'}>
                           {showDay && (
                             <div className="text-center my-3">
-                              <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A7B9B0]">
+                              <span className="text-[11px] font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">
                                 {formatDayLabel(msg.createdAt)}
                               </span>
                             </div>
@@ -1722,11 +1722,11 @@ export function MessagesPage() {
                             {/* Reply quote */}
                             {msg.replyTo && (
                               <div
-                                className={`mb-1 max-w-[76%] px-3 py-1.5 rounded-xl bg-[#D1FAE5] dark:bg-[#192822] border border-[#E2E8E5] dark:border-[#344A40] text-[11px] text-[#64748B] dark:text-[#A7B9B0] ${
+                                className={`mb-1 max-w-[76%] px-3 py-1.5 rounded-xl bg-[#E6E2CE] dark:bg-[#192822] border border-[#D4C4A8] dark:border-[#4A564A] text-[11px] text-[#5E6B5F] dark:text-[#C0BDA8] ${
                                   mine ? 'mr-0' : 'ml-8'
                                 }`}
                               >
-                                <div className="font-semibold text-[#064E3B]/80 dark:text-[#A7B9B0]">
+                                <div className="font-semibold text-[#2F3E32]/80 dark:text-[#C0BDA8]">
                                   Replied to {msg.replyTo.senderName}
                                 </div>
                                 <div className="truncate">{msg.replyTo.text}</div>
@@ -1742,7 +1742,7 @@ export function MessagesPage() {
                               {!mine && (
                                 <span className="w-6 h-6 shrink-0 inline-flex items-center justify-center">
                                   {!groupedWithNext && (
-                                    <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center">
+                                    <span className="w-6 h-6 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#2F3E32] dark:text-white text-[9px] font-bold inline-flex items-center justify-center">
                                       {getInitials(activeOtherName)}
                                     </span>
                                   )}
@@ -1762,8 +1762,8 @@ export function MessagesPage() {
                                   <div
                                     className={`px-3.5 py-2.5 flex items-center gap-3 border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
-                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#5E7361] text-white border-[#5E7361] dark:bg-[#778D7A] dark:text-[#1D261F] dark:border-[#D4C4A8]'
+                                        : 'bg-[#FCFBF4] text-[#2F3E32] border-[#D4C4A8] dark:bg-[#273028] dark:text-white dark:border-[#4A564A]'
                                     }`}
                                   >
                                     <Phone className="w-4 h-4 shrink-0" />
@@ -1794,8 +1794,8 @@ export function MessagesPage() {
                                   <div
                                     className={`overflow-hidden border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
-                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#5E7361] text-white border-[#5E7361] dark:bg-[#778D7A] dark:text-[#1D261F] dark:border-[#D4C4A8]'
+                                        : 'bg-[#FCFBF4] text-[#2F3E32] border-[#D4C4A8] dark:bg-[#273028] dark:text-white dark:border-[#4A564A]'
                                     }`}
                                   >
                                     <button
@@ -1823,16 +1823,16 @@ export function MessagesPage() {
                                   <div
                                     className={`px-3.5 py-2.5 space-y-2 border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
-                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#5E7361] text-white border-[#5E7361] dark:bg-[#778D7A] dark:text-[#1D261F] dark:border-[#D4C4A8]'
+                                        : 'bg-[#FCFBF4] text-[#2F3E32] border-[#D4C4A8] dark:bg-[#273028] dark:text-white dark:border-[#4A564A]'
                                     }`}
                                   >
                                     <div className="flex items-center gap-2.5">
                                       <span
                                         className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                                           mine
-                                            ? 'bg-white/20 dark:bg-[#1C2C26]/15'
-                                            : 'bg-[#D1FAE5] text-[#064E3B] dark:bg-[#1C2C26] dark:text-[#34D399]'
+                                            ? 'bg-[#FCFBF4]/20 dark:bg-[#273028]/15'
+                                            : 'bg-[#E6E2CE] text-[#2F3E32] dark:bg-[#273028] dark:text-[#D4C4A8]'
                                         }`}
                                       >
                                         <FileText className="w-4 h-4" />
@@ -1844,8 +1844,8 @@ export function MessagesPage() {
                                         <div
                                           className={`text-[11px] ${
                                             mine
-                                              ? 'text-white/80 dark:text-[#06281E]/75'
-                                              : 'text-[#64748B] dark:text-[#A7B9B0]'
+                                              ? 'text-white/80 dark:text-[#1D261F]/75'
+                                              : 'text-[#5E6B5F] dark:text-[#C0BDA8]'
                                           }`}
                                         >
                                           {msg.attachment.sizeLabel}
@@ -1861,8 +1861,8 @@ export function MessagesPage() {
                                         aria-label={`Download ${msg.attachment.name}`}
                                         className={`inline-flex items-center gap-1 p-1.5 rounded-lg transition-colors shrink-0 cursor-pointer disabled:opacity-60 ${
                                           mine
-                                            ? 'hover:bg-white/20 dark:hover:bg-[#064E3B]/15'
-                                            : 'hover:bg-[#F8FAF8] dark:hover:bg-[#243831]'
+                                            ? 'hover:bg-[#FCFBF4]/20 dark:hover:bg-[#2F3E32]/15'
+                                            : 'hover:bg-[#F4F1DE] dark:hover:bg-[#323D34]'
                                         }`}
                                       >
                                         {downloadingFileId && downloadingFileId === msg.attachment.fileId ? (
@@ -1887,8 +1887,8 @@ export function MessagesPage() {
                                   <div
                                     className={`px-3 py-2.5 border ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white border-[#087F5B] dark:bg-[#10B981] dark:text-[#06281E] dark:border-[#34D399]'
-                                        : 'bg-white text-[#064E3B] border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#5E7361] text-white border-[#5E7361] dark:bg-[#778D7A] dark:text-[#1D261F] dark:border-[#D4C4A8]'
+                                        : 'bg-[#FCFBF4] text-[#2F3E32] border-[#D4C4A8] dark:bg-[#273028] dark:text-white dark:border-[#4A564A]'
                                     }`}
                                   >
                                     <VoiceMessagePlayer voiceNote={msg.voiceNote} mine={mine} />
@@ -1901,8 +1901,8 @@ export function MessagesPage() {
                                   <div
                                     className={`px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words ${bubbleRadius} ${
                                       mine
-                                        ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                                        : 'bg-white text-[#064E3B] border border-[#E2E8E5] dark:bg-[#1C2C26] dark:text-[#ECFDF5] dark:border-[#344A40]'
+                                        ? 'bg-[#5E7361] text-white dark:bg-[#778D7A] dark:text-[#1D261F]'
+                                        : 'bg-[#FCFBF4] text-[#2F3E32] border border-[#D4C4A8] dark:bg-[#273028] dark:text-white dark:border-[#4A564A]'
                                     }`}
                                   >
                                     {msg.text}
@@ -1920,7 +1920,7 @@ export function MessagesPage() {
                                     title="Click to remove your reaction"
                                     className={`absolute -bottom-3 ${
                                       mine ? 'left-2' : 'right-2'
-                                    } inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] shadow-xs text-[11px] leading-none`}
+                                    } inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] shadow-xs text-[11px] leading-none`}
                                   >
                                     {Array.from(new Set(reactionEntries.map(([, e]) => e))).map(
                                       (em) => (
@@ -1928,7 +1928,7 @@ export function MessagesPage() {
                                       ),
                                     )}
                                     {reactionEntries.length > 1 && (
-                                      <span className="text-[10px] font-semibold text-[#64748B] dark:text-[#A7B9B0] pl-0.5">
+                                      <span className="text-[10px] font-semibold text-[#5E6B5F] dark:text-[#C0BDA8] pl-0.5">
                                         {reactionEntries.length}
                                       </span>
                                     )}
@@ -1941,7 +1941,7 @@ export function MessagesPage() {
                                     onClick={(e) => e.stopPropagation()}
                                     className={`absolute -top-10 z-20 ${
                                       mine ? 'right-0' : 'left-0'
-                                    } inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] shadow-lg`}
+                                    } inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] shadow-lg`}
                                   >
                                     {QUICK_REACTIONS.map((emoji) => {
                                       const picked = msg.reactions?.[firebaseUser.uid] === emoji;
@@ -1951,7 +1951,7 @@ export function MessagesPage() {
                                           type="button"
                                           onClick={() => handleReact(msg, emoji)}
                                           className={`w-7 h-7 rounded-full flex items-center justify-center text-base hover:scale-125 transition-transform cursor-pointer ${
-                                            picked ? 'bg-[#D1FAE5] dark:bg-[#1C2C26]' : ''
+                                            picked ? 'bg-[#E6E2CE] dark:bg-[#273028]' : ''
                                           }`}
                                           aria-label={`React with ${emoji}`}
                                         >
@@ -1978,7 +1978,7 @@ export function MessagesPage() {
                                     setReactionPickerMsgId((id) => (id === msg.id ? '' : msg.id));
                                   }}
                                   aria-label="React to message"
-                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#087F5B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#5E7361] hover:text-[#5E7361] hover:bg-[#D4C4A8]/60 dark:text-[#C0BDA8] dark:hover:bg-[#323D34] cursor-pointer"
                                 >
                                   <SmilePlus className="w-3.5 h-3.5" />
                                 </button>
@@ -1989,7 +1989,7 @@ export function MessagesPage() {
                                     handleStartReply(msg);
                                   }}
                                   aria-label="Reply to message"
-                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#087F5B] hover:text-[#087F5B] hover:bg-[#E2E8E5]/60 dark:text-[#A7B9B0] dark:hover:bg-[#243831] cursor-pointer"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-[#5E7361] hover:text-[#5E7361] hover:bg-[#D4C4A8]/60 dark:text-[#C0BDA8] dark:hover:bg-[#323D34] cursor-pointer"
                                 >
                                   <Reply className="w-3.5 h-3.5" />
                                 </button>
@@ -1998,18 +1998,18 @@ export function MessagesPage() {
 
                             {/* Status & timestamp line */}
                             {showStatusLine && (
-                              <span className="inline-flex items-center gap-1 text-[10px] text-[#64748B] dark:text-[#A7B9B0] mt-1 px-1">
+                              <span className="inline-flex items-center gap-1 text-[10px] text-[#5E6B5F] dark:text-[#C0BDA8] mt-1 px-1">
                                 <span>{formatTime(msg.createdAt) || 'Sending'}</span>
                                 {!curDate ? (
                                   <Clock className="w-3 h-3" />
                                 ) : isSeen ? (
-                                  <span className="inline-flex items-center gap-1 font-semibold text-[#087F5B] dark:text-[#34D399]">
+                                  <span className="inline-flex items-center gap-1 font-semibold text-[#5E7361] dark:text-[#D4C4A8]">
                                     <CheckCheck className="w-3.5 h-3.5" />
                                     <span>Seen</span>
                                     {msg.id === lastSeenMyMessageId && (
                                       <span
                                         title={`Seen by ${activeOtherName}`}
-                                        className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center"
+                                        className="w-3.5 h-3.5 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#2F3E32] dark:text-white text-[7px] font-bold inline-flex items-center justify-center"
                                       >
                                         {getInitials(activeOtherName).slice(0, 1)}
                                       </span>
@@ -2031,16 +2031,16 @@ export function MessagesPage() {
                             {showSeenMiniAvatar && (
                               <span
                                 title={`Seen by ${activeOtherName}`}
-                                className="mt-1 mr-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#087F5B] dark:text-[#34D399]"
+                                className="mt-1 mr-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#5E7361] dark:text-[#D4C4A8]"
                               >
                                 <span>Seen</span>
-                                <span className="w-3.5 h-3.5 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[7px] font-bold inline-flex items-center justify-center">
+                                <span className="w-3.5 h-3.5 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#2F3E32] dark:text-white text-[7px] font-bold inline-flex items-center justify-center">
                                   {getInitials(activeOtherName).slice(0, 1)}
                                 </span>
                               </span>
                             )}
                             {showIncomingTime && (
-                              <span className="text-[10px] text-[#64748B] dark:text-[#A7B9B0] mt-1 ml-8 px-1">
+                              <span className="text-[10px] text-[#5E6B5F] dark:text-[#C0BDA8] mt-1 ml-8 px-1">
                                 {formatTime(msg.createdAt)}
                               </span>
                             )}
@@ -2053,16 +2053,16 @@ export function MessagesPage() {
                   {/* Live typing indicator bubble */}
                   {activeOtherTyping && (
                     <div className="mt-2.5 flex items-end gap-1.5">
-                      <span className="w-6 h-6 rounded-full bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#ECFDF5] text-[9px] font-bold inline-flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-[#E6E2CE] dark:bg-[#273028] text-[#2F3E32] dark:text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0">
                         {getInitials(activeOtherName)}
                       </span>
                       <div
-                        className="px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] inline-flex items-center gap-1"
+                        className="px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] inline-flex items-center gap-1"
                         aria-label={`${activeOtherName} is typing`}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] animate-bounce [animation-delay:0ms]" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] animate-bounce [animation-delay:150ms]" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#087F5B] dark:bg-[#10B981] animate-bounce [animation-delay:300ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#5E7361] dark:bg-[#778D7A] animate-bounce [animation-delay:0ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#5E7361] dark:bg-[#778D7A] animate-bounce [animation-delay:150ms]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#5E7361] dark:bg-[#778D7A] animate-bounce [animation-delay:300ms]" />
                       </div>
                     </div>
                   )}
@@ -2071,14 +2071,14 @@ export function MessagesPage() {
 
                 {/* Input Bar */}
                 {activeOtherBlocked ? (
-                  <div className="p-3.5 bg-red-50 dark:bg-[#2E1A1A] border-t border-[#E2E8E5] dark:border-[#344A40] flex items-center justify-between gap-3 text-xs text-red-700 dark:text-red-300 shrink-0">
+                  <div className="p-3.5 bg-red-50 dark:bg-[#2E1A1A] border-t border-[#D4C4A8] dark:border-[#4A564A] flex items-center justify-between gap-3 text-xs text-red-700 dark:text-red-300 shrink-0">
                     <span>You blocked {activeOtherName}.</span>
                     <Button variant="secondary" size="sm" onClick={() => void handleToggleBlock()}>
                       Unblock
                     </Button>
                   </div>
                 ) : (
-                  <div className="bg-white dark:bg-[#1C2C26] border-t border-[#E2E8E5] dark:border-[#344A40] shrink-0">
+                  <div className="bg-[#FCFBF4] dark:bg-[#273028] border-t border-[#D4C4A8] dark:border-[#4A564A] shrink-0">
                     {safetyError && (
                       <div
                         role="alert"
@@ -2100,46 +2100,46 @@ export function MessagesPage() {
                     )}
 
                     {checkingImage && (
-                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] flex items-center gap-2 text-xs font-medium text-[#087F5B] dark:text-[#34D399]">
+                      <div className="px-4 py-2 border-b border-[#D4C4A8]/70 dark:border-[#4A564A]/70 bg-[#F4F1DE] dark:bg-[#273028] flex items-center gap-2 text-xs font-medium text-[#5E7361] dark:text-[#D4C4A8]">
                         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                         <span>Checking image safety…</span>
                       </div>
                     )}
 
                     {pendingAttachment && !checkingImage && (
-                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] space-y-2">
+                      <div className="px-4 py-2 border-b border-[#D4C4A8]/70 dark:border-[#4A564A]/70 bg-[#F4F1DE] dark:bg-[#273028] space-y-2">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5 min-w-0">
                             {pendingAttachment.type === 'image' ? (
                               <img
                                 src={pendingAttachment.url}
                                 alt={pendingAttachment.name}
-                                className="w-10 h-10 rounded-lg object-cover border border-[#E2E8E5] dark:border-[#344A40] shrink-0"
+                                className="w-10 h-10 rounded-lg object-cover border border-[#D4C4A8] dark:border-[#4A564A] shrink-0"
                               />
                             ) : (
-                              <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#064E3B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                              <span className="w-10 h-10 rounded-lg bg-[#E6E2CE] dark:bg-[#273028] text-[#2F3E32] dark:text-[#D4C4A8] flex items-center justify-center shrink-0">
                                 <FileText className="w-4 h-4" />
                               </span>
                             )}
                             <div className="min-w-0 text-xs">
-                              <div className="font-semibold text-[#064E3B] dark:text-[#ECFDF5] truncate max-w-[200px] sm:max-w-[320px]">
+                              <div className="font-semibold text-[#2F3E32] dark:text-white truncate max-w-[200px] sm:max-w-[320px]">
                                 {pendingAttachment.name}
                               </div>
-                              <div className="flex flex-wrap items-center gap-2 text-[#64748B] dark:text-[#A7B9B0]">
+                              <div className="flex flex-wrap items-center gap-2 text-[#5E6B5F] dark:text-[#C0BDA8]">
                                 <span>{pendingAttachment.sizeLabel}</span>
                                 {pendingFile && (
-                                  <span className="font-medium text-[#087F5B] dark:text-[#34D399]">
+                                  <span className="font-medium text-[#5E7361] dark:text-[#D4C4A8]">
                                     Full quality (up to 10 MB)
                                   </span>
                                 )}
                                 {pendingAttachment.type === 'image' && pendingImageScanned && (
-                                  <span className="inline-flex items-center gap-1 font-medium text-[#087F5B] dark:text-[#34D399]">
+                                  <span className="inline-flex items-center gap-1 font-medium text-[#5E7361] dark:text-[#D4C4A8]">
                                     <ShieldCheck className="w-3 h-3" />
                                     Verified safe
                                   </span>
                                 )}
                                 {pendingAttachment.type === 'image' && !pendingImageScanned && (
-                                  <span className="font-medium text-[#087F5B] dark:text-[#34D399]">
+                                  <span className="font-medium text-[#5E7361] dark:text-[#D4C4A8]">
                                     Ready to send
                                   </span>
                                 )}
@@ -2155,20 +2155,20 @@ export function MessagesPage() {
                               setUploadProgress(null);
                             }}
                             aria-label="Remove attachment"
-                            className="p-1 rounded-full text-[#087F5B] hover:text-[#064E3B] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0 disabled:opacity-50"
+                            className="p-1 rounded-full text-[#5E7361] hover:text-[#2F3E32] hover:bg-[#D4C4A8]/60 dark:hover:bg-[#323D34] cursor-pointer shrink-0 disabled:opacity-50"
                           >
                             <X className="w-4 h-4" />
                           </button>
                         </div>
                         {uploadProgress !== null && (
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between text-[11px] font-medium text-[#087F5B] dark:text-[#34D399]">
+                            <div className="flex items-center justify-between text-[11px] font-medium text-[#5E7361] dark:text-[#D4C4A8]">
                               <span>Uploading file…</span>
                               <span className="tabular-nums">{uploadProgress}%</span>
                             </div>
-                            <div className="h-1.5 w-full rounded-full bg-[#D1FAE5] dark:bg-[#243831] overflow-hidden">
+                            <div className="h-1.5 w-full rounded-full bg-[#E6E2CE] dark:bg-[#323D34] overflow-hidden">
                               <div
-                                className="h-full bg-[#087F5B] dark:bg-[#34D399] transition-all duration-150"
+                                className="h-full bg-[#5E7361] dark:bg-[#D4C4A8] transition-all duration-150"
                                 style={{ width: `${uploadProgress}%` }}
                               />
                             </div>
@@ -2178,12 +2178,12 @@ export function MessagesPage() {
                     )}
 
                     {replyingTo && (
-                      <div className="px-4 py-2 border-b border-[#E2E8E5]/70 dark:border-[#344A40]/70 bg-[#F8FAF8] dark:bg-[#1C2C26] flex items-center justify-between gap-3">
+                      <div className="px-4 py-2 border-b border-[#D4C4A8]/70 dark:border-[#4A564A]/70 bg-[#F4F1DE] dark:bg-[#273028] flex items-center justify-between gap-3">
                         <div className="min-w-0 text-xs">
-                          <div className="font-semibold text-[#064E3B] dark:text-[#34D399]">
+                          <div className="font-semibold text-[#2F3E32] dark:text-[#D4C4A8]">
                             Replying to {replyingTo.senderName}
                           </div>
-                          <div className="text-[#64748B] dark:text-[#A7B9B0] truncate">
+                          <div className="text-[#5E6B5F] dark:text-[#C0BDA8] truncate">
                             {replyingTo.text}
                           </div>
                         </div>
@@ -2191,7 +2191,7 @@ export function MessagesPage() {
                           type="button"
                           onClick={() => setReplyingTo(null)}
                           aria-label="Cancel reply"
-                          className="p-1 rounded-full text-[#087F5B] hover:text-[#064E3B] hover:bg-[#E2E8E5]/60 dark:hover:bg-[#243831] cursor-pointer shrink-0"
+                          className="p-1 rounded-full text-[#5E7361] hover:text-[#2F3E32] hover:bg-[#D4C4A8]/60 dark:hover:bg-[#323D34] cursor-pointer shrink-0"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -2213,7 +2213,7 @@ export function MessagesPage() {
                           type="button"
                           onClick={cancelRecording}
                           aria-label="Cancel recording"
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] hover:text-red-600 hover:bg-red-50 dark:text-[#A7B9B0] dark:hover:bg-red-950/40 transition-colors cursor-pointer shrink-0"
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#5E7361] hover:text-red-600 hover:bg-red-50 dark:text-[#C0BDA8] dark:hover:bg-red-950/40 transition-colors cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -2245,7 +2245,7 @@ export function MessagesPage() {
                           disabled={sending || sendingVoice || checkingImage}
                           aria-label="Attach image, PDF, or document (max 10 MB)"
                           title="Attach image, PDF, or document (max 10 MB)"
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] hover:text-[#087F5B] hover:bg-[#D1FAE5]/60 dark:text-[#A7B9B0] dark:hover:text-[#34D399] dark:hover:bg-[#243831] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-[#5E7361] hover:text-[#5E7361] hover:bg-[#E6E2CE]/60 dark:text-[#C0BDA8] dark:hover:text-[#D4C4A8] dark:hover:bg-[#323D34] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                         >
                           <Paperclip className="w-5 h-5" />
                         </button>
@@ -2257,7 +2257,7 @@ export function MessagesPage() {
                           onBlur={stopTypingNow}
                           placeholder={pendingAttachment ? 'Add a caption…' : 'Aa'}
                           maxLength={2000}
-                          className="flex-1 min-w-0 h-10 px-4 rounded-full border border-[#E2E8E5] dark:border-[#344A40] bg-[#F8FAF8] dark:bg-[#1C2C26] text-sm text-[#064E3B] dark:text-[#ECFDF5] placeholder:text-[#64748B]/75 dark:placeholder:text-[#A7B9B0]/65 focus:outline-none focus:border-[#087F5B] dark:focus:border-[#34D399]"
+                          className="flex-1 min-w-0 h-10 px-4 rounded-full border border-[#D4C4A8] dark:border-[#4A564A] bg-[#F4F1DE] dark:bg-[#273028] text-sm text-[#2F3E32] dark:text-white placeholder:text-[#5E6B5F]/75 dark:placeholder:text-[#C0BDA8]/65 focus:outline-none focus:border-[#5E7361] dark:focus:border-[#D4C4A8]"
                         />
                         {draft.trim() || pendingAttachment ? (
                           <Button
@@ -2276,7 +2276,7 @@ export function MessagesPage() {
                               disabled={sending || sendingVoice || checkingImage}
                               aria-label="Record voice message"
                               title="Record voice message"
-                              className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] dark:text-[#34D399] hover:bg-[#D1FAE5]/60 dark:hover:bg-[#243831] transition-colors cursor-pointer disabled:opacity-50"
+                              className="w-10 h-10 rounded-full flex items-center justify-center text-[#5E7361] dark:text-[#D4C4A8] hover:bg-[#E6E2CE]/60 dark:hover:bg-[#323D34] transition-colors cursor-pointer disabled:opacity-50"
                             >
                               {sendingVoice ? (
                                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -2289,7 +2289,7 @@ export function MessagesPage() {
                               onClick={() => void sendTextMessage('👍')}
                               disabled={sending || sendingVoice || checkingImage}
                               aria-label="Send thumbs up"
-                              className="w-10 h-10 rounded-full flex items-center justify-center text-[#087F5B] dark:text-[#34D399] hover:bg-[#D1FAE5]/60 dark:hover:bg-[#243831] transition-colors cursor-pointer disabled:opacity-50"
+                              className="w-10 h-10 rounded-full flex items-center justify-center text-[#5E7361] dark:text-[#D4C4A8] hover:bg-[#E6E2CE]/60 dark:hover:bg-[#323D34] transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <ThumbsUp className="w-5 h-5" />
                             </button>
@@ -2301,7 +2301,7 @@ export function MessagesPage() {
                 )}
               </>
             ) : (
-              <div className="flex-1 flex items-center justify-center text-sm text-[#64748B] dark:text-[#A7B9B0]">
+              <div className="flex-1 flex items-center justify-center text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
                 Select a chat to view messages.
               </div>
             )}
@@ -2328,7 +2328,7 @@ export function MessagesPage() {
                   void handleDownloadAttachment(lightboxImage);
                 }}
                 aria-label={`Download ${lightboxImage.name}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FCFBF4]/15 hover:bg-[#FCFBF4]/25 text-xs font-medium cursor-pointer disabled:opacity-60"
               >
                 {downloadingFileId && downloadingFileId === lightboxImage.fileId ? (
                   <>
@@ -2346,7 +2346,7 @@ export function MessagesPage() {
                 type="button"
                 onClick={() => setLightboxImage(null)}
                 aria-label="Close image preview"
-                className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#FCFBF4]/15 hover:bg-[#FCFBF4]/25 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

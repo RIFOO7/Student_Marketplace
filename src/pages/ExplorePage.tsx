@@ -201,10 +201,10 @@ export function ExplorePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">
+          <h1 className="text-3xl font-bold text-[#2F3E32] dark:text-white">
             {isGuestView ? 'Demo Tasks Preview' : t.exploreTasks}
           </h1>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0] mt-1">
+          <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8] mt-1">
             {isGuestView
               ? 'These are sample tasks only. Sign in to view real posted tasks and apply.'
               : isSolverMode
@@ -228,9 +228,9 @@ export function ExplorePage() {
       </div>
 
       {isGuestView && (
-        <div className="rounded-xl border border-[#087F5B]/30 dark:border-[#34D399]/30 bg-[#D1FAE5]/35 dark:bg-[#1C2C26]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-          <div className="flex items-start sm:items-center gap-2.5 text-[#064E3B] dark:text-[#ECFDF5]">
-            <Eye className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0 text-[#087F5B] dark:text-[#34D399]" />
+        <div className="rounded-xl border border-[#5E7361]/30 dark:border-[#D4C4A8]/30 bg-[#E6E2CE]/35 dark:bg-[#273028]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+          <div className="flex items-start sm:items-center gap-2.5 text-[#2F3E32] dark:text-white">
+            <Eye className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0 text-[#5E7361] dark:text-[#D4C4A8]" />
             <span>
               {language === 'bn'
                 ? 'এগুলো শুধুই ডেমো কাজ। আসল কাজ দেখতে, আবেদন করতে বা পোস্ট করতে সাইন-ইন করুন।'
@@ -253,10 +253,10 @@ export function ExplorePage() {
         <button
           type="button"
           onClick={() => handleCategoryClick('all')}
-          className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+          className={`px-3.5 py-1.5 text-sm font-medium rounded-xl transition-all cursor-pointer ${
             categoryFilter === 'all'
-              ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-              : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
+              ? 'bg-gradient-to-r from-[#677D6A] to-[#526655] text-[#F4F1DE] shadow-[0_4px_14px_rgba(47,62,50,0.18)] dark:from-[#D4C4A8] dark:to-[#E8DFC8] dark:text-[#1D261F]'
+              : 'bg-[#FCFBF4] dark:bg-[#273028] text-[#5E6B5F] dark:text-[#C0BDA8] border border-[#D4C4A8]/85 dark:border-[#4A564A] hover:text-[#2F3E32] hover:border-[#778D7A] dark:hover:text-white'
           }`}
         >
           All Categories
@@ -266,10 +266,10 @@ export function ExplorePage() {
             key={cat.id}
             type="button"
             onClick={() => handleCategoryClick(cat.id)}
-            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+            className={`px-3.5 py-1.5 text-sm font-medium rounded-xl transition-all cursor-pointer ${
               categoryFilter === cat.id
-                ? 'bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E]'
-                : 'bg-white dark:bg-[#1C2C26] text-[#64748B] dark:text-[#A7B9B0] border border-[#E2E8E5] dark:border-[#344A40] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
+                ? 'bg-gradient-to-r from-[#677D6A] to-[#526655] text-[#F4F1DE] shadow-[0_4px_14px_rgba(47,62,50,0.18)] dark:from-[#D4C4A8] dark:to-[#E8DFC8] dark:text-[#1D261F]'
+                : 'bg-[#FCFBF4] dark:bg-[#273028] text-[#5E6B5F] dark:text-[#C0BDA8] border border-[#D4C4A8]/85 dark:border-[#4A564A] hover:text-[#2F3E32] hover:border-[#778D7A] dark:hover:text-white'
             }`}
           >
             {language === 'bn' ? cat.nameBn : cat.nameEn}
@@ -278,9 +278,9 @@ export function ExplorePage() {
       </div>
 
       {/* Search & Filters */}
-      <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8]/85 dark:border-[#4A564A] rounded-2xl p-4 shadow-[0_8px_28px_rgba(47,62,50,0.06)] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div className="md:col-span-4 relative">
-          <Search className="w-4 h-4 text-[#64748B] dark:text-[#A7B9B0] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#5E6B5F] dark:text-[#C0BDA8] absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
@@ -346,11 +346,11 @@ export function ExplorePage() {
       {featuredProviders.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-[#064E3B] dark:text-[#ECFDF5] flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#087F5B] dark:text-[#34D399]" />
+            <h2 className="text-base font-semibold text-[#2F3E32] dark:text-white flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#5E7361] dark:text-[#D4C4A8]" />
               <span>Top Solvers</span>
             </h2>
-            <span className="text-xs text-[#64748B] dark:text-[#A7B9B0]">
+            <span className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
               Based on completed tasks &amp; ratings
             </span>
           </div>
@@ -359,17 +359,17 @@ export function ExplorePage() {
               <Link
                 key={provider.uid}
                 to={`/users/${provider.uid}`}
-                className="flex items-center gap-3 p-3.5 rounded-xl bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] hover:border-[#087F5B] dark:hover:border-[#34D399] transition-colors"
+                className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8]/85 dark:border-[#4A564A] shadow-[0_6px_18px_rgba(47,62,50,0.04)] hover:shadow-[0_10px_26px_rgba(47,62,50,0.09)] hover:border-[#778D7A] dark:hover:border-[#D4C4A8]/70 transition-all"
               >
                 <Avatar src={provider.photoURL} name={provider.displayName} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5] truncate">
+                    <span className="text-sm font-semibold text-[#2F3E32] dark:text-white truncate">
                       {provider.displayName}
                     </span>
                     {(provider.isUniversityVerified || provider.isIdVerified) && <VerifiedLabel />}
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5 tabular-nums">
+                  <div className="flex items-center gap-2 text-xs text-[#5E6B5F] dark:text-[#C0BDA8] mt-0.5 tabular-nums">
                     <span className="truncate">{provider.department}</span>
                     <span>·</span>
                     <RatingInline avg={provider.ratingAvg} count={provider.ratingCount} />
@@ -434,7 +434,7 @@ export function ExplorePage() {
 
       <Modal open={suggestOpen} title="Suggest a task category" onClose={() => setSuggestOpen(false)}>
         <form onSubmit={handleSuggest} className="space-y-4">
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+          <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
             Admins review category suggestions before adding them to Nirvor.
           </p>
           <Field label="Category name">

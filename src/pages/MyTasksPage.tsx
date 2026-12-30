@@ -132,47 +132,47 @@ export function MyTasksPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 space-y-6 text-center">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-[#064E3B] dark:text-[#ECFDF5]">{t.navMyTasks}</h1>
-          <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">{t.roleSwitchNote}</p>
+          <h1 className="text-2xl font-bold text-[#2F3E32] dark:text-white">{t.navMyTasks}</h1>
+          <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">{t.roleSwitchNote}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
           <button
             type="button"
             onClick={() => handleRoleSignIn('requester')}
-            className="group flex items-center gap-3 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] hover:border-[#064E3B] dark:hover:border-[#D1FAE5] p-4 transition-all cursor-pointer"
+            className="group flex items-center gap-3 rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] hover:border-[#2F3E32] dark:hover:border-[#E6E2CE] p-4 transition-all cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-lg bg-[#064E3B] text-white dark:bg-[#D1FAE5] dark:text-[#06281E] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-lg bg-[#2F3E32] text-white dark:bg-[#E6E2CE] dark:text-[#1D261F] flex items-center justify-center shrink-0">
               <Search className="w-5 h-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+              <span className="block text-sm font-semibold text-[#2F3E32] dark:text-white">
                 Seeker Interface
               </span>
-              <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
+              <span className="block text-xs text-[#5E6B5F] dark:text-[#C0BDA8] mt-0.5">
                 {t.requesterDesc}
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[#064E3B] dark:text-[#ECFDF5] shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[#2F3E32] dark:text-white shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={() => handleRoleSignIn('solver')}
-            className="group flex items-center gap-3 rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] hover:border-[#087F5B] dark:hover:border-[#34D399] p-4 transition-all cursor-pointer"
+            className="group flex items-center gap-3 rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] hover:border-[#5E7361] dark:hover:border-[#D4C4A8] p-4 transition-all cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-lg bg-[#087F5B] text-white dark:bg-[#10B981] dark:text-[#06281E] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-lg bg-[#5E7361] text-white dark:bg-[#778D7A] dark:text-[#1D261F] flex items-center justify-center shrink-0">
               <Wrench className="w-5 h-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+              <span className="block text-sm font-semibold text-[#2F3E32] dark:text-white">
                 Solver Interface
               </span>
-              <span className="block text-xs text-[#64748B] dark:text-[#A7B9B0] mt-0.5">
+              <span className="block text-xs text-[#5E6B5F] dark:text-[#C0BDA8] mt-0.5">
                 {t.solverDesc}
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[#087F5B] dark:text-[#34D399] shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[#5E7361] dark:text-[#D4C4A8] shrink-0" />
           </button>
         </div>
 
@@ -201,7 +201,7 @@ export function MyTasksPage() {
       {/* DISTINCT INTERFACE HEADER BANNER */}
       {isSolverMode ? (
         /* SOLVER WORKSPACE HEADER */
-        <div className="rounded-2xl bg-[#064E3B] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="rounded-2xl bg-[#2F3E32] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#FFFFFF]">
               <Wrench className="w-3.5 h-3.5" />
@@ -218,7 +218,7 @@ export function MyTasksPage() {
             <button
               type="button"
               onClick={() => navigate('/explore')}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#34D399] hover:bg-[#34D399] text-[#064E3B] font-semibold text-sm px-5 py-2.5 min-h-[42px] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D4C4A8] hover:bg-[#D4C4A8] text-[#2F3E32] font-semibold text-sm px-5 py-2.5 min-h-[42px] transition-colors cursor-pointer"
             >
               <Compass className="w-4 h-4" />
               <span>Browse Open Tasks</span>
@@ -234,16 +234,16 @@ export function MyTasksPage() {
         </div>
       ) : (
         /* SEEKER WORKSPACE HEADER */
-        <div className="rounded-2xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="rounded-2xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#064E3B] dark:text-[#ECFDF5]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F3E32] dark:text-white">
               <Briefcase className="w-3.5 h-3.5" />
               <span>Seeker Mode</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#064E3B] dark:text-[#ECFDF5]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#2F3E32] dark:text-white">
               Your Posted Tasks
             </h1>
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+            <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
               Post what you need done, pick a solver who applies, and follow progress.
             </p>
           </div>
@@ -251,7 +251,7 @@ export function MyTasksPage() {
             <Button
               size="md"
               onClick={() => navigate('/post-task')}
-              className="bg-[#064E3B] hover:bg-[#087F5B] dark:bg-[#D1FAE5] dark:text-[#06281E] dark:hover:bg-white min-h-[42px]"
+              className="bg-[#2F3E32] hover:bg-[#5E7361] dark:bg-[#E6E2CE] dark:text-[#1D261F] dark:hover:bg-[#FCFBF4] min-h-[42px]"
             >
               <Plus className="w-4 h-4" />
               <span>{t.postTask}</span>
@@ -271,72 +271,72 @@ export function MyTasksPage() {
       {/* ROLE-SPECIFIC SUMMARY METRICS */}
       {isSolverMode ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-5 flex items-center justify-between">
+          <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">Active Jobs</p>
-              <p className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5] tabular-nums mt-1">
+              <p className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">Active Jobs</p>
+              <p className="text-2xl font-extrabold text-[#2F3E32] dark:text-white tabular-nums mt-1">
                 {activeJobsCount}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+            <span className="w-10 h-10 rounded-lg bg-[#E6E2CE] dark:bg-[#273028] text-[#5E7361] dark:text-[#D4C4A8] flex items-center justify-center">
               <FileCheck2 className="w-5 h-5" />
             </span>
           </div>
-          <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-5 flex items-center justify-between">
+          <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">Pending Proposals</p>
-              <p className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5] tabular-nums mt-1">
+              <p className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">Pending Proposals</p>
+              <p className="text-2xl font-extrabold text-[#2F3E32] dark:text-white tabular-nums mt-1">
                 {pendingProposalsCount}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+            <span className="w-10 h-10 rounded-lg bg-[#E6E2CE] dark:bg-[#273028] text-[#5E7361] dark:text-[#D4C4A8] flex items-center justify-center">
               <Compass className="w-5 h-5" />
             </span>
           </div>
-          <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-5 flex items-center justify-between">
+          <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">Completed Jobs</p>
-              <p className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5] tabular-nums mt-1">
+              <p className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">Completed Jobs</p>
+              <p className="text-2xl font-extrabold text-[#2F3E32] dark:text-white tabular-nums mt-1">
                 {completedJobsCount}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] text-[#087F5B] dark:text-[#34D399] flex items-center justify-center">
+            <span className="w-10 h-10 rounded-lg bg-[#E6E2CE] dark:bg-[#273028] text-[#5E7361] dark:text-[#D4C4A8] flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </span>
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-5 flex items-center justify-between">
+          <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">Open Requests</p>
-              <p className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5] tabular-nums mt-1">
+              <p className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">Open Requests</p>
+              <p className="text-2xl font-extrabold text-[#2F3E32] dark:text-white tabular-nums mt-1">
                 {openPostedCount}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-lg bg-[#F8FAF8] dark:bg-[#243831] text-[#064E3B] dark:text-[#ECFDF5] flex items-center justify-center">
+            <span className="w-10 h-10 rounded-lg bg-[#F4F1DE] dark:bg-[#323D34] text-[#2F3E32] dark:text-white flex items-center justify-center">
               <Briefcase className="w-5 h-5" />
             </span>
           </div>
-          <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-5 flex items-center justify-between">
+          <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">Solver Responses</p>
-              <p className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5] tabular-nums mt-1">
+              <p className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">Solver Responses</p>
+              <p className="text-2xl font-extrabold text-[#2F3E32] dark:text-white tabular-nums mt-1">
                 {totalResponses}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-lg bg-[#F8FAF8] dark:bg-[#243831] text-[#064E3B] dark:text-[#ECFDF5] flex items-center justify-center">
+            <span className="w-10 h-10 rounded-lg bg-[#F4F1DE] dark:bg-[#323D34] text-[#2F3E32] dark:text-white flex items-center justify-center">
               <MessageSquare className="w-5 h-5" />
             </span>
           </div>
-          <div className="rounded-xl border border-[#E2E8E5] dark:border-[#344A40] bg-white dark:bg-[#1C2C26] p-5 flex items-center justify-between">
+          <div className="rounded-xl border border-[#D4C4A8] dark:border-[#4A564A] bg-[#FCFBF4] dark:bg-[#273028] p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0]">Assigned / Completed</p>
-              <p className="text-2xl font-extrabold text-[#064E3B] dark:text-[#ECFDF5] tabular-nums mt-1">
+              <p className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8]">Assigned / Completed</p>
+              <p className="text-2xl font-extrabold text-[#2F3E32] dark:text-white tabular-nums mt-1">
                 {seekerActiveOrDone}
               </p>
             </div>
-            <span className="w-10 h-10 rounded-lg bg-[#F8FAF8] dark:bg-[#243831] text-[#064E3B] dark:text-[#ECFDF5] flex items-center justify-center">
+            <span className="w-10 h-10 rounded-lg bg-[#F4F1DE] dark:bg-[#323D34] text-[#2F3E32] dark:text-white flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </span>
           </div>
@@ -345,7 +345,7 @@ export function MyTasksPage() {
 
       {/* ROLE-SPECIFIC TABS */}
       {isSolverMode ? (
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] border border-[#E2E8E5]/60 dark:border-[#344A40]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#E6E2CE] dark:bg-[#273028] border border-[#D4C4A8]/60 dark:border-[#4A564A]">
           {[
             { key: 'jobs', label: `Assigned Jobs (${assignedTasks.length})` },
             { key: 'proposals', label: `My Proposals (${applications.length})` },
@@ -357,8 +357,8 @@ export function MyTasksPage() {
               onClick={() => setSolverTab(item.key as SolverTab)}
               className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors cursor-pointer tabular-nums ${
                 solverTab === item.key
-                  ? 'bg-white dark:bg-[#087F5B] text-[#064E3B] dark:text-white shadow-xs'
-                  : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
+                  ? 'bg-[#FCFBF4] dark:bg-[#5E7361] text-[#2F3E32] dark:text-white shadow-xs'
+                  : 'text-[#5E6B5F] dark:text-[#C0BDA8] hover:text-[#2F3E32] dark:hover:text-white'
               }`}
             >
               {item.label}
@@ -366,7 +366,7 @@ export function MyTasksPage() {
           ))}
         </div>
       ) : (
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#D1FAE5] dark:bg-[#1C2C26] border border-[#E2E8E5]/60 dark:border-[#344A40]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#E6E2CE] dark:bg-[#273028] border border-[#D4C4A8]/60 dark:border-[#4A564A]">
           {[
             { key: 'posted', label: `My Requests (${postedTasks.length})` },
             { key: 'saved', label: `Saved (${savedTasks.length})` },
@@ -377,8 +377,8 @@ export function MyTasksPage() {
               onClick={() => setSeekerTab(item.key as SeekerTab)}
               className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors cursor-pointer tabular-nums ${
                 seekerTab === item.key
-                  ? 'bg-white dark:bg-[#1C2C26] text-[#064E3B] dark:text-white shadow-xs'
-                  : 'text-[#64748B] dark:text-[#A7B9B0] hover:text-[#064E3B] dark:hover:text-[#ECFDF5]'
+                  ? 'bg-[#FCFBF4] dark:bg-[#273028] text-[#2F3E32] dark:text-white shadow-xs'
+                  : 'text-[#5E6B5F] dark:text-[#C0BDA8] hover:text-[#2F3E32] dark:hover:text-white'
               }`}
             >
               {item.label}
@@ -403,9 +403,9 @@ export function MyTasksPage() {
               action={<Button onClick={() => navigate('/explore')}>Find Open Work</Button>}
             />
           ) : (
-            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
+            <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                <thead className="border-b border-[#D4C4A8] dark:border-[#4A564A] text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                   <tr>
                     <th className="py-3 px-4 font-medium">Job</th>
                     <th className="py-3 px-4 font-medium">Seeker</th>
@@ -415,26 +415,26 @@ export function MyTasksPage() {
                     <th className="py-3 px-4 font-medium text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+                <tbody className="divide-y divide-[#D4C4A8] dark:divide-[#4A564A]">
                   {assignedTasks.map((task) => (
-                    <tr key={task.id} className="hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/50 transition-colors">
+                    <tr key={task.id} className="hover:bg-[#F4F1DE] dark:hover:bg-[#323D34]/50 transition-colors">
                       <td className="py-3.5 px-4">
-                        <Link to={`/tasks/${task.id}`} className="font-medium text-[#064E3B] dark:text-[#ECFDF5] hover:text-[#087F5B]">
+                        <Link to={`/tasks/${task.id}`} className="font-medium text-[#2F3E32] dark:text-white hover:text-[#5E7361]">
                           {task.title}
                         </Link>
                       </td>
-                      <td className="py-3.5 px-4 text-[#64748B] dark:text-[#A7B9B0]">{task.customerName}</td>
+                      <td className="py-3.5 px-4 text-[#5E6B5F] dark:text-[#C0BDA8]">{task.customerName}</td>
                       <td className="py-3.5 px-4">
                         <StatusText status={task.status} />
                       </td>
-                      <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#064E3B] dark:text-[#ECFDF5]">
+                      <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#2F3E32] dark:text-white">
                         {formatBDT(task.budget)}
                       </td>
-                      <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">{task.deadline}</td>
+                      <td className="py-3.5 px-4 tabular-nums text-[#5E6B5F] dark:text-[#C0BDA8]">{task.deadline}</td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <Link
                           to={`/delivery/${task.id}`}
-                          className="text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline"
+                          className="text-xs font-semibold text-[#5E7361] dark:text-[#D4C4A8] hover:underline"
                         >
                           Share / Track
                         </Link>
@@ -454,9 +454,9 @@ export function MyTasksPage() {
               action={<Button onClick={() => navigate('/explore')}>Explore Open Requests</Button>}
             />
           ) : (
-            <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
+            <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
+                <thead className="border-b border-[#D4C4A8] dark:border-[#4A564A] text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                   <tr>
                     <th className="py-3 px-4 font-medium">Service Request</th>
                     <th className="py-3 px-4 font-medium">Status</th>
@@ -464,21 +464,21 @@ export function MyTasksPage() {
                     <th className="py-3 px-4 font-medium">Sent</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+                <tbody className="divide-y divide-[#D4C4A8] dark:divide-[#4A564A]">
                   {applications.map((app) => (
-                    <tr key={app.id} className="hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/50 transition-colors">
+                    <tr key={app.id} className="hover:bg-[#F4F1DE] dark:hover:bg-[#323D34]/50 transition-colors">
                       <td className="py-3.5 px-4">
-                        <Link to={`/tasks/${app.taskId}`} className="font-medium text-[#064E3B] dark:text-[#ECFDF5] hover:text-[#087F5B]">
+                        <Link to={`/tasks/${app.taskId}`} className="font-medium text-[#2F3E32] dark:text-white hover:text-[#5E7361]">
                           {app.taskTitle}
                         </Link>
                       </td>
                       <td className="py-3.5 px-4">
                         <StatusText status={app.status} />
                       </td>
-                      <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#064E3B] dark:text-[#ECFDF5]">
+                      <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#2F3E32] dark:text-white">
                         {formatBDT(app.taskBudget)}
                       </td>
-                      <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">
+                      <td className="py-3.5 px-4 tabular-nums text-[#5E6B5F] dark:text-[#C0BDA8]">
                         {formatShortDate(app.createdAt)}
                       </td>
                     </tr>
@@ -515,9 +515,9 @@ export function MyTasksPage() {
             action={<Button onClick={() => navigate('/post-task')}>Post your first task</Button>}
           />
         ) : (
-          <div className="bg-white dark:bg-[#1C2C26] border border-[#E2E8E5] dark:border-[#344A40] rounded-xl overflow-x-auto">
+          <div className="bg-[#FCFBF4] dark:bg-[#273028] border border-[#D4C4A8] dark:border-[#4A564A] rounded-xl overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="border-b border-[#E2E8E5] dark:border-[#344A40] text-xs text-[#64748B] dark:text-[#A7B9B0]">
+              <thead className="border-b border-[#D4C4A8] dark:border-[#4A564A] text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">
                 <tr>
                   <th className="py-3 px-4 font-medium">Request</th>
                   <th className="py-3 px-4 font-medium">Status</th>
@@ -527,39 +527,39 @@ export function MyTasksPage() {
                   <th className="py-3 px-4 font-medium text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8E5] dark:divide-[#344A40]">
+              <tbody className="divide-y divide-[#D4C4A8] dark:divide-[#4A564A]">
                 {postedTasks.map((task) => (
-                  <tr key={task.id} className="hover:bg-[#F8FAF8] dark:hover:bg-[#243831]/50 transition-colors">
+                  <tr key={task.id} className="hover:bg-[#F4F1DE] dark:hover:bg-[#323D34]/50 transition-colors">
                     <td className="py-3.5 px-4">
-                      <Link to={`/tasks/${task.id}`} className="font-medium text-[#064E3B] dark:text-[#ECFDF5] hover:text-[#087F5B] dark:hover:text-[#34D399]">
+                      <Link to={`/tasks/${task.id}`} className="font-medium text-[#2F3E32] dark:text-white hover:text-[#5E7361] dark:hover:text-[#D4C4A8]">
                         {task.title}
                       </Link>
-                      <div className="text-xs text-[#64748B] dark:text-[#A7B9B0]">{task.categoryName}</div>
+                      <div className="text-xs text-[#5E6B5F] dark:text-[#C0BDA8]">{task.categoryName}</div>
                     </td>
                     <td className="py-3.5 px-4">
                       <StatusText status={task.status} />
                     </td>
-                    <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">
+                    <td className="py-3.5 px-4 tabular-nums text-[#5E6B5F] dark:text-[#C0BDA8]">
                       {task.applicantCount}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#064E3B] dark:text-[#ECFDF5]">
+                    <td className="py-3.5 px-4 text-right font-medium tabular-nums text-[#2F3E32] dark:text-white">
                       {formatBDT(task.budget)}
                     </td>
-                    <td className="py-3.5 px-4 tabular-nums text-[#64748B] dark:text-[#A7B9B0]">
+                    <td className="py-3.5 px-4 tabular-nums text-[#5E6B5F] dark:text-[#C0BDA8]">
                       {task.deadline}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       {['open', 'in_review'].includes(task.status) && task.applicantCount > 0 ? (
                         <Link
                           to={`/tasks/${task.id}#applications`}
-                          className="text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline"
+                          className="text-xs font-semibold text-[#5E7361] dark:text-[#D4C4A8] hover:underline"
                         >
                           {t.chooseSolver} ({task.applicantCount})
                         </Link>
                       ) : task.assignedWorkerId && ['assigned', 'in_progress', 'submitted'].includes(task.status) ? (
                         <Link
                           to={`/delivery/${task.id}`}
-                          className="text-xs font-semibold text-[#087F5B] dark:text-[#34D399] hover:underline"
+                          className="text-xs font-semibold text-[#5E7361] dark:text-[#D4C4A8] hover:underline"
                         >
                           Track live
                         </Link>
@@ -577,7 +577,7 @@ export function MyTasksPage() {
                       ) : (
                         <Link
                           to={`/tasks/${task.id}`}
-                          className="text-xs font-medium text-[#64748B] dark:text-[#A7B9B0] hover:text-[#087F5B] dark:hover:text-[#34D399]"
+                          className="text-xs font-medium text-[#5E6B5F] dark:text-[#C0BDA8] hover:text-[#5E7361] dark:hover:text-[#D4C4A8]"
                         >
                           {t.viewDetails}
                         </Link>
@@ -612,9 +612,9 @@ export function MyTasksPage() {
       <Modal open={Boolean(deleteTarget)} title="Delete this request?" onClose={() => setDeleteTarget(null)}>
         {deleteTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-[#64748B] dark:text-[#A7B9B0]">
+            <p className="text-sm text-[#5E6B5F] dark:text-[#C0BDA8]">
               No one has applied or been assigned to{' '}
-              <strong className="text-[#064E3B] dark:text-[#ECFDF5]">{deleteTarget.title}</strong>.
+              <strong className="text-[#2F3E32] dark:text-white">{deleteTarget.title}</strong>.
               Deleting removes it permanently.
             </p>
             <div className="flex justify-end gap-2">

@@ -14,6 +14,14 @@
   --color-emerald-soft: #D1FAE5;
   --color-emerald-mint: #34D399;
 
+  /* Post-Login Botanical Sage, Sandstone & Ivory Palette */
+  --color-sage-deep: #2F3E32;
+  --color-sage-primary: #5E7361;
+  --color-sage-base: #778D7A;
+  --color-sand-base: #D4C4A8;
+  --color-ivory-canvas: #F4F1DE;
+  --color-ivory-surface: #FCFBF4;
+
   --color-canvas-light: #F8FAF8;
   --color-surface-light: #FFFFFF;
   --color-ink-light: #1F2937;
@@ -37,7 +45,7 @@
 
   html.dark {
     background-color: #0F1A16;
-    color: #ECFDF5;
+    color: #FFFFFF;
   }
 
   h1, h2, h3, h4 {
@@ -53,6 +61,23 @@
   }
 }
 
+/* Premium ambient canvas scoped to post-login workspace */
+.nirvor-app-canvas {
+  background-color: #F4F1DE;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 88% 0%, rgba(119, 141, 122, 0.14) 0%, rgba(119, 141, 122, 0) 68%),
+    radial-gradient(ellipse 56% 42% at 6% 18%, rgba(212, 196, 168, 0.28) 0%, rgba(212, 196, 168, 0) 64%);
+  color: #2F3E32;
+}
+
+.dark .nirvor-app-canvas {
+  background-color: #1E251F;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 88% 0%, rgba(119, 141, 122, 0.16) 0%, rgba(119, 141, 122, 0) 68%),
+    radial-gradient(ellipse 56% 42% at 6% 18%, rgba(212, 196, 168, 0.08) 0%, rgba(212, 196, 168, 0) 64%);
+  color: #FFFFFF;
+}
+
 /* Scrollbar refinement */
 ::-webkit-scrollbar {
   width: 8px;
@@ -64,10 +89,15 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.28);
+  background: rgba(119, 141, 122, 0.34);
   border-radius: 9999px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(167, 185, 176, 0.24);
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(94, 115, 97, 0.5);
 }
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(212, 196, 168, 0.24);
+}
+
