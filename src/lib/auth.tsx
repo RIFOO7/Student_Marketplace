@@ -16,7 +16,7 @@ import {
   where,
   limit,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
+import { auth, authPersistenceReady, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   DEFAULT_SETTINGS,
@@ -176,7 +176,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
+    let active = true;
+    let initialStateResolved = false;
+
+    const handleUserState = async (user: User | null) => {
+      if (!active) return;
       if (user) {
         setProfileLoaded(false);
         setPrivateInfoLoaded(false);
@@ -194,9 +198,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUnreadMessages(0);
         setUnreadMessageConvIds([]);
       }
-      setAuthReady(true);
+      if (active) {
+        setAuthReady(true);
+      }
+    };
+
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (!initialStateResolved) return;
+      void handleUserState(user);
     });
-    return unsub;
+
+    void authPersistenceReady
+      .then(() => auth.authStateReady())
+      .finally(() => {
+        if (!active) return;
+        initialStateResolved = true;
+        void handleUserState(auth.currentUser);
+      });
+
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [loadUserRecords]);
 
   // Live private wallet subscription
@@ -336,6 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInGoogle = useCallback(async () => {
+    await authPersistenceReady;
     await signInWithPopup(auth, googleProvider);
     setIsGuest(false);
     try {
@@ -574,6 +598,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }): Promise<{ status: 'completed' | 'existing' }> => {
       setCompletingSignup(true);
       try {
+        await authPersistenceReady;
         const signedInUser = auth.currentUser ?? (await signInWithPopup(auth, googleProvider)).user;
         setIsGuest(false);
         try {
