@@ -101,3 +101,11 @@
   background: rgba(212, 196, 168, 0.24);
 }
 
+/* Hide externally injected "Powered by Netlify" badge iframe */
+iframe#nl-badge-frame {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+
